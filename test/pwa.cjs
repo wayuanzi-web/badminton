@@ -439,7 +439,7 @@ function makeHost(st) {
     ok((await p.locator('#view').innerText()).includes('第二份備份測試'), '紀錄回來了');
     // 開著的時候被清掉：下一次存檔會把 localStorage 補回去
     await p.evaluate(() => localStorage.clear());
-    await p.click('#nav [data-tab="today"]'); await p.click('[data-act="tests"]'); await p.fill('#t-rope', '120'); await p.keyboard.press('Escape');
+    await p.click('[data-act="tests"][data-k=""]'); await p.fill('#t-rope', '120'); await p.keyboard.press('Escape');   // 用「紀錄」的輸入檢測：今日畫面的檢測鈕只在計畫開始前出現
     eq((await lsState(p)).logs.length, 1, '開著時被清掉，下一次存檔就補回來');
     // 自己按「清除全部資料」：第二份也跟著清空，不會復活
     await p.click('#nav [data-tab="log"]');

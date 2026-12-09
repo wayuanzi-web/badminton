@@ -1,4 +1,4 @@
-/* 示範影片：每個動作一部，以 YouTube oEmbed 確認影片存在、標題與頻道相符（2026-11-15）
+/* 示範影片：每個動作一部。以 YouTube oEmbed 確認影片存在、標題與頻道相符（2026-11-15），並看過每部影片的封面與三張自動截圖確認畫面是該動作（2026-12-09）
    v 影片代碼、t 標題、ch 頻道、dur 長度、lang 語言（zh-TW／zh-CN／en）、note 補充說明 */
 const VIDEO = {
   wu_pulse: { v: 'ybIE7YNjswQ', t: '20.開合跳｜徐棟英', ch: '超慢跑核心訓練 徐棟英教官', dur: '0:41', lang: 'zh-TW' },
@@ -18,7 +18,7 @@ const VIDEO = {
   fw_line: { v: 'ocJ-Cia00Ko', t: '橫向熱身動作/橫向移動：側併步', ch: '山姆伯伯工作坊', dur: '0:42', lang: 'zh-TW', note: '影片示範側併步；本練習是在兩條邊線間做同樣的移動。' },
   fw_quick: { v: '6AHY2UObZkY', t: '可愛的日本妹子示範羽球敏捷梯訓練 feat.奏由華｜Ladder Agility Training for badminton', ch: '羽球人', dur: '3:14', lang: 'zh-TW', note: '影片用敏捷梯；沒有梯子時，用地上的線代替。' },
   tc_clear: { v: 'sB-TVcnpmxU', t: '高遠球打不遠？教你怎麼發力｜Badminton Double Defend｜安東羽球教室', ch: '安東羽球Badmintonandon', dur: '3:19', lang: 'zh-TW' },
-  tc_drop_lift: { v: 'dv_ennoaT0w', t: '出類拔萃羽毛球會 吊球及挑球實戰練習', ch: 'ExcellenceBadminton', dur: '0:35', lang: 'zh-TW' },
+  tc_drop_lift: { v: 'htL46r8_oNc', t: '羽毛球教學：吊球和挑球技術講解 EP17', ch: '华人开放式课程MOOC', dur: '10:47', lang: 'zh-CN' },
   tc_four: { v: 'fpuVrDis7Zc', t: 'Master Badminton Doubles Rotation: 4-Shot Drill from Rear Court to Net', ch: 'Basicfeather', dur: '3:46', lang: 'en' },
   tc_smash_block: { v: 'Xl3nIDwrqlk', t: '殺球上網', ch: '羽球密碼', dur: '4:13', lang: 'zh-TW' },
   tc_drive: { v: '3A22dThPUT0', t: '不可錯過的「平球」細節解析大公開 ｜ Forehand & Backhand Drive｜安東羽球教室｜', ch: '安東羽球Badmintonandon', dur: '4:54', lang: 'zh-TW' },
@@ -33,10 +33,10 @@ const VIDEO = {
   tc_rotation: { v: 'Q10iHOfXzik', t: '基本輪轉概念，讓你不再當雷隊友──進攻/防守站位｜Doubles Rotation System｜安東羽球教室｜', ch: '安東羽球Badmintonandon', dur: '3:50', lang: 'zh-TW' },
   tc_drive_game: { v: 'dr4qizko5Bs', t: '国羽小课堂 | 郑思维 | 双打平抽档训练方法', ch: 'Wills Badminton Channel', dur: '2:16', lang: 'zh-CN' },
   mb_net: { v: 'qDyZWfnNnr8', t: '羽球教學-如何為自己製造更多攻擊機會？網前小球啟動訓練！黃美菁 教練 Badminton Training / Net shot footwork (CC subtitle)', ch: 'JNICE SPORTS', dur: '2:38', lang: 'zh-TW' },
-  mb_rear: { v: '43N_5hnY3Zk', t: 'Singles Multifeed Training - Improve Your Speed, Consistency and Endurance!', ch: 'Badminton Insight', dur: '6:35', lang: 'en' },
+  mb_rear: { v: 'k3pfkytjShc', t: '學羽球必看，最現代的後場球，長切殺都靠這招', ch: '安東羽球Badmintonandon', dur: '3:47', lang: 'zh-TW', note: '影片講後場擊球的重心轉換；多球練習時每一球都照這個動作，打完回中心。' },
   mb_four: { v: 'pzYdMWyPsUE', t: '国羽小课堂| 陈雨菲 | 单打四方球练习', ch: 'Wills Badminton Channel', dur: '1:01', lang: 'zh-CN' },
   mb_smash_net: { v: 'BPjqmlm2v08', t: '殺上網多球練習', ch: '小圆子羽毛球', dur: '5:04', lang: 'zh-TW' },
-  mb_defense: { v: 'nt9AXwZr7eo', t: 'Multi shuttle defensive badminton training', ch: 'Badminton Motivation', dur: '3:01', lang: 'en' },
+  mb_defense: { v: '5ONphMSIgtM', t: '超詳細羽球接殺防守與魚躍教學', ch: '小羊同学-羽球进阶版', dur: '7:58', lang: 'zh-TW', note: '影片講接殺的動作；多球練習時由餵球者連續下壓，重複同樣的動作。魚躍是進階技術，新手先不要做。' },
   so_grip: { v: 'cWU5ZLa8U60', t: '黃嘉欣羽球小教室_正反拍轉換練習_20200207', ch: '黃嘉欣羽球小教室', dur: '4:07', lang: 'zh-TW' },
   so_juggle: { v: 'aInxg2Sy8dI', t: '如何正确颠球？做好这3点让你的颠球更稳定！', ch: '包建邦羽毛球', dur: '2:20', lang: 'zh-CN' },
   so_wall: { v: 'zSmd-fVIIng', t: '如何正确抽墙？最后一点很重要！', ch: '包建邦羽毛球', dur: '1:49', lang: 'zh-CN' },
@@ -63,7 +63,7 @@ const VIDEO = {
   st_pushup: { v: '0zfZOUYjqek', t: '『如何學會正確伏地挺身』內附-細節與進退階動作', ch: 'Frank法蘭克👍', dur: '3:34', lang: 'zh-TW' },
   st_row: { v: 'h9iN9flDpI0', t: '彎腰駝背問題在肌肉沒力！強化背肌「彈力帶划船」學起來【早安健康】', ch: '早安健康', dur: '2:20', lang: 'zh-TW' },
   st_er: { v: 'cGH4XNxL0A4', t: '【長安醫院居家復健輕鬆做】肩關節 (3-7) 肩外轉彈力帶運動', ch: '長安醫院', dur: '1:39', lang: 'zh-TW' },
-  st_ytw: { v: 'u4et0MH634E', t: '【YTWL-背部訓練】有效改善圓肩駝背', ch: '小潘老師', dur: '6:38', lang: 'zh-TW' },
+  st_ytw: { v: 'Cp5N20AfNIQ', t: 'IYW 背肌訓練：控制肩胛骨，空手強化背部', ch: '全人物理治療所', dur: '3:35', lang: 'zh-TW', note: '影片示範趴姿 I、Y、W；T 是手臂側平舉，做法相同。' },
   st_forearm: { v: 'mXCLI28nscc', t: '【Fun Sport趣運動】啞鈴訓練 -前臂手腕伸展(wrist Extension)及彎舉(wrist Flexion) - 李笠豪教練', ch: 'FunSport 趣運動【魯克海斯有限公司】', dur: '0:44', lang: 'zh-TW' },
   st_ankle: { v: 'UIzZgczTR9E', t: '腳踝扭傷怎麼辦？平衡訓練幫你改善！｜詹珞瑤 物理治療師 Veronica Rehab', ch: '詹珞瑤', dur: '3:15', lang: 'zh-TW' },
   pw_pogo: { v: 'Itml5WC-PJI', t: '雙腳踝跳，pogo jump', ch: '阿茗 肌力與體能教練 呼吸治療師', dur: '3:13', lang: 'zh-TW' },
