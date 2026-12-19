@@ -141,7 +141,12 @@ function woAfter() {
   const row = $('.wo-reps', w.d), on = row && $('[aria-pressed="true"]', row);
   if (row && on) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
 }
-function woRender() { setSheetBody(WO.d, woBody()); woAfter(); }
+function woRender() {
+  setSheetBody(WO.d, woBody());
+  const k = WO.phase + ':' + WO.i + ':' + WO.painAsk;               // 換動作、換畫面時回到最上面，才看得到動作名稱
+  if (k !== WO.view) { WO.view = k; const b = $('.sheet-b', WO.d); if (b) b.scrollTop = 0; }
+  woAfter();
+}
 function woWarmHTML() {
   const b = MENUS[HY_SID].blocks[0];
   return '<div class="stack"><h3 class="h-sub">先暖身 5 分鐘</h3><ul class="wo-list">' + itemsOf(b, S.set.level).map(i => '<li><b>' + esc(EX[i.x].n) + '</b><span>' + esc(fmtRx(i.rx, S.set.level, 1)) + '</span></li>').join('') + '</ul>' +
