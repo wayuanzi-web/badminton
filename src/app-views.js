@@ -82,11 +82,11 @@ function weekStrip(ti) {
   const w = Math.max(0, ti.w), mon = addDays(parseYmd(S.set.start), 7 * w), sched = weekSchedule(S.set.days, w);
   const cells = sched.map((e, i) => {
     const dt = addDays(mon, i), ds = ymd(dt), today = ds === ti.ds, done = isDayDone(ds);
-    return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + e.kind + '" aria-label="週' + WD[i] + ' ' + (e.lift ? '重訓' : kindLabel(e.kind)) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
+    return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + (e.lift ? 'lift' : e.kind) + '" aria-label="週' + WD[i] + ' ' + (e.lift ? '重訓' : kindLabel(e.kind)) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
       '<span>' + WD[i] + '</span><span class="wk-m">' + (done ? icon('check') : '') + '</span></li>';
   }).join('');
   return '<ol class="week">' + cells + '</ol>' +
-    '<p class="legend"><span><i class="k-court"></i>場上</span><span><i class="k-off"></i>場外</span><span><i class="k-rest"></i>休息</span></p>';
+    '<p class="legend"><span><i class="k-court"></i>場上</span><span><i class="k-off"></i>場外</span>' + (sched.some(e => e.lift) ? '<span><i class="k-lift"></i>重訓</span>' : '') + '<span><i class="k-rest"></i>休息</span></p>';
 }
 function progOf(sess, lv, rec) {
   let total = 0, done = 0;
@@ -136,7 +136,7 @@ function viewToday() {
       const planned = ti.w >= 0 && ti.sched[ti.d].sid;
       html += '<p class="small muted">今天改做這份課表。<button class="link" type="button" data-act="unover">' + (planned ? '換回計畫的課表' : '取消') + '</button></p>';
     }
-    html += hint + gameCardHTML() + alertsHTML() + readyHTML(ti) + hyTodayHTML(ti);
+    html += hint + hyTodayHTML(ti) + hyPromoHTML(ti) + gameCardHTML() + alertsHTML() + readyHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2 });
     if (lg) {
       html += '<div class="note-box"><div><b>今天的訓練已完成</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span>' +
@@ -160,7 +160,7 @@ function viewToday() {
         '<div class="hero-act"><button class="btn sm" type="button" data-act="do" data-sid="m_recover">做恢復伸展</button>' +
         (nx ? '<button class="btn sm ghost" type="button" data-act="do" data-sid="' + nx.sid + '">今天改練下一堂</button>' : '') + '</div>' + weekStrip(ti) + '</section>';
     }
-    html += hint + gameCardHTML() + alertsHTML();
+    html += hint + hyPromoHTML(ti) + gameCardHTML() + alertsHTML();
     if (nx) {
       const ns = getSession(nx.sid), nf = ctxFactor(nx.sid, nx.w);
       html += '<div class="head"><div><h2 class="h-sec">' + esc(ns.n) + '</h2>' +

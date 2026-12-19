@@ -27,6 +27,24 @@ function hyTodayHTML(ti) {
     '<button class="btn sm ghost" type="button" data-act="settings">換器材</button></div></div></div>';
 }
 
+/* 不是增肌那一天：首頁也要一眼看得到增肌的入口 */
+function hyPromoHTML(ti) {
+  if (ti.sid === HY_SID) return '';
+  const lift = [];
+  S.set.days.forEach((k, i) => { if (k === 'lift') lift.push(i); });
+  const res = ti.chk ? ti.chk.res : null, blocked = res === 'recover' || res === 'rest';
+  let txt;
+  if (!lift.length) txt = '一週兩次全身增肌。訓練模式用語音帶你一組一組做，記重量、次數和餘力，下次自動建議加重或多做 1 下。到設定把兩天設成「重訓」，或今天先試一次。';
+  else {
+    const nx = lift.find(i => i > ti.d), when = nx !== undefined ? '週' + WD[nx] : '下週' + WD[lift[0]];
+    txt = '下一次重訓是' + when + '。' + (Object.keys(S.lift).length ? '' : '今天想先熟悉訓練模式，也可以先試一次。');
+  }
+  return '<div class="note-box hy"><div><b>增肌訓練</b><span>' + esc(txt) + '</span><div class="btn-row">' +
+    (blocked ? '' : '<button class="btn sm" type="button" data-act="do" data-sid="' + HY_SID + '">今天改練增肌</button>') +
+    (lift.length ? '<button class="btn sm ghost" type="button" data-act="preview" data-sid="' + HY_SID + '">看增肌課表</button>' : '<button class="btn sm ghost" type="button" data-act="settings">排重訓日與器材</button>') +
+    '</div></div></div>';
+}
+
 /* ---------- 訓練模式 ---------- */
 function woFind(w) {
   for (let i = 0; i < w.plan.length; i++) {

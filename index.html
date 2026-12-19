@@ -657,6 +657,8 @@ dialog.sheet.full .sheet-h { padding-top: calc(12px + env(safe-area-inset-top, 0
 .hy-low, .hy-none { color: var(--ink-2); }
 .hy-ok { color: var(--court-text); }
 .hy-hi, .hy-over { color: var(--warn); }
+.wk[data-kind="lift"] .wk-m::before { width: 13px; height: 5px; border-radius: 2px; background: currentColor; }
+.legend .k-lift { width: 12px; height: 5px; border-radius: 2px; background: currentColor; }
 
 </style>
 </head>
@@ -3727,6 +3729,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
+const APP_VER = '2026-12-19 增肌訓練版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -4258,11 +4261,11 @@ function weekStrip(ti) {
   const w = Math.max(0, ti.w), mon = addDays(parseYmd(S.set.start), 7 * w), sched = weekSchedule(S.set.days, w);
   const cells = sched.map((e, i) => {
     const dt = addDays(mon, i), ds = ymd(dt), today = ds === ti.ds, done = isDayDone(ds);
-    return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + e.kind + '" aria-label="週' + WD[i] + ' ' + (e.lift ? '重訓' : kindLabel(e.kind)) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
+    return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + (e.lift ? 'lift' : e.kind) + '" aria-label="週' + WD[i] + ' ' + (e.lift ? '重訓' : kindLabel(e.kind)) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
       '<span>' + WD[i] + '</span><span class="wk-m">' + (done ? icon('check') : '') + '</span></li>';
   }).join('');
   return '<ol class="week">' + cells + '</ol>' +
-    '<p class="legend"><span><i class="k-court"></i>場上</span><span><i class="k-off"></i>場外</span><span><i class="k-rest"></i>休息</span></p>';
+    '<p class="legend"><span><i class="k-court"></i>場上</span><span><i class="k-off"></i>場外</span>' + (sched.some(e => e.lift) ? '<span><i class="k-lift"></i>重訓</span>' : '') + '<span><i class="k-rest"></i>休息</span></p>';
 }
 function progOf(sess, lv, rec) {
   let total = 0, done = 0;
@@ -4312,7 +4315,7 @@ function viewToday() {
       const planned = ti.w >= 0 && ti.sched[ti.d].sid;
       html += '<p class="small muted">今天改做這份課表。<button class="link" type="button" data-act="unover">' + (planned ? '換回計畫的課表' : '取消') + '</button></p>';
     }
-    html += hint + gameCardHTML() + alertsHTML() + readyHTML(ti) + hyTodayHTML(ti);
+    html += hint + hyTodayHTML(ti) + hyPromoHTML(ti) + gameCardHTML() + alertsHTML() + readyHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2 });
     if (lg) {
       html += '<div class="note-box"><div><b>今天的訓練已完成</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span>' +
@@ -4336,7 +4339,7 @@ function viewToday() {
         '<div class="hero-act"><button class="btn sm" type="button" data-act="do" data-sid="m_recover">做恢復伸展</button>' +
         (nx ? '<button class="btn sm ghost" type="button" data-act="do" data-sid="' + nx.sid + '">今天改練下一堂</button>' : '') + '</div>' + weekStrip(ti) + '</section>';
     }
-    html += hint + gameCardHTML() + alertsHTML();
+    html += hint + hyPromoHTML(ti) + gameCardHTML() + alertsHTML();
     if (nx) {
       const ns = getSession(nx.sid), nf = ctxFactor(nx.sid, nx.w);
       html += '<div class="head"><div><h2 class="h-sec">' + esc(ns.n) + '</h2>' +
@@ -5186,6 +5189,24 @@ function hyTodayHTML(ti) {
     '<button class="btn sm ghost" type="button" data-act="settings">換器材</button></div></div></div>';
 }
 
+/* 不是增肌那一天：首頁也要一眼看得到增肌的入口 */
+function hyPromoHTML(ti) {
+  if (ti.sid === HY_SID) return '';
+  const lift = [];
+  S.set.days.forEach((k, i) => { if (k === 'lift') lift.push(i); });
+  const res = ti.chk ? ti.chk.res : null, blocked = res === 'recover' || res === 'rest';
+  let txt;
+  if (!lift.length) txt = '一週兩次全身增肌。訓練模式用語音帶你一組一組做，記重量、次數和餘力，下次自動建議加重或多做 1 下。到設定把兩天設成「重訓」，或今天先試一次。';
+  else {
+    const nx = lift.find(i => i > ti.d), when = nx !== undefined ? '週' + WD[nx] : '下週' + WD[lift[0]];
+    txt = '下一次重訓是' + when + '。' + (Object.keys(S.lift).length ? '' : '今天想先熟悉訓練模式，也可以先試一次。');
+  }
+  return '<div class="note-box hy"><div><b>增肌訓練</b><span>' + esc(txt) + '</span><div class="btn-row">' +
+    (blocked ? '' : '<button class="btn sm" type="button" data-act="do" data-sid="' + HY_SID + '">今天改練增肌</button>') +
+    (lift.length ? '<button class="btn sm ghost" type="button" data-act="preview" data-sid="' + HY_SID + '">看增肌課表</button>' : '<button class="btn sm ghost" type="button" data-act="settings">排重訓日與器材</button>') +
+    '</div></div></div>';
+}
+
 /* ---------- 訓練模式 ---------- */
 function woFind(w) {
   for (let i = 0; i < w.plan.length; i++) {
@@ -5609,7 +5630,7 @@ function settingsBody() {
     '<div class="field"><span class="lbl">平常打的計分制</span><div class="seg wide" role="group" aria-label="計分制"><button type="button" data-act="setSys" data-v="21" aria-pressed="' + (st.sys === 21) + '">21 分制</button><button type="button" data-act="setSys" data-v="15" aria-pressed="' + (st.sys === 15) + '">15 分制</button></div></div>' +
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
-    installHTML() + shareHTML() + '</div>';
+    installHTML() + shareHTML() + '<p class="small muted">版本 ' + APP_VER + '</p></div>';
 }
 
 /* 裝到主畫面：Android 和桌機的 Chrome、Edge 會給一個事件，按鈕可以直接跳出安裝視窗；其他瀏覽器只能用文字說明 */

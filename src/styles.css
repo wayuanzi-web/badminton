@@ -626,3 +626,5 @@ dialog.sheet.full .sheet-h { padding-top: calc(12px + env(safe-area-inset-top, 0
 .hy-low, .hy-none { color: var(--ink-2); }
 .hy-ok { color: var(--court-text); }
 .hy-hi, .hy-over { color: var(--warn); }
+.wk[data-kind="lift"] .wk-m::before { width: 13px; height: 5px; border-radius: 2px; background: currentColor; }
+.legend .k-lift { width: 12px; height: 5px; border-radius: 2px; background: currentColor; }
