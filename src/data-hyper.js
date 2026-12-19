@@ -95,6 +95,7 @@ HY_EX.forEach(e => { HY_BY_X[e.x] = e; });
 const HY_LO = 8, HY_HI = 12;           // 每組次數範圍
 const HY_INTRO = 4;                    // 前 4 次（一週兩次約 2 週）少一組、多留一下餘力，避免痠到影響步法
 const HY_SID = 'm_hyper';
+const HY_PAIN_PART = ['膝蓋', '腰背', '肩膀', '手肘', '手腕', '髖部', '其他'];
 
 /* 這一次的份量。nDone：之前做過幾次；res：練前檢查結果 */
 function hyPlan(nDone, res) {
@@ -158,16 +159,19 @@ function hySuggest(hist, p, eq) {
       msg: eq === 'none' ? '第一次做：做到還剩 2–3 下就停，記下次數。' : '第一次做：挑一個能做 ' + p.lo + '–' + p.hi + ' 下、最後還剩 2–3 下的重量。' };
   }
   const last = hist[0].sets, w = hyTopW(last);
-  const allTop = last.length >= 1 && last.every(s => s.r >= p.hi), roomy = last.every(s => s.rir >= 1);
+  const bad = last.some(s => s.ok === false), allTop = last.length >= 1 && last.every(s => s.r >= p.hi);
   let out;
-  if (allTop && roomy) {
-    out = step > 0
-      ? { w: w + step, reps: last.map(() => p.lo), up: true, msg: '上次每組都做到 ' + p.hi + ' 下，今天加 ' + step + ' 公斤，每組做到 ' + p.lo + ' 下以上就好。' }
+  if (bad) {
+    out = { w, reps: last.map(s => Math.max(p.lo, Math.min(p.hi, s.r))), msg: '上次有一組動作沒守住，今天維持' + (eq === 'none' ? '同樣的做法' : '重量') + '，先把每一下做完整。' };
+  } else if (allTop) {
+    const nw = Math.min(500, w + step);
+    out = step > 0 && nw > w
+      ? { w: nw, reps: last.map(() => p.lo), up: true, msg: '上次每組都做到 ' + p.hi + ' 下，今天加 ' + (nw - w) + ' 公斤，每組做到 ' + p.lo + ' 下以上就好。' }
       : { w, reps: last.map(() => p.hi), up: true, msg: '上次每組都做到 ' + p.hi + ' 下：換難一點的做法，或下放放慢到 3 秒。' };
   } else if (last.some(s => s.r < p.lo)) {
     out = { w, reps: last.map(s => Math.max(p.lo, s.r)), msg: '上次有一組不到 ' + p.lo + ' 下，今天維持' + (eq === 'none' ? '同樣的做法' : '重量') + '。' };
   } else {
-    out = { w, reps: last.map(s => Math.min(p.hi, s.r + 1)), msg: '今天同' + (eq === 'none' ? '樣的做法' : '重量') + '，每組目標比上次多 1 下。' };
+    out = { w, reps: last.map(s => Math.min(p.hi, s.r + 1)), msg: '今天同' + (eq === 'none' ? '樣的做法' : '重量') + '，還沒到 ' + p.hi + ' 下的組，目標比上次多 1 下。' };
   }
   /* 連續 3 次沒有進步：同重量、總次數沒有變多 */
   if (hist.length >= 3) {
@@ -193,7 +197,8 @@ function cleanLift(v) {
     const r = v[ds];
     if (!isObj(r) || !Array.isArray(r.ex)) return;
     const eq = HY_EQ_K.indexOf(r.eq) >= 0 ? r.eq : 'none';
-    const ex = r.ex.slice(0, 12).filter(e => isObj(e) && own(HY_BY_X, e.x)).map(e => {
+    const seen = {};
+    const ex = r.ex.slice(0, 12).filter(e => isObj(e) && own(HY_BY_X, e.x) && !seen[e.x] && (seen[e.x] = 1)).map(e => {
       const sets = (Array.isArray(e.sets) ? e.sets : []).slice(0, 10).filter(isObj).map(s => {
         const w = Number(s.w), rr = Math.round(Number(s.r)), rir = Math.round(Number(s.rir));
         return {
@@ -203,9 +208,14 @@ function cleanLift(v) {
           ok: s.ok !== false
         };
       });
-      return { x: e.x, sets, pain: !!e.pain };
+      const o = { x: e.x, sets, pain: !!e.pain, skip: !!e.skip && !e.pain };
+      if (o.pain && HY_PAIN_PART.indexOf(e.pp) >= 0) o.pp = e.pp;
+      if (o.pain && (e.pl === 1 || e.pl === 2)) o.pl = e.pl;
+      return o;
     });
+    const sec = Number(r.sec);
     out[ds] = { eq, ex };
+    if (isFinite(sec) && sec > 0) out[ds].sec = Math.min(36000, Math.round(sec));
   });
   return out;
 }

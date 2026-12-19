@@ -122,15 +122,23 @@ let moLive = false;
 const moEls = typeof document !== 'undefined' ? document.getElementsByClassName('mo') : [];
 function moTick(ms) {
   if (!moEls.length) { moLive = false; return; }
-  for (let i = 0; i < moEls.length; i++) moDraw(moEls[i], ms);
-  requestAnimationFrame(moTick);
+  const open = document.querySelectorAll('dialog[open]'), top = open.length ? open[open.length - 1] : null;
+  let busy = false;
+  for (let i = 0; i < moEls.length; i++) {
+    const el = moEls[i], st = moRun.get(el);
+    if (top && !top.contains(el) && st) { if (el.getAttribute('data-play') === '1') busy = true; continue; }   // 被上層面板蓋住的先不畫，關掉後接著播
+    if (el.getAttribute('data-play') !== '1') { if (!st || st.dirty !== false) { moDraw(el, ms); moRun.get(el).dirty = false; } continue; }   // 暫停的只畫一次
+    moDraw(el, ms); busy = true;
+  }
+  if (busy || Array.prototype.some.call(moEls, el => !moRun.get(el))) requestAnimationFrame(moTick);
+  else moLive = false;                                                 // 全部暫停而且都畫好了：停下迴圈，不耗電
 }
 function moKick() { if (!moLive && typeof requestAnimationFrame === 'function') { moLive = true; requestAnimationFrame(moTick); } }
 const MO_ACT = {
   moToggle: el => {
     const f = el.closest('.mo'); if (!f) return;
     const on = f.getAttribute('data-play') !== '1';
-    f.setAttribute('data-play', on ? '1' : '0'); el.textContent = on ? 'Ⅱ' : '▶'; el.setAttribute('aria-label', on ? '暫停示範' : '播放示範');
+    f.setAttribute('data-play', on ? '1' : '0'); const st = moRun.get(f); if (st) st.dirty = true; el.textContent = on ? 'Ⅱ' : '▶'; el.setAttribute('aria-label', on ? '暫停示範' : '播放示範');
     moKick();
   }
 };

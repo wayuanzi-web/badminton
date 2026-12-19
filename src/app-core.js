@@ -11,10 +11,11 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-19 動作示範版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-19 第一階段修正版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
+  damaged: false,    // 讀得到，但內容壞掉、解析不了
   read() {
     let raw = null;
     try { raw = window.localStorage.getItem(KEY); this.ok = true; }
@@ -23,6 +24,7 @@ const store = {
     if (this.empty) return null;
     try { return JSON.parse(raw); }
     catch (e) {
+      this.damaged = true;
       try { window.localStorage.setItem(KEY + '-damaged', raw); } catch (e2) { /* 留不住就算了 */ }   // 內容壞掉：先留一份原文再重來
       return null;
     }
@@ -75,7 +77,7 @@ function normalize(s) {
   };
 }
 const firstRead = store.read();
-const startedEmpty = store.ok && store.empty;        // 開啟時 localStorage 裡沒有這個 App 的資料
+const startedEmpty = store.ok && (store.empty || store.damaged);   // 開啟時 localStorage 裡沒有可用的資料（空的或壞掉）
 let S = normalize(firstRead);
 
 /* ---------- 第二份備份（IndexedDB） ----------
@@ -96,10 +98,10 @@ const mirror = {
       rq.onblocked = () => no(new Error('blocked'));
     });
   },
-  get() {
+  get(key) {
     return new Promise((ok, no) => {
       let rq;
-      try { rq = this.db.transaction('kv').objectStore('kv').get('state'); } catch (e) { no(e); return; }
+      try { rq = this.db.transaction('kv').objectStore('kv').get(key || 'state'); } catch (e) { no(e); return; }
       rq.onsuccess = () => ok(rq.result);
       rq.onerror = () => no(rq.error);
     });
@@ -112,7 +114,13 @@ const mirror = {
   flush() { if (this.timer) { clearTimeout(this.timer); this.timer = null; this.put(); } }
 };
 const hasData = s => !!(s.setup || s.logs.length || s.arch.length || Object.keys(s.day).length || Object.keys(s.tests).length || Object.keys(s.over).length || Object.keys(s.chk).length || s.screen || Object.keys(s.lift).length);
-function save() { store.write(S); mirror.queue(); gameTick(); }
+let gameT = 0, gameTimer = null;
+function save() {
+  store.write(S); mirror.queue();
+  const t = Date.now();                                             // 連續打字時，經驗值每 0.4 秒最多算一次
+  if (t - gameT > 400) { gameT = t; gameTick(); }
+  else { clearTimeout(gameTimer); gameTimer = setTimeout(() => { gameT = Date.now(); gameTick(); }, 400); }
+}
 /* 第一次開啟就把預設值存下來，計畫開始日才不會隨著日子往後漂。有第二份備份可查時，先查過再存（mirrorStart） */
 if (startedEmpty && !mirror.on) save();
 /* 啟動時呼叫一次。onRestore：從第二份備份還原之後，讓畫面重畫 */
@@ -130,7 +138,8 @@ function mirrorStart(onRestore) {
       mirror.write(text, 'state-prev');                              // 使用者已經動手了：舊的那一份另外留著，不直接蓋掉
     }
     firstRun();
-    mirror.ready = true; mirror.put();
+    mirror.ready = true;
+    if (!startedEmpty || hasData(S)) mirror.put();                    // 沒有可用的資料時不蓋掉第二份，等使用者真的存了東西再寫
   }).catch(() => { clearTimeout(slow); mirror.on = false; firstRun(); });
 }
 
@@ -279,14 +288,19 @@ function setSheetBody(d, html) {
 }
 
 let toastTimer = null;
-function toast(msg) {
+function toast(msg, act) {
   let t = $('#toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); }
   const open = $$('dialog[open]');
   (open.length ? open[open.length - 1] : document.body).appendChild(t);     // 面板開著時要放進面板，才不會被蓋住
   t.textContent = msg; t.hidden = false;
+  if (act) {                                                                  // 可以反悔的動作：附一個按鈕，多留幾秒
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-btn'; b.setAttribute('data-act', act.act); b.textContent = act.label;
+    t.appendChild(b);
+  }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  toastTimer = setTimeout(() => { t.hidden = true; }, act ? 6000 : 2600);
 }
 
 /* ---------- 聲音、語音、螢幕恆亮 ---------- */
@@ -377,19 +391,21 @@ function datePickHTML(id, val) {
     '<button type="button" data-act="dateSet" data-for="' + id + '" data-v="' + y + '" aria-pressed="' + (val === y) + '">昨天</button></div>' +
     '<input class="inp" id="' + id + '" type="date" value="' + esc(val) + '">';
 }
+const pickIn = el => { const box = el.closest('.field') || el.closest('dialog') || document; return box.querySelector('#' + el.getAttribute('data-for')); };
+if (typeof document !== 'undefined') document.addEventListener('input', e => { const t = e.target; if (t && t.classList && t.classList.contains('num-in')) numPickSync(t); });
 const PICK_ACT = {
   numStep: el => {
-    const i = document.getElementById(el.getAttribute('data-for')); if (!i) return;
+    const i = pickIn(el); if (!i) return;
     const cur = parseFloat(i.value), max = +i.max || 600, d = +el.getAttribute('data-d') || 0;
     i.value = String(Math.max(0, Math.min(max, Math.round(((isFinite(cur) ? cur : 0) + d) * 2) / 2)));
     numPickSync(i);
   },
   numSet: el => {
-    const i = document.getElementById(el.getAttribute('data-for')); if (!i) return;
+    const i = pickIn(el); if (!i) return;
     i.value = el.getAttribute('data-v'); numPickSync(i);
   },
   dateSet: el => {
-    const i = document.getElementById(el.getAttribute('data-for')); if (!i) return;
+    const i = pickIn(el); if (!i) return;
     i.value = el.getAttribute('data-v');
     $$('[data-act="dateSet"]', el.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === el)));
   }

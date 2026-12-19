@@ -251,14 +251,28 @@ function openBackup() {
     foot: '<button class="btn" type="button" data-act="bkCopy">複製備份文字</button>' + (STANDALONE || DL ? BK_FILE_BTN : '')
   });
 }
+const RESCUE = {};
+function rescueHTML() {
+  const b = [];
+  if (RESCUE.damaged) b.push('<button class="btn sm ghost" type="button" data-act="rsRescue" data-src="damaged">放入壞掉之前的資料</button>');
+  if (RESCUE.prev) b.push('<button class="btn sm ghost" type="button" data-act="rsRescue" data-src="prev">放入另一份備份</button>');
+  return b.length ? '<div class="field" id="rs-rescue"><span class="lbl">救回舊資料</span><span class="small muted">這台裝置上還留著舊的資料。按下去會把它放進上面的欄位，確認後再按「還原」。</span><div class="btn-row">' + b.join('') + '</div></div>' : '<div id="rs-rescue"></div>';
+}
 function openRestore() {
-  openSheet({
+  try { const t = window.localStorage.getItem(KEY + '-damaged'); if (t) { JSON.parse(t); RESCUE.damaged = t; } } catch (e) { /* 壞到讀不出來就不提供 */ }
+  const d = openSheet({
     title: '還原',
     body: '<div class="form"><p class="muted">貼上備份文字，或選擇備份檔。還原會取代這台裝置上現有的設定和紀錄。</p>' +
       '<div class="field"><label for="rs-text">備份文字</label><textarea class="inp" id="rs-text" rows="6" placeholder="貼在這裡"></textarea></div>' +
-      '<div class="field"><label for="rs-file">或選擇備份檔</label><input class="inp" id="rs-file" type="file" accept=".json,application/json,text/plain" data-chg="rsFile"></div></div>',
-    foot: '<button class="btn" type="button" data-act="rsApply">還原並取代現有資料</button>'
+      '<div class="field"><label for="rs-file">或選擇備份檔</label><input class="inp" id="rs-file" type="file" accept=".json,application/json,text/plain" data-chg="rsFile"></div>' + rescueHTML() + '</div>',
+    foot: '<button class="btn danger" type="button" data-act="rsApply">還原並取代現有資料</button>'
   });
+  if (mirror.db) mirror.get('state-prev').then(t => {
+    if (typeof t !== 'string' || !t) return;
+    try { JSON.parse(t); } catch (e) { return; }
+    RESCUE.prev = t;
+    const box = $('#rs-rescue', d); if (box) box.outerHTML = rescueHTML();
+  }).catch(() => {});
 }
 function restoreApply(btn) {
   const d = btn.closest('dialog'), raw = $('#rs-text', d).value.trim();
@@ -307,6 +321,7 @@ const ACT = {
   },
   addLog: () => openLog(null),
   editLog: el => openLog(el.getAttribute('data-id')),
+  rsRescue: el => { const t = RESCUE[el.getAttribute('data-src')], a = $('#rs-text', el.closest('dialog')); if (t && a) { a.value = t; toast('已放進欄位，確認後按「還原」'); } },
   logSave: el => logSave(el.closest('dialog'), el.getAttribute('data-id')),
   logDel: el => {
     if (!armed(el, '再按一次，確定刪除')) return;

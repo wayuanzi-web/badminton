@@ -355,7 +355,9 @@ t('hyper: plan, set counting, suggestions, weekly tally, cleaning', () => {
   sg = H.hySuggest(top, p, 'db'); assert.equal(sg.w, 22); assert.ok(sg.up);
   sg = H.hySuggest(top, p, 'adj'); assert.equal(sg.w, 21);
   sg = H.hySuggest(top, p, 'none'); assert.equal(sg.w, 20); assert.ok(/難一點/.test(sg.msg));
-  sg = H.hySuggest([{ ds: '2026-12-17', sets: [{ w: 20, r: 12, rir: 0 }, { w: 20, r: 12, rir: 0 }] }], p, 'db'); assert.equal(sg.w, 20, '做到力竭才到上限：先不加重');
+  sg = H.hySuggest([{ ds: '2026-12-17', sets: [{ w: 20, r: 12, rir: 2 }, { w: 20, r: 12, rir: 0 }] }], p, 'db'); assert.equal(sg.w, 22, '最後一組做到力竭也到上限：雙重漸進照樣加重');
+  sg = H.hySuggest([{ ds: '2026-12-17', sets: [{ w: 20, r: 12, rir: 2, ok: false }, { w: 20, r: 12, rir: 2 }] }], p, 'db'); assert.equal(sg.w, 20, '有一組動作沒守住：不加重'); assert.ok(/沒守住/.test(sg.msg));
+  sg = H.hySuggest([{ ds: '2026-12-17', sets: [{ w: 499, r: 12, rir: 2 }] }], p, 'db'); assert.equal(sg.w, 500, '建議重量不超過 500');
   sg = H.hySuggest([{ ds: '2026-12-17', sets: [{ w: 22, r: 9, rir: 2 }, { w: 22, r: 7, rir: 1 }] }], p, 'db'); assert.equal(sg.w, 22); dq(sg.reps, [9, 8]);
   assert.ok(H.hySuggest([], p, 'db').first);
   assert.ok(/太輕/.test(H.hyRirHint([{ sets: [{ r: 12, rir: 4 }, { r: 12, rir: 4 }] }, { sets: [{ r: 12, rir: 4 }, { r: 12, rir: 4 }] }])));
@@ -367,6 +369,12 @@ t('hyper: plan, set counting, suggestions, weekly tally, cleaning', () => {
   dq(c['2026-12-14'].ex.map(e => e.x), ['hy_squat']);
   dq(c['2026-12-14'].ex[0].sets, [{ w: 20.5, r: 10, rir: 4, ok: true }, { w: 0, r: 0, rir: 4, ok: true }]);
   dq(H.cleanLift(null), {}); dq(H.cleanLift([1, 2]), {});
+  const c2 = H.cleanLift({ '2026-12-14': { eq: 'db', sec: 2400, ex: [{ x: 'hy_squat', sets: [], skip: true }, { x: 'hy_squat', sets: [{ w: 1, r: 1, rir: 1 }] }, { x: 'hy_rdl', sets: [], pain: true, pp: '膝蓋', pl: 2, skip: true }, { x: 'hy_row', pain: true, pp: '<b>', pl: 9 }] } });
+  dq(c2['2026-12-14'].ex.map(e => e.x), ['hy_squat', 'hy_rdl', 'hy_row'], '同一個動作只留第一筆');
+  assert.equal(c2['2026-12-14'].ex[0].skip, true); assert.equal(c2['2026-12-14'].ex[1].skip, false, '會痛就不算跳過');
+  assert.equal(c2['2026-12-14'].ex[1].pp, '膝蓋'); assert.equal(c2['2026-12-14'].ex[1].pl, 2);
+  assert.equal(c2['2026-12-14'].ex[2].pp, undefined); assert.equal(c2['2026-12-14'].ex[2].pl, undefined);
+  assert.equal(c2['2026-12-14'].sec, 2400);
   /* 重訓日：排增肌全身，不影響場上、場外的排法 */
   const sch = H.weekSchedule(['lift', 'court', 'rest', 'lift', 'off', 'court', 'rest'], 0);
   assert.equal(sch[0].sid, H.HY_SID); assert.ok(sch[0].lift); assert.equal(sch[3].sid, H.HY_SID);

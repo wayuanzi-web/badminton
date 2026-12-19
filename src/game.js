@@ -76,9 +76,9 @@ const SCREEN_Q = [
 function cleanChk(c) {
   const out = {};
   if (!isObj(c)) return out;
-  Object.keys(c).slice(-400).forEach(ds => {
+  Object.keys(c).filter(isYmd).sort().slice(-400).forEach(ds => {
     const v = c[ds];
-    if (!isYmd(ds) || !isObj(v)) return;
+    if (!isObj(v)) return;
     const o = { ill: v.ill === true || v.ill === 1, pain: clamp0(v.pain, 10), sleep: clamp0(v.sleep, 2), tired: clamp0(v.tired, 2) };
     o.res = readiness(o);                                // 結果一律重算，不信任存進來的值
     out[ds] = o;
