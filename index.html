@@ -56,7 +56,7 @@
   --danger: #b42318;
   --danger-soft: #fdeceb;
   --viz-court: #0f8262;
-  --viz-off: #2a78d6;
+  --viz-off: #2a78d6; --viz-lift: #8a4fc7;
   --viz-grid: #e3e9e5;
   --viz-axis: #bfcbc4;
   --on-panel: #ffffff;
@@ -82,7 +82,7 @@
     --line: #26342d; --line-2: #3a4c43; --ctl: #5f7369; --court: #0f6b52; --court-deep: #0a4d3b; --court-soft: #16352b; --court-text: #62d2ac;
     --off: #3987e5; --off-panel: #1a4379; --off-soft: #152b47; --off-text: #86b9f6; --mark: #f5c518; --mark-ink: #2a2200;
     --warn: #f2a65a; --warn-soft: #33240f; --danger: #f28b82; --danger-soft: #3a1a17;
-    --viz-court: #23a27f; --viz-off: #3987e5; --viz-grid: #223029; --viz-axis: #3a4c43;
+    --viz-court: #23a27f; --viz-off: #3987e5; --viz-lift: #a77de6; --viz-grid: #223029; --viz-axis: #3a4c43;
     --scrim: rgba(0, 0, 0, .62); --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .45);
     color-scheme: dark;
   }
@@ -92,7 +92,7 @@
   --line: #26342d; --line-2: #3a4c43; --ctl: #5f7369; --court: #0f6b52; --court-deep: #0a4d3b; --court-soft: #16352b; --court-text: #62d2ac;
   --off: #3987e5; --off-panel: #1a4379; --off-soft: #152b47; --off-text: #86b9f6; --mark: #f5c518; --mark-ink: #2a2200;
   --warn: #f2a65a; --warn-soft: #33240f; --danger: #f28b82; --danger-soft: #3a1a17;
-  --viz-court: #23a27f; --viz-off: #3987e5; --viz-grid: #223029; --viz-axis: #3a4c43;
+  --viz-court: #23a27f; --viz-off: #3987e5; --viz-lift: #a77de6; --viz-grid: #223029; --viz-axis: #3a4c43;
   --scrim: rgba(0, 0, 0, .62); --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px rgba(0, 0, 0, .45);
   color-scheme: dark;
 }
@@ -170,11 +170,12 @@ a { color: var(--court-text); text-underline-offset: 3px; }
 
 .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
 .pill.court { background: var(--court-soft); color: var(--court-text); }
-.pill.off { background: var(--off-soft); color: var(--off-text); }
+.pill.off, .pill.lift { background: var(--off-soft); color: var(--off-text); }
 .pill.mark { background: var(--mark); color: var(--mark-ink); }
 .pill.warn { background: var(--warn-soft); color: var(--warn); }
 .pill::before { content: ""; flex: none; }
 .pill.court::before { width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+.pill.lift::before { width: 10px; height: 4px; border-radius: 2px; background: currentColor; }
 .pill.off::before { width: 8px; height: 8px; border-radius: 50%; border: 2px solid currentColor; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 
@@ -214,10 +215,10 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 /* ---------- 今日：主視覺 ---------- */
 .hero { --h-fg: var(--on-panel); --h-dim: var(--on-panel-dim); --h-soft: var(--on-panel-soft); --h-line: var(--on-panel-line);
   position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 12px; padding: 18px 18px 14px; border-radius: var(--r3); background: var(--court); color: var(--h-fg); }
-.hero[data-kind="off"] { background: var(--off-panel); }
+.hero[data-kind="off"], .hero[data-kind="lift"] { background: var(--off-panel); }
 .hero[data-kind="rest"] { --h-fg: var(--ink); --h-dim: var(--ink-2); --h-soft: var(--surface-2); --h-line: var(--ctl); background: var(--surface); border: 1px solid var(--line); }
 .hero-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; color: var(--on-panel); opacity: .13; }
-.hero[data-kind="rest"] .hero-lines, .hero[data-kind="off"] .hero-lines { display: none; }
+.hero[data-kind="rest"] .hero-lines, .hero[data-kind="off"] .hero-lines, .hero[data-kind="lift"] .hero-lines { display: none; }
 .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--h-dim); flex-wrap: wrap; }
 .hero-top b { font-weight: 600; color: var(--h-fg); }
 .hero-title { font-size: 27px; line-height: 1.2; font-weight: 800; letter-spacing: .01em; text-wrap: balance; }
@@ -230,8 +231,8 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .hero-act { display: flex; flex-wrap: wrap; gap: 8px; }
 .hero .btn { background: var(--on-panel); color: var(--court-deep); }
 .hero .btn.ghost { background: transparent; color: var(--h-fg); border-color: var(--h-line); }
-.hero[data-kind="off"] .btn { color: var(--off-panel); }
-.hero[data-kind="off"] .btn.ghost { color: var(--h-fg); }
+.hero[data-kind="off"] .btn, .hero[data-kind="lift"] .btn { color: var(--off-panel); }
+.hero[data-kind="off"] .btn.ghost, .hero[data-kind="lift"] .btn.ghost { color: var(--h-fg); }
 .hero[data-kind="rest"] .btn { background: var(--court); color: var(--on-panel); }
 .hero[data-kind="rest"] .btn.ghost { background: transparent; color: var(--court-text); }
 
@@ -401,15 +402,17 @@ button.day:hover { background: var(--surface-2); }
 .cl { fill: var(--ink); font: 600 11.5px var(--font); font-variant-numeric: tabular-nums; }
 .c-court { fill: var(--viz-court); }
 .c-off { fill: var(--viz-off); }
+.c-lift { fill: var(--viz-lift); }
 .c-bg { fill: transparent; }
 .c-hit { fill: transparent; cursor: default; }
 .c-col:hover .c-bg, .c-col:focus-within .c-bg { fill: var(--surface-2); }
-.c-col:hover .c-court, .c-col:hover .c-off { opacity: .86; }
+.c-col:hover .c-court, .c-col:hover .c-off, .c-col:hover .c-lift { opacity: .86; }
 .chart-legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--ink-2); }
 .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .chart-legend i { width: 12px; height: 12px; border-radius: 3px; }
 .chart-legend .lg-court { background: var(--viz-court); }
 .chart-legend .lg-off { background: var(--viz-off); }
+.chart-legend .lg-lift { background: var(--viz-lift); }
 .tip { position: absolute; z-index: 5; pointer-events: none; min-width: 120px; padding: 8px 10px; background: var(--ink); color: var(--paper); border-radius: 8px; font-size: 12.5px; line-height: 1.5; box-shadow: var(--shadow); }
 .tip b { display: block; font-size: 12px; font-weight: 600; opacity: .8; }
 .tip div { display: flex; justify-content: space-between; gap: 14px; }
@@ -557,7 +560,7 @@ dialog.sheet.full .sheet-h { padding-top: calc(12px + env(safe-area-inset-top, 0
   .wk.is-today, .sb-side.serving { outline: 2px solid Highlight; }
   .hero-prog .bar, .stage-bar { outline: 1px solid CanvasText; }
   .hero-prog .bar i, .stage-bar i { background: Highlight; }
-  .c-court, .c-off, .lg-court, .lg-off { forced-color-adjust: none; }
+  .c-court, .c-off, .c-lift, .lg-court, .lg-off, .lg-lift { forced-color-adjust: none; }
 }
 
 /* ---------- 闖關 ----------
@@ -783,6 +786,8 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .wo-skip { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .toast-btn { margin-left: 12px; padding: 4px 12px; min-height: 34px; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 700; }
 .toast:has(.toast-btn) { display: flex; align-items: center; }
+
+.note-box .hy-warn { display: block; margin-top: 6px; color: var(--warn); font-weight: 600; }
 
 </style>
 </head>
@@ -1138,7 +1143,7 @@ const EX = {
   st_squat: {
     n: '深蹲', c: 'st', need: ['weight'],
     d: '雙腳與肩同寬，臀部向後向下坐到大腿與地面平行，再站起。徒手熟練後可以抱重物或上槓鈴。',
-    cues: ['膝蓋對準腳尖，不內夾', '全腳掌踩地，腳跟不離地', '背打直、胸口朝前'],
+    cues: ['膝蓋對準腳尖、不內夾，可以超過腳尖', '全腳掌踩地，腳跟不離地', '背打直、胸口朝前'],
     q: '深蹲 正確姿勢'
   },
   st_lunge: {
@@ -1150,7 +1155,7 @@ const EX = {
   st_split: {
     n: '後腳抬高分腿蹲', c: 'st', need: ['step', 'weight'],
     d: '後腳放在椅子上，前腳單腳下蹲到大腿接近水平再站起。可以手持啞鈴。',
-    cues: ['重心放在前腳', '前膝對準腳尖'],
+    cues: ['重心放在前腳', '前膝對準腳尖、不內夾，可以超過腳尖'],
     q: '保加利亞分腿蹲 教學'
   },
   st_rdl: {
@@ -1161,7 +1166,7 @@ const EX = {
   },
   st_calf: {
     n: '提踵', c: 'st', need: ['step'],
-    d: '前腳掌站在階梯邊緣，腳跟下沉再踮到最高；上 1 秒、下 3 秒。膝蓋伸直和微彎兩種都做。進階改成單腳。',
+    d: '前腳掌站在階梯邊緣，腳跟下沉再踮到最高；上 1 秒、在最高點停 1 秒、下 3 秒。膝蓋伸直和微彎兩種都做。進階改成單腳。',
     cues: ['下放要慢，這一段最能強化阿基里斯腱', '不要用彈的'],
     q: '提踵 小腿 訓練'
   },
@@ -1238,7 +1243,7 @@ const EX = {
     q: '單腳平衡 腳踝 訓練'
   },
 
-  /* ---------- 增肌（一週兩次全身，每組做到還剩 1–3 下） ---------- */
+  /* ---------- 增肌（一週兩次全身，目標還剩 2 下，前 4 次還剩 3 下） ---------- */
   hy_squat: {
     n: '高腳杯深蹲', c: 'st', need: ['weight'],
     d: '雙手把啞鈴捧在胸前，蹲到大腿至少與地面平行再站起。沒有啞鈴：背包抱在胸前；完全沒有器材：改做後腳抬高分腿蹲。',
@@ -1275,7 +1280,7 @@ const EX = {
     q: '啞鈴彎舉 正確姿勢'
   },
   hy_tri: {
-    n: '過頭三頭伸展', c: 'st', need: ['weight'],
+    n: '過頭三頭肌屈伸', c: 'st', need: ['weight'],
     d: '雙手捧一顆啞鈴舉過頭，手肘朝前、從頭後慢慢放下，再把手臂推直。沒有啞鈴：抓背包做；沒有器材：窄距伏地挺身。',
     cues: ['手肘朝前、不要往外張', '放到手肘彎超過 90 度', '肋骨收住，不要拱腰'],
     err: ['手肘外開', '腰往前挺借力'],
@@ -2151,8 +2156,8 @@ const MENUS = {
     ]
   },
   m_hyper: {
-    n: '增肌全身 45 分', kind: 'off', where: 'home', ppl: 1, dur: [45, 45, 45],
-    goal: '一週兩次的全身增肌。每組做到還剩 1–3 下才停，記下重量和次數，下次多做 1 下或加重。用「訓練模式」跟著語音做。',
+    n: '增肌全身', kind: 'lift', where: 'home', ppl: 1, dur: [50, 50, 50],
+    goal: '一週兩次的全身增肌。每組做到目標還剩 2 下就停（前 4 次還剩 3 下），記下重量和次數，下次多做 1 下或加重。用「訓練模式」跟著語音做。',
     blocks: [
       WU_OFF(),
       { t: '增肌', fix: 1, items: [
@@ -2744,7 +2749,7 @@ const LEARN = [
 <p>每組次數一組比一組少是正常的，因為疲勞會累積。例如高腳杯深蹲 20 公斤：10、9、8 下。</p>
 <h3>什麼才算有效組</h3>
 <ul>
-<li><b>夠接近力竭</b>：停下來時，你判斷自己還能再做 0–3 下標準動作。這個數字叫餘力（RIR），留 2 下是增肌最常用的強度。</li>
+<li><b>夠接近力竭</b>：停下來時，你判斷自己還能再做 0–3 下標準動作。這個數字叫餘力（RIR），留 2 下是增肌最常用的強度。這個 App 的目標是還剩 2 下，前 4 次還剩 3 下；還剩 4 下以上不算有效組。</li>
 <li><b>動作標準、行程完整</b>：靠甩、借力、只做半程的次數不算。</li>
 <li><b>目標肌肉真的在出力</b>：例如彎舉時身體前後晃，二頭肌的刺激就打折。</li>
 </ul>
@@ -2760,7 +2765,24 @@ const LEARN = [
 <h3>漸進：怎麼知道要加重</h3>
 <p>每次記下重量和每組次數。下次的目標是同重量多做 1 下；每組都做到次數範圍的上限（這個 App 用 8–12 下）而且還有餘力，下次就加重。沒有紀錄就不知道有沒有進步，重量會一直停在同一個地方，這是新手最常見的停滯原因。訓練模式會自動幫你比對上次。</p>
 <h3>沒有啞鈴怎麼練</h3>
-<p>每個增肌動作都有沒器材的做法：背包裝書或寶特瓶加重，或改成更難的姿勢（分腿蹲、單腳硬舉、伏地挺身、桌下划船）。重量一律用「做到還剩 1–2 下」來選，不用先猜公斤數。背包加到太重不好拿時，改成單邊動作或把下放放慢到 3 秒。</p>
+<p>每個增肌動作都有沒器材的做法：背包裝書或寶特瓶加重，或改成更難的姿勢（分腿蹲、單腳硬舉、伏地挺身、桌下划船）。重量不用先猜公斤數，一律照「還剩幾下」來選：目標還剩 2 下（前 4 次還剩 3 下）；還剩 0–3 下都算有效組，4 下以上太輕、不算。背包加到太重不好拿時，改成單邊動作或把下放放慢到 3 秒。</p>
+<h3>太多也不好</h3>
+<p>同一個肌群每週超過 20 個有效組，多數人恢復不過來：痠痛拖好幾天、重量不升反降，打球的腳步也會變重。週帳會把超過 20 組標成「太多」。加組數要一次加一點，例如一週多 2 組，觀察兩週再決定。</p>
+<h3>減量週</h3>
+<p>羽球計畫每 4 週有一週減量。那一週重訓也跟著減：每個動作少做 1 組、重量不加，讓關節和肌腱喘口氣，下一週通常反而更有力。</p>
+<h3>停練之後回來</h3>
+<ul>
+<li>停 2 週以內：照原本的重量做，前一兩次多留 1 下餘力。</li>
+<li>停超過 2 週：重量先減 1 成，做順了再照原本的方式加。</li>
+<li>停超過 4 週：當成重新開始，重走前 4 次的適應期（每個動作 2 組、還剩 3 下）。</li>
+</ul>
+<h3>吃和睡</h3>
+<ul>
+<li><b>蛋白質</b>：想增肌，每天每公斤體重約 1.6 公克，分到三餐和練後。70 公斤的人一天約 110 公克，大約是 3 片手掌大的肉或魚、2 杯豆漿或牛奶、2 顆蛋，再加上飯麵裡的蛋白質。</li>
+<li><b>熱量</b>：體重完全不動很難長肌肉，每週增加約 0.25 公斤是合理的速度。</li>
+<li><b>睡眠</b>：每晚睡 7 小時以上。睡不夠時，練前檢查選輕量版，比硬練更划算。</li>
+</ul>
+<p>腎臟有狀況或醫師要你控制蛋白質的人，先照醫師的建議。</p>
 <h3>和打球怎麼排</h3>
 <ul>
 <li>重訓日和高強度上場、跳躍訓練中間隔一天，腿還痠時拚步法比較容易受傷。</li>
@@ -2962,7 +2984,7 @@ const DIET_HTML = `
 <h3>三個原則</h3>
 <ul>
 <li><b>主食不能省。</b>羽球是高強度的間歇運動，主要燃料是碳水化合物。打球那天飯要吃夠。</li>
-<li><b>蛋白質分散在三餐。</b>規律訓練的人每天每公斤體重約 1.2–1.6 公克，每餐 20–30 公克。</li>
+<li><b>蛋白質分散在三餐。</b>規律訓練的人每天每公斤體重約 1.2–1.6 公克，有在練增肌就取 1.6 公克，每餐 20–30 公克。</li>
 <li><b>水隨時喝。</b>平常以尿液呈淡黃色為準。</li>
 </ul>
 
@@ -3074,7 +3096,7 @@ function weekSchedule(days, w) {
     out[d] = { kind: 'off', sid };
   });
   /* 重訓日：一律排增肌全身（場外的一種），不隨計畫週的負荷增減 */
-  days.forEach((k, i) => { if (k === 'lift') out[i] = { kind: 'off', sid: 'm_hyper', lift: true }; });
+  days.forEach((k, i) => { if (k === 'lift') out[i] = { kind: 'lift', sid: 'm_hyper', lift: true }; });
   return out;
 }
 function getSession(id) {
@@ -3242,14 +3264,14 @@ function weeklySeries(logs, todayStr, n) {
   for (let i = n - 1; i >= 0; i--) {
     const mon = addDays(m0, -7 * i);
     idx[ymd(mon)] = out.length;
-    out.push({ mon: ymd(mon), court: 0, off: 0, count: 0 });
+    out.push({ mon: ymd(mon), court: 0, off: 0, lift: 0, count: 0 });
   }
   logs.forEach(l => {
     if (!isYmd(l.date)) return;
     const k = ymd(mondayOf(parseYmd(l.date)));
     if (!(k in idx)) return;
     const o = out[idx[k]], min = Math.max(0, +l.min || 0);
-    if (l.kind === 'off') o.off += min; else o.court += min;
+    if (l.kind === 'off') o.off += min; else if (l.kind === 'lift') o.lift += min; else o.court += min;
     o.count++;
   });
   return out;
@@ -3296,7 +3318,7 @@ function cleanLogs(arr) {
     if (!isObj(l) || !isYmd(l.date)) return;
     let id = (typeof l.id === 'string' && RE_ID.test(l.id) && !own(seen, l.id)) ? l.id : 'r' + out.length + '-' + Math.random().toString(36).slice(2, 8);
     seen[id] = 1;
-    const kind = (l.kind === 'off' || l.kind === 'match') ? l.kind : 'court';
+    const kind = (l.kind === 'off' || l.kind === 'match' || l.kind === 'lift') ? l.kind : 'court';
     const min = Number(l.min), rpe = Math.round(Number(l.rpe));
     const o = {
       id, date: l.date, kind, title: cleanStr(l.title, 40),
@@ -3465,7 +3487,7 @@ const HY_EX = [
   {
     x: 'hy_curl', big: 0, m: { bi: 1 },
     v: {
-      none: { n: '反手桌下划船', tip: '跟桌下划船一樣，但掌心朝自己，專心用手臂彎起來。' },
+      none: { n: '反手桌下划船', m: { bi: 1, back: 0.5 }, tip: '跟桌下划船一樣，但掌心朝自己，專心用手臂彎起來。' },
       pack: { n: '背包彎舉', tip: '雙手抓背包提把，手肘貼住身體。' },
       db: { n: '啞鈴彎舉', tip: '手肘貼住身體，不要甩。' },
       adj: { n: '啞鈴彎舉', tip: '手肘貼住身體，不要甩。' },
@@ -3475,11 +3497,11 @@ const HY_EX = [
   {
     x: 'hy_tri', big: 0, m: { tri: 1 },
     v: {
-      none: { n: '窄距伏地挺身', tip: '雙手比肩窄，手肘貼著身體往後。太難就跪姿。' },
-      pack: { n: '背包過頭三頭伸展', tip: '雙手抓背包，從頭後放下再推直。' },
-      db: { n: '啞鈴過頭三頭伸展', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
-      adj: { n: '啞鈴過頭三頭伸展', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
-      gym: { n: '啞鈴過頭三頭伸展', tip: '坐著做，背靠穩。' }
+      none: { n: '窄距伏地挺身', m: { tri: 1, chest: 0.5 }, tip: '雙手比肩窄，手肘貼著身體往後。太難就跪姿。' },
+      pack: { n: '背包過頭三頭肌屈伸', tip: '雙手抓背包，從頭後放下再推直。' },
+      db: { n: '啞鈴過頭三頭肌屈伸', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
+      adj: { n: '啞鈴過頭三頭肌屈伸', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
+      gym: { n: '啞鈴過頭三頭肌屈伸', tip: '坐著做，背靠穩。' }
     }
   }
 ];
@@ -3499,6 +3521,10 @@ function hyPlan(nDone, res) {
     return { x: e.x, sets, lo: HY_LO, hi: HY_HI, rir, rest: e.big ? 150 : 90 };
   });
 }
+/* 照組數和休息時間估算要多久：每組約 45 秒，加上休息，再加暖身收操 10 分鐘 */
+const hyMinutes = plan => Math.round((600 + plan.reduce((a, p) => a + p.sets * (45 + p.rest) - p.rest + 60, 0)) / 300) * 5;
+/* 這個動作在這種器材下算到哪些肌群：做法換了，練到的肌群也可能不同 */
+const hyM = (def, eq) => (def.v[eq] && def.v[eq].m) || def.m;
 /* 有效組：餘力 0–3 下、動作有守住、有做 */
 const hyEffective = s => !!s && s.r > 0 && s.rir <= 3 && s.ok !== false;
 /* 一次訓練（或多次）算到各肌群的有效組數 */
@@ -3508,7 +3534,8 @@ function hyCount(recs) {
   recs.forEach(rec => (rec.ex || []).forEach(e => {
     const def = HY_BY_X[e.x]; if (!def) return;
     const n = (e.sets || []).filter(hyEffective).length;
-    Object.keys(def.m).forEach(g => { out[g] += n * def.m[g]; });
+    const m = hyM(def, rec.eq);
+    Object.keys(m).forEach(g => { out[g] += n * m[g]; });
   }));
   HY_GROUP_ORDER.forEach(g => { out[g] = Math.round(out[g] * 10) / 10; });
   return out;
@@ -3549,7 +3576,7 @@ function hySuggest(hist, p, eq) {
   const step = hyEq(eq).step;
   if (!hist.length) {
     return { w: null, reps: [], first: true,
-      msg: eq === 'none' ? '第一次做：做到還剩 2–3 下就停，記下次數。' : '第一次做：挑一個能做 ' + p.lo + '–' + p.hi + ' 下、最後還剩 2–3 下的重量。' };
+      msg: eq === 'none' ? '第一次做：做到還剩 ' + p.rir + ' 下就停，記下次數。' : '第一次做：挑一個能做 ' + p.lo + '–' + p.hi + ' 下、最後還剩 ' + p.rir + ' 下的重量。' };
   }
   const last = hist[0].sets, w = hyTopW(last);
   const bad = last.some(s => s.ok === false), allTop = last.length >= 1 && last.every(s => s.r >= p.hi);
@@ -3578,7 +3605,7 @@ function hyRirHint(hist) {
   const sets = hist.slice(0, 2).reduce((a, h) => a.concat(h.sets), []);
   if (sets.length < 4) return '';
   if (sets.every(s => s.rir >= 4)) return '最近每組都還剩 4 下以上，重量太輕，那些組不算有效組。';
-  if (sets.filter(s => s.rir === 0).length >= Math.ceil(sets.length / 2)) return '最近一半以上的組做到力竭，下次留 1–2 下就好，恢復比較快。';
+  if (sets.filter(s => s.rir === 0).length >= Math.ceil(sets.length / 2)) return '最近一半以上的組做到力竭，下次留 2 下就好，恢復比較快。';
   return '';
 }
 
@@ -3618,6 +3645,7 @@ function validateHyper() {
   HY_EX.forEach(e => {
     if (!EX[e.x]) errs.push('增肌：' + e.x + ' 不在動作庫');
     Object.keys(e.m).forEach(g => { if (!HY_GROUPS[g]) errs.push('增肌：' + e.x + ' 的肌群 ' + g + ' 不存在'); });
+    HY_EQ_K.forEach(k => { const vm = e.v[k] && e.v[k].m; if (vm) Object.keys(vm).forEach(g => { if (!HY_GROUPS[g]) errs.push('增肌：' + e.x + '（' + k + '）的肌群 ' + g + ' 不存在'); }); });
     HY_EQ_K.forEach(k => { if (!e.v[k] || !e.v[k].n) errs.push('增肌：' + e.x + ' 缺少「' + k + '」的做法'); });
   });
   if (!MENUS[HY_SID]) errs.push('增肌：菜單缺少 ' + HY_SID);
@@ -3709,27 +3737,27 @@ const MOTION = (() => {
     fr: { up: sqUp([{ ua: 75, fa: 80 }, { ua: 70, fa: 76 }]), dn: { hip: [92, 148], t: 146, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: 88, fa: 90 }, { ua: 84, fa: 86 }] } },
     seq: [['up', 2, '往下坐，膝蓋跟著腳尖'], ['dn', 0.3, '大腿至少到水平'], ['dn', 1, '踩地站起來'], ['up', 0.7, '']] };
   M.hy_squat = { hi: ['th', 'pel'], eq: 'db1', cue: '下 2 秒、上 1 秒',
-    fr: { up: sqUp(goblet), dn: { hip: [92, 150], t: 150, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: 30, fa: 172 }, { ua: 26, fa: 168 }] } },
-    seq: [['up', 2, '啞鈴貼胸，往下坐'], ['dn', 0.3, '手肘在膝蓋內側'], ['dn', 1, '踩地站起來'], ['up', 0.7, '']] };
+    fr: { up: sqUp(goblet), dn: { hip: [104, 151], t: 164, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: 22, fa: 166 }, { ua: 18, fa: 162 }] } },
+    seq: [['up', 2, '啞鈴貼胸，往下坐'], ['dn', 0.3, '上身挺直，手肘在膝蓋內側'], ['dn', 1, '踩地站起來'], ['up', 0.7, '']] };
   M.hy_rdl = { hi: ['th', 'pel'], eq: 'db', cue: '下 3 秒、上 1 秒',
-    fr: { up: moStand(118, MO_HANG), dn: { hip: [98, 106], t: 100, hd: 108, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: 2, fa: 2 }, { ua: -2, fa: 0 }] } },
+    fr: { up: moStand(118, MO_HANG), dn: { hip: [86, 110], t: 112, hd: 120, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: -6, fa: -6 }, { ua: -10, fa: -10 }] } },
     seq: [['up', 3, '屁股往後推，啞鈴沿大腿滑下'], ['dn', 0.3, '大腿後側拉緊就停'], ['dn', 1.1, '夾臀站直'], ['up', 0.6, '']] };
   M.st_rdl = { hi: ['th', 'pel'], cue: '下 2 秒、上 1 秒',
     fr: { up: { hip: [116, 104.5], t: 180, legs: [[118, MO_AY, 90], [106, 177, 60]], arms: MO_HANG },
       dn: { hip: [100, 108], t: 98, hd: 104, legs: [[118, MO_AY, 90], [20, 120, -10]], arms: [{ ua: 6, fa: 6 }, { ua: 0, fa: 0 }] } },
     seq: [['up', 2, '身體前傾，後腳往後伸直'], ['dn', 0.4, '身體和後腳成一直線'], ['dn', 1.2, '站回來'], ['up', 0.6, '']] };
-  M.st_split = { hi: ['th', 'pel'], cue: '下 2 秒、上 1 秒', bench: [30, 150, 64, 38],
-    fr: { up: { hip: [112, 112], t: 176, legs: [[150, MO_AY, 90], [70, 144, -100]], arms: MO_HANG },
-      dn: { hip: [108, 152], t: 166, legs: [[150, MO_AY, 90], [70, 144, -100]], arms: [{ ua: 6, fa: 4 }, { ua: 0, fa: 2 }] } },
-    seq: [['up', 2, '後腳放椅子上，直直往下'], ['dn', 0.3, '前腳膝蓋不超出太多'], ['dn', 1, '用前腳踩起來'], ['up', 0.7, '']] };
+  M.st_split = { hi: ['th', 'pel'], cue: '下 2 秒、上 1 秒', bench: [22, 150, 58, 38],
+    fr: { up: { hip: [114, 108], t: 176, legs: [[152, MO_AY, 90], [62, 142, -96]], arms: MO_HANG },
+      dn: { hip: [108, 136], t: 170, legs: [[152, MO_AY, 90], [62, 142, -96]], arms: [{ ua: 6, fa: 4 }, { ua: 0, fa: 2 }] } },
+    seq: [['up', 2, '後腳放椅子上，直直往下'], ['dn', 0.3, '後膝靠近地面，前膝對著腳尖'], ['dn', 1, '用前腳踩起來'], ['up', 0.7, '']] };
   M.st_lunge = { hi: ['th', 'pel'], cue: '跨出去、踩回來',
     fr: { a: moStand(118, MO_HANG),
       b: { hip: [128, 116], t: 176, legs: [[158, 160, 70], [111, MO_AY, 90]], arms: MO_HANG },
-      c: { hip: [126, 142], t: 174, legs: [[162, MO_AY, 90], moTip(76, 30)], arms: [{ ua: 6, fa: 4 }, { ua: -2, fa: 0 }] } },
+      c: { hip: [124, 136], t: 174, legs: [[162, MO_AY, 90], moTip(80, 55)], arms: [{ ua: 6, fa: 4 }, { ua: -2, fa: 0 }] } },
     seq: [['a', 0.6, '往前跨一大步'], ['b', 0.6, ''], ['c', 0.4, '後膝靠近地面'], ['c', 0.7, '前腳一推'], ['b', 0.6, '踩回原位'], ['a', 0.6, '']] };
-  M.st_calf = { hi: ['sh'], cue: '上 1 秒、停 1 秒、下 2 秒',
+  M.st_calf = { hi: ['sh'], cue: '上 1 秒、停 1 秒、下 3 秒',
     fr: { dn: moStand(118, MO_HANG), up: { hip: [119.5, 91], t: 180, legs: [moTip(135, 52), moTip(128, 52)], arms: MO_HANG } },
-    seq: [['dn', 1, '腳跟往上'], ['up', 1, '停在最高點'], ['up', 2, '慢慢放下'], ['dn', 0.5, '']] };
+    seq: [['dn', 1, '腳跟往上'], ['up', 1, '停在最高點'], ['up', 3, '慢慢放下'], ['dn', 0.5, '']] };
   M.st_bridge = { hi: ['pel', 'th'], cue: '上 1 秒、停 2 秒、下 2 秒',
     fr: { dn: { hip: [112, 175], t: -90, hd: -90, legs: [[160, MO_AY, 90], [154, MO_AY, 90]], arms: [{ ua: 88, fa: 92 }, { ua: 86, fa: 90 }] },
       up: { hip: [106, 152], t: -63, hd: -90, legs: [[160, MO_AY, 90], [154, MO_AY, 90]], arms: [{ ua: 88, fa: 92 }, { ua: 86, fa: 90 }] } },
@@ -3744,7 +3772,7 @@ const MOTION = (() => {
     fr: { a: side(0), b: side(-1.5) }, seq: [['a', 2, '用手肘和腳側撐住'], ['b', 2, '屁股別往下掉']] };
   const dbBase = { hip: [124, 174], t: -90, hd: -90 };
   const dbug = (nA, fA, nL, fL) => Object.assign({}, dbBase, { arms: [nA, fA], legs: [nL, fL] });
-  const armUp = { ua: 180, fa: 180 }, armBack = { ua: -98, fa: -100 }, legTT = [158, 132, 150], legOut = [204, 164, 120];
+  const armUp = { ua: 180, fa: 180 }, armBack = { ua: 262, fa: 264 }, legTT = [158, 132, 150], legOut = [204, 164, 120];
   M.st_deadbug = { hi: ['tor'], cue: '慢慢伸、慢慢收',
     fr: { a: dbug(armUp, armUp, legTT, [152, 132, 150]), b: dbug(armBack, armUp, legTT, legOut), c: dbug(armUp, armBack, legOut, [152, 132, 150]) },
     seq: [['a', 1.5, '下背貼地'], ['b', 0.6, '對側手腳伸出去'], ['b', 1.5, '收回'], ['a', 1.5, '換另一側'], ['c', 0.6, ''], ['c', 1.5, '']] };
@@ -3752,34 +3780,45 @@ const MOTION = (() => {
   M.st_birddog = { hi: ['tor', 'pel'], cue: '伸出去停 2 秒',
     fr: { a: bd({ ua: 0, fa: 0 }, [62, 176, -95]), b: bd({ ua: 96, fa: 96 }, [28, 136, -84]) },
     seq: [['a', 1.5, '雙手在肩膀下、膝蓋在髖下'], ['b', 2, '對側手腳伸直，背不要扭'], ['b', 1.5, '慢慢收回'], ['a', 0.6, '']] };
-  M.st_antirot = { hi: ['tor'], cue: '推出去停 2 秒', eq: 'band', band: [252, 86],
+  M.st_antirot = { hi: ['tor'], cue: '推出去停 2 秒', eq: 'band', band: [104, 90],
     fr: { a: Object.assign(moStand(118, [{ ua: 20, fa: 162 }, { ua: 16, fa: 158 }], 3), { hip: [114, 105] }),
       b: Object.assign(moStand(118, [{ ua: 88, fa: 90 }, { ua: 86, fa: 88 }], 3), { hip: [114, 105] }) },
     seq: [['a', 1.2, '拉著彈力帶站穩'], ['b', 2, '手推直，身體不被拉轉'], ['b', 1.2, '收回胸口'], ['a', 0.6, '']] };
   const push = (y) => { const an = [44, MO_FLOOR - 19], sh = [176, y], L = moLine(an, sh);
-    return { hip: L.hip, t: L.t, hd: L.t + 8, legs: [[an[0], an[1], 12], [an[0] - 5, an[1], 12]], arms: [{ h: [170, MO_FLOOR - 6], eb: 1 }, { h: [165, MO_FLOOR - 6], eb: 1 }] }; };
+    return { hip: L.hip, t: L.t, hd: L.t + 8, legs: [[an[0], an[1], 12], [an[0] - 5, an[1], 12]], arms: [{ h: [174, MO_FLOOR - 6], eb: 1 }, { h: [169, MO_FLOOR - 6], eb: 1 }] }; };
   M.st_pushup = { hi: ['ua', 'tor'], cue: '下 2 秒、上 1 秒',
     fr: { up: push(MO_FLOOR - 60), dn: push(MO_FLOOR - 22) },
     seq: [['up', 2, '身體一直線往下'], ['dn', 0.3, '胸口接近地面'], ['dn', 1, '推起來'], ['up', 0.7, '']] };
   M.st_row = { hi: ['ua', 'tor'], eq: 'band', band: [252, 100], cue: '拉 1 秒、放 2 秒',
     fr: { a: moStand(118, [{ ua: 80, fa: 84 }, { ua: 76, fa: 80 }], 4), b: moStand(118, [{ ua: -40, fa: 88 }, { ua: -44, fa: 84 }], 4) },
     seq: [['a', 1, '先夾肩胛，手肘往後拉'], ['b', 0.5, '停一下'], ['b', 2, '慢慢放回去'], ['a', 0.5, '']] };
-  const rowB = { hip: [100, 103], t: 92, hd: 100 }, rowL = [[114, MO_AY, 90], [58, 142, -95]];
-  M.hy_row = { hi: ['ua', 'tor'], eq: 'db1', bench: [44, 150, 122, 38], cue: '拉 1 秒、放 2 秒',
-    fr: { dn: Object.assign({}, rowB, { legs: rowL, arms: [{ ua: 2, fa: 0 }, { h: [154, 146], eb: 1 }] }),
-      up: Object.assign({}, rowB, { legs: rowL, arms: [{ ua: -112, fa: -4 }, { h: [154, 146], eb: 1 }] }) },
+  const rowB = { hip: [88, 108], t: 94, hd: 100 }, rowL = [[128, MO_AY, 90], [46, 144, -92]];
+  M.hy_row = { hi: ['ua', 'tor'], eq: 'db1', bench: [24, 150, 88, 38], cue: '拉 1 秒、放 2 秒',
+    fr: { dn: Object.assign({}, rowB, { legs: rowL, arms: [{ ua: 0, fa: 0 }, { h: [106, 147], eb: 1 }] }),
+      up: Object.assign({}, rowB, { legs: rowL, arms: [{ ua: -100, fa: -4 }, { h: [106, 147], eb: 1 }] }) },
     seq: [['dn', 1, '手肘往屁股方向拉'], ['up', 0.4, '夾背'], ['up', 2, '慢慢放下'], ['dn', 0.5, '']] };
-  const prB = { hip: [122, 128], t: -90, hd: -90, legs: [[162, MO_AY, 90], [156, MO_AY, 90]] };
-  M.hy_press = { hi: ['ua', 'tor'], eq: 'db', bench: [34, 139, 124, 49], cue: '下 2 秒、上 1 秒',
+  const rt = (sy) => { const an = [44, MO_AY - 3], sh = [148, sy], L = moLine(an, sh);
+    return { hip: L.hip, t: L.t, hd: L.t, legs: [[an[0], an[1], 160], [an[0] - 4, an[1], 160]], arms: [{ h: [150, 112], eb: -1 }, { h: [145, 112], eb: -1 }] }; };
+  M.hy_row_table = { hi: ['ua', 'tor'], table: [118, 106, 92], cue: '拉 1 秒、放 2 秒',
+    fr: { dn: rt(164), up: rt(130) },
+    seq: [['dn', 1, '身體一直線，胸口拉向桌緣'], ['up', 0.4, '夾背'], ['up', 2, '慢慢放下'], ['dn', 0.5, '']] };
+  const prB = { hip: [122, 137], t: -90, hd: -90, legs: [[164, MO_AY, 90], [158, MO_AY, 90]] };
+  M.hy_press = { hi: ['ua', 'tor'], eq: 'db', bench: [34, 150, 112, 38], cue: '下 2 秒、上 1 秒',
     fr: { up: Object.assign({}, prB, { arms: [{ ua: 178, fa: 178 }, { ua: 176, fa: 176 }] }),
-      dn: Object.assign({}, prB, { arms: [{ ua: 62, fa: 170 }, { ua: 58, fa: 166 }] }) },
+      dn: Object.assign({}, prB, { arms: [{ ua: 16, fa: 180 }, { ua: 12, fa: 176 }] }) },
     seq: [['up', 2, '啞鈴慢慢放到胸口旁'], ['dn', 0.3, '手肘略低於胸'], ['dn', 1, '往上推'], ['up', 0.7, '']] };
+  const fpB = { hip: [120, 175], t: -90, hd: -90, legs: [[154, MO_AY, 90], [148, MO_AY, 90]] };
+  M.hy_press_floor = { hi: ['ua', 'tor'], eq: 'db', cue: '下 2 秒、上 1 秒',
+    fr: { up: Object.assign({}, fpB, { arms: [{ ua: 178, fa: 178 }, { ua: 176, fa: 176 }] }),
+      dn: Object.assign({}, fpB, { arms: [{ ua: 72, fa: 180 }, { ua: 68, fa: 176 }] }) },
+    seq: [['up', 2, '躺在地上，啞鈴慢慢放下'], ['dn', 0.3, '上臂輕碰地面'], ['dn', 1, '往上推'], ['up', 0.7, '']] };
   M.hy_curl = { hi: ['ua'], eq: 'db', cue: '上 1 秒、下 2 秒',
     fr: { dn: moStand(118, [{ ua: 2, fa: 4 }, { ua: -2, fa: 2 }]), up: moStand(118, [{ ua: -6, fa: 150 }, { ua: -10, fa: 146 }]) },
     seq: [['dn', 1, '手肘貼身體，彎起來'], ['up', 0.4, ''], ['up', 2, '慢慢放下'], ['dn', 0.5, '']] };
-  M.hy_tri = { hi: ['ua'], eq: 'db1', cue: '下 2 秒、上 1 秒',
-    fr: { up: moStand(118, [{ ua: 174, fa: 178 }, { ua: 172, fa: 176 }]), dn: moStand(118, [{ ua: 168, fa: 326 }, { ua: 166, fa: 324 }]) },
-    seq: [['up', 2, '手肘朝前，啞鈴放到頭後'], ['dn', 0.3, ''], ['dn', 1, '推直'], ['up', 0.7, '']] };
+  M.hy_tri = { hi: ['ua'], eq: 'db1', bench: [60, 150, 72, 38], cue: '下 2 秒、上 1 秒',
+    fr: { up: { hip: [100, 137], t: 178, legs: [[150, MO_AY, 90], [144, MO_AY, 90]], arms: [{ ua: 178, fa: 180 }, { ua: 176, fa: 178 }] },
+      dn: { hip: [100, 137], t: 178, legs: [[150, MO_AY, 90], [144, MO_AY, 90]], arms: [{ ua: 166, fa: 334 }, { ua: 164, fa: 332 }] } },
+    seq: [['up', 2, '坐穩，手肘朝前，啞鈴放到頭後'], ['dn', 0.3, ''], ['dn', 1, '推直'], ['up', 0.7, '']] };
   const ytw = (lift) => ({ hip: [102, 177], t: 90, hd: 98, legs: [[19, 182, -95], [14, 182, -95]], arms: [{ ua: 100 + lift, fa: 100 + lift }, { ua: 98 + lift, fa: 98 + lift }] });
   M.st_ytw = { hi: ['ua'], cue: '抬起停 2 秒',
     fr: { dn: ytw(0), up: ytw(14) },
@@ -3799,26 +3838,40 @@ const MOTION = (() => {
     fr: { g: { hip: [116, 95], t: 180, legs: [moTip(135, 60), moTip(128, 60)], arms: [{ ua: 20, fa: 60 }, { ua: 16, fa: 56 }] },
       a: { hip: [116, 85], t: 180, legs: [[122, MO_AY - 16, 40], [115, MO_AY - 16, 40]], arms: [{ ua: 24, fa: 64 }, { ua: 20, fa: 60 }] } },
     seq: [['g', 0.18, '用腳踝彈，膝蓋幾乎不彎'], ['a', 0.18, '']] };
-  const spl = (fx, bx, y, fwd) => ({ hip: [120, y], t: 176, legs: fwd ? [[fx, MO_AY, 90], moTip(bx, 40)] : [moTip(bx, 40), [fx, MO_AY, 90]], arms: fwd ? [{ ua: -30, fa: -20 }, { ua: 30, fa: 50 }] : [{ ua: 30, fa: 50 }, { ua: -30, fa: -20 }] });
+  const spl = (fx, bx, y, fwd) => ({ hip: [120, y], t: 176, legs: fwd ? [[fx, MO_AY, 90], moTip(bx, 55)] : [moTip(bx, 55), [fx, MO_AY, 90]], arms: fwd ? [{ ua: -30, fa: -20 }, { ua: 30, fa: 50 }] : [{ ua: 30, fa: 50 }, { ua: -30, fa: -20 }] });
   M.pw_split_jump = { hi: ['th'], cue: '跳起來換腳',
-    fr: { a: spl(152, 92, 146, 1), b: { hip: [120, 92], t: 180, legs: [[134, 162, 60], [108, 158, 30]], arms: [{ ua: 10, fa: 30 }, { ua: 0, fa: 20 }] },
-      c: spl(152, 92, 146, 0), d: { hip: [120, 92], t: 180, legs: [[108, 158, 30], [134, 162, 60]], arms: [{ ua: 0, fa: 20 }, { ua: 10, fa: 30 }] } },
+    fr: { a: spl(152, 88, 138, 1), b: { hip: [120, 92], t: 180, legs: [[134, 162, 60], [108, 158, 30]], arms: [{ ua: 10, fa: 30 }, { ua: 0, fa: 20 }] },
+      c: spl(152, 88, 138, 0), d: { hip: [120, 92], t: 180, legs: [[108, 158, 30], [134, 162, 60]], arms: [{ ua: 0, fa: 20 }, { ua: 10, fa: 30 }] } },
     seq: [['a', 0.5, '弓箭步蹲低'], ['b', 0.4, '跳起來空中換腳'], ['c', 0.5, '軟著地'], ['d', 0.4, ''], ['a', 0.1, '']] };
   Object.keys(M).forEach(id => Object.keys(M[id].fr).forEach(k => { const f = M[id].fr[k]; if (f.hd == null) f.hd = f.t; }));
   return M;
 })();
-/* 增肌動作在「沒有器材」時換成別的做法，示範也跟著換 */
-const MOTION_NONE = { hy_squat: 'st_split', hy_rdl: 'st_rdl', hy_press: 'st_pushup', hy_tri: 'st_pushup' };
+/* 增肌動作依器材換示範：沒有器材、背包時改成徒手做法；固定或可調式啞鈴的臥推躺在地上做 */
+const MOTION_EQ = {
+  hy_squat: { none: 'st_split' },
+  hy_rdl: { none: 'st_rdl' },
+  hy_press: { none: 'st_pushup', pack: 'st_pushup', db: 'hy_press_floor', adj: 'hy_press_floor' },
+  hy_row: { none: 'hy_row_table' },
+  hy_curl: { none: 'hy_row_table' },
+  hy_tri: { none: 'st_pushup' }
+};
+const MO_VARIANT = ['hy_press_floor', 'hy_row_table'];          // 只在換器材時用到、不在動作庫裡的示範
 
 function validateMotion() {
   const errs = [];
   Object.keys(MOTION).forEach(id => {
     const m = MOTION[id];
-    if (typeof EX !== 'undefined' && !EX[id]) errs.push('MOTION ' + id + ' 不是動作庫裡的動作');
+    if (typeof EX !== 'undefined' && !EX[id] && MO_VARIANT.indexOf(id) < 0) errs.push('MOTION ' + id + ' 不是動作庫裡的動作');
+    if (m.table && m.table.length !== 3) errs.push('MOTION ' + id + ' 桌子格式不對');
     m.seq.forEach(s => { if (!m.fr[s[0]]) errs.push('MOTION ' + id + ' 缺姿勢 ' + s[0]); if (!(s[1] >= 0)) errs.push('MOTION ' + id + ' 秒數不對'); });
     const keys = Object.keys(m.fr), shape = v => typeof v === 'number' ? 0 : Array.isArray(v) ? v.map(shape) : v && typeof v === 'object' ? Object.keys(v).sort().map(x => x + ':' + JSON.stringify(shape(v[x]))).join(',') : v, sig = k => JSON.stringify(shape(m.fr[k]));
     keys.forEach(k => { if (sig(k) !== sig(keys[0])) errs.push('MOTION ' + id + ' 姿勢 ' + k + ' 的結構和 ' + keys[0] + ' 不同'); });
   });
+  return errs;
+}
+function validateMotionEq() {
+  const errs = [];
+  Object.keys(MOTION_EQ).forEach(x => Object.keys(MOTION_EQ[x]).forEach(k => { if (!MOTION[MOTION_EQ[x][k]]) errs.push('MOTION_EQ ' + x + '.' + k + ' 指到不存在的示範'); }));
   return errs;
 }
 
@@ -4122,7 +4175,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-19 第一階段修正版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-19 第二階段內容版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -4605,8 +4658,8 @@ const moRun = new WeakMap();
 const moF = v => Math.round(v * 10) / 10;
 
 function moPick(id, eq) {
-  const alt = eq === 'none' && MOTION_NONE[id];
-  return { id: alt || id, m: MOTION[alt || id], noEq: eq === 'none' };
+  const alt = (MOTION_EQ[id] && MOTION_EQ[id][eq]) || id;
+  return { id: alt, m: MOTION[alt], noEq: eq === 'none' || eq === 'pack' };
 }
 function motionHTML(id, opt) {
   opt = opt || {};
@@ -4623,6 +4676,7 @@ function motionHTML(id, opt) {
   let g = '<rect class="mo-floor" x="' + fx0 + '" y="' + MO_FLOOR + '" width="' + vb[2] + '" height="' + (vb[1] + vb[3] - MO_FLOOR) + '"/><line class="mo-fl" x1="' + fx0 + '" y1="' + MO_FLOOR + '" x2="' + fx1 + '" y2="' + MO_FLOOR + '"/>' +
     '<ellipse data-k="shadow" fill="url(#' + u + 'sd)" cx="120" cy="' + (MO_FLOOR + 1) + '" rx="40" ry="5"/>';
   if (m.bench) { const b = m.bench; g += '<rect fill="url(#' + u + 'bn)" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + (MO_FLOOR - b[1]) + '" rx="4"/><rect class="mo-pad" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="7" rx="3.5"/>'; }
+  if (m.table) { const t = m.table; g += '<rect fill="url(#' + u + 'bn)" x="' + (t[0] + t[2] - 7) + '" y="' + t[1] + '" width="5" height="' + (MO_FLOOR - t[1]) + '"/><rect class="mo-pad" x="' + t[0] + '" y="' + t[1] + '" width="' + t[2] + '" height="6" rx="2"/>'; }
   if (m.band && !pk.noEq) g += '<line class="mo-band" data-k="band" x1="0" y1="0" x2="' + m.band[0] + '" y2="' + m.band[1] + '"/><circle class="mo-anchor" cx="' + m.band[0] + '" cy="' + m.band[1] + '" r="3"/>';
   const seg = k => '<path data-k="' + k + '" fill="url(#' + u + k + ')"/>';
   const hand = k => '<circle data-k="' + k + '_h" r="4.2" fill="url(#' + u + k + '_fa)"/>';
@@ -4656,6 +4710,7 @@ function moBox(m) {
     j.legs.forEach(l => { add(l.k, 9); add(l.toe, 4); add(l.heel, 5); });
   }
   if (m.bench) { add([m.bench[0], m.bench[1]], 0); add([m.bench[0] + m.bench[2], m.bench[1]], 0); }
+  if (m.table) { add([m.table[0], m.table[1]], 0); add([m.table[0] + m.table[2], m.table[1]], 0); }
   if (m.band) add(m.band, 4);
   const pad = 12, bottom = MO_FLOOR + 10;
   let w = x1 - x0 + pad * 2, top = y0 - pad, h = bottom - top;
@@ -4737,8 +4792,8 @@ const MO_ACT = {
 /* ============================================================
    五個分頁的畫面
    ============================================================ */
-const kindLabel = k => (k === 'court' ? '場上' : k === 'off' ? '場外' : '休息');
-const kindPill = k => '<span class="pill ' + (k === 'court' ? 'court' : 'off') + '">' + kindLabel(k) + '</span>';
+const kindLabel = k => (k === 'court' ? '場上' : k === 'off' ? '場外' : k === 'lift' ? '重訓' : '休息');
+const kindPill = k => '<span class="pill ' + (k === 'court' ? 'court' : k === 'lift' ? 'lift' : 'off') + '">' + kindLabel(k) + '</span>';
 const pplLabel = n => (n <= 1 ? '一個人' : n + ' 人');
 const ctxFactor = (sid, w) => (own(SESS, sid) && w >= 0 ? planPos(w).load.f : 1);
 
@@ -5046,7 +5101,7 @@ function viewLearn() {
 }
 
 /* ---------- 紀錄 ---------- */
-const LOG_KIND = { court: '場上訓練', off: '場外訓練', match: '比賽' };
+const LOG_KIND = { court: '場上訓練', off: '場外訓練', lift: '重訓', match: '比賽' };
 function viewLog() {
   const ts = todayStr(), ser = weeklySeries(S.logs, ts, 8), cur = ser[ser.length - 1];
   const totalMin = S.logs.reduce((n, l) => n + (+l.min || 0), 0), streak = streakWeeks(S.logs, ts);
@@ -5069,7 +5124,7 @@ function viewLog() {
       html += TBL_WRAP + '<table class="tbl num-r"><thead><tr><th scope="col">週（週一起）</th><th scope="col">場上</th><th scope="col">場外</th><th scope="col">合計</th></tr></thead><tbody>' +
         ser.map(s => '<tr><th scope="row">' + fmtMD(parseYmd(s.mon)) + '</th><td>' + s.court + '</td><td>' + s.off + '</td><td>' + (s.court + s.off) + '</td></tr>').join('') + '</tbody></table></div>';
     } else {
-      html += '<div class="chart-legend"><span><i class="lg-court"></i>場上（含比賽）</span><span><i class="lg-off"></i>場外</span></div><div id="chartPlot"></div>';
+      html += '<div class="chart-legend"><span><i class="lg-court"></i>場上（含比賽）</span><span><i class="lg-off"></i>場外</span><span><i class="lg-lift"></i>重訓</span></div><div id="chartPlot"></div>';
     }
     html += '</section>';
   }
@@ -5123,7 +5178,7 @@ function drawChart() {
   const host = $('#chartPlot'); if (!host) return;
   const ser = weeklySeries(S.logs, todayStr(), 8);
   const W = Math.max(280, Math.round(host.clientWidth || 320)), H = 190, pL = 34, pR = 6, pT = 20, pB = 24, iw = W - pL - pR, ih = H - pT - pB;
-  const ax = axisFor(Math.max.apply(null, ser.map(s => s.court + s.off)));
+  const ax = axisFor(Math.max.apply(null, ser.map(s => s.court + s.off + (s.lift || 0))));
   const band = iw / ser.length, bw = Math.min(24, Math.floor(band * 0.5)), y0 = pT + ih;
   const yy = v => pT + ih - (v / ax.max) * ih;
   const bar = (x, y, w, h, r, cls) => {
@@ -5133,14 +5188,15 @@ function drawChart() {
   let g = ax.ticks.map(tk => '<line class="' + (tk === 0 ? 'cx' : 'cg') + '" x1="' + pL + '" x2="' + (W - pR) + '" y1="' + yy(tk) + '" y2="' + yy(tk) + '"/>' +
     '<text class="ct" x="' + (pL - 7) + '" y="' + (yy(tk) + 4) + '" text-anchor="end">' + tk + '</text>').join('');
   ser.forEach((s, i) => {
-    const bx = pL + band * i, x = Math.round(bx + (band - bw) / 2), tot = s.court + s.off, last = i === ser.length - 1;
+    const bx = pL + band * i, x = Math.round(bx + (band - bw) / 2), lf = s.lift || 0, tot = s.court + s.off + lf, last = i === ser.length - 1;
     const hC = (s.court / ax.max) * ih, hO = (s.off / ax.max) * ih, gap = s.court > 0 && s.off > 0 ? 2 : 0;
     let m = '<rect class="c-bg" x="' + bx + '" y="' + pT + '" width="' + band + '" height="' + ih + '" rx="4"/>';
     if (s.court > 0) m += bar(x, y0 - hC, bw, hC, s.off > 0 ? 0 : 4, 'c-court');
-    if (s.off > 0) m += bar(x, y0 - hC - hO, bw, Math.max(1, hO - gap), 4, 'c-off');
+    if (s.off > 0) m += bar(x, y0 - hC - hO, bw, Math.max(1, hO - gap), lf > 0 ? 0 : 4, 'c-off');
+    if (lf > 0) { const hL = (lf / ax.max) * ih, g2 = s.court + s.off > 0 ? 2 : 0; m += bar(x, y0 - hC - hO - hL, bw, Math.max(1, hL - g2), 4, 'c-lift'); }
     if (last && tot > 0) m += '<text class="cl" x="' + (bx + band / 2) + '" y="' + (yy(tot) - 6) + '" text-anchor="middle">' + tot + '</text>';
     m += '<text class="' + (last ? 'cl' : 'ct') + '" x="' + (bx + band / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + (last ? '本週' : fmtMD(parseYmd(s.mon))) + '</text>';
-    m += '<rect class="c-hit" x="' + bx + '" y="' + pT + '" width="' + band + '" height="' + (ih + pB) + '" rx="4" tabindex="0" data-i="' + i + '" role="img" aria-label="' + fmtMD(parseYmd(s.mon)) + ' 那一週：場上 ' + s.court + ' 分鐘，場外 ' + s.off + ' 分鐘"/>';
+    m += '<rect class="c-hit" x="' + bx + '" y="' + pT + '" width="' + band + '" height="' + (ih + pB) + '" rx="4" tabindex="0" data-i="' + i + '" role="img" aria-label="' + fmtMD(parseYmd(s.mon)) + ' 那一週：場上 ' + s.court + ' 分鐘，場外 ' + s.off + ' 分鐘，重訓 ' + lf + ' 分鐘"/>';
     g += '<g class="c-col">' + m + '</g>';
   });
   host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="group" aria-label="近 8 週每週訓練分鐘數的長條圖">' + g + '</svg>';
@@ -5152,7 +5208,7 @@ function drawChart() {
     const s = ser[+el.getAttribute('data-i')];
     tip.textContent = '';
     const h = document.createElement('b'); h.textContent = fmtMD(parseYmd(s.mon)) + '–' + fmtMD(addDays(parseYmd(s.mon), 6)); tip.appendChild(h);
-    [['場上', s.court, 'var(--viz-court)'], ['場外', s.off, 'var(--viz-off)']].forEach(r => {
+    [['場上', s.court, 'var(--viz-court)'], ['場外', s.off, 'var(--viz-off)'], ['重訓', s.lift || 0, 'var(--viz-lift)']].forEach(r => {
       const row = document.createElement('div'), a = document.createElement('span'), k = document.createElement('i'), v = document.createElement('strong');
       k.style.background = r[2]; a.appendChild(k); a.appendChild(document.createTextNode(r[0])); v.textContent = r[1] + ' 分鐘';
       row.appendChild(a); row.appendChild(v); tip.appendChild(row);
@@ -5162,7 +5218,7 @@ function drawChart() {
     let left = er.left - cr.left + er.width / 2 - tip.offsetWidth / 2;
     left = clamp(left, 6, cr.width - tip.offsetWidth - 6);
     tip.style.left = left + 'px';
-    tip.style.top = Math.max(4, sr.top - cr.top + yy(s.court + s.off) - tip.offsetHeight - 8) + 'px';
+    tip.style.top = Math.max(4, sr.top - cr.top + yy(s.court + s.off + (s.lift || 0)) - tip.offsetHeight - 8) + 'px';
   };
   $$('.c-hit', host).forEach(el => {
     el.addEventListener('pointerenter', () => show(el));
@@ -5723,7 +5779,7 @@ function sbSaveLog() {
    ============================================================ */
 let WO = null;
 const hyVar = (x, eq) => HY_BY_X[x].v[eq] || HY_BY_X[x].v.none;
-const hyGroupsText = def => Object.keys(def.m).map(g => HY_GROUPS[g] + (def.m[g] < 1 ? '（半組）' : '')).join('、');
+const hyGroupsText = (def, eq) => { const m = hyM(def, eq); return Object.keys(m).map(g => HY_GROUPS[g] + (m[g] < 1 ? '（半組）' : '')).join('、'); };
 const fmtRest = sec => (sec >= 60 ? Math.floor(sec / 60) + ' 分' + (sec % 60 ? ' ' + (sec % 60) + ' 秒' : '') : sec + ' 秒');
 const RES_N = { recover: '改做恢復伸展', rest: '休息' };
 
@@ -5738,12 +5794,21 @@ function hyTodayHTML(ti) {
   const rec = own(S.lift, ti.ds) ? S.lift[ti.ds] : null, started = !!(rec && rec.ex.some(e => e.sets.length));
   const n = hyDone(S.lift, ti.ds), plan = hyPlan(n, res), lg = sessLog(ti.ds, HY_SID);
   const sets = plan.reduce((a, p) => a + p.sets, 0), rir = plan[0].rir;
-  let txt = '器材：' + hyEq(started ? rec.eq : S.set.eq).n + '。今天 6 個動作共 ' + sets + ' 組，每組做到還剩 ' + rir + ' 下就停。語音會提示組數、休息和換動作，每組記下重量、次數和餘力。';
+  let txt = '器材：' + hyEq(started ? rec.eq : S.set.eq).n + '。今天 6 個動作共 ' + sets + ' 組，含暖身收操約 ' + hyMinutes(plan) + ' 分鐘。每組做到還剩 ' + rir + ' 下就停。語音會提示組數、休息和換動作，每組記下重量、次數和餘力。';
   if (n < HY_INTRO) txt += '前 ' + HY_INTRO + ' 次每個動作少一組、多留一下，讓身體適應，避免痠到影響上場。';
   if (res === 'easy') txt += '練前檢查建議輕量版，每個動作少做一組。';
   return '<div class="note-box hy"><div><b>' + (lg ? '今天的增肌訓練已完成' : '增肌訓練模式') + '</b><span>' + esc(txt) + '</span>' +
     '<div class="btn-row"><button class="btn sm" type="button" data-act="woStart">' + (lg ? '查看今天的每一組' : started ? '繼續訓練模式' : '開始訓練模式') + '</button>' +
     '<button class="btn sm ghost" type="button" data-act="settings">換器材</button></div></div></div>';
+}
+
+/* 臨時改練增肌前的提醒：明天要上場、或和另一次重訓連在一起 */
+function hyWarn(ti) {
+  const out = [], days = S.set.days, tmr = (ti.d + 1) % 7, ytd = (ti.d + 6) % 7;
+  const ydStr = ymd(addDays(parseYmd(ti.ds), -1));
+  if (days[tmr] === 'court') out.push('明天是上場日。今天練腿，明天步法可能會慢、比較容易受傷；可以的話改到明天打完球之後，或隔天再練。');
+  if (days[tmr] === 'lift' || days[ytd] === 'lift' || own(S.lift, ydStr)) out.push('前後一天已經排了重訓。兩次重訓中間最好隔一天以上，肌肉才來得及恢復。');
+  return out;
 }
 
 /* 不是增肌那一天：首頁也要一眼看得到增肌的入口 */
@@ -5758,7 +5823,8 @@ function hyPromoHTML(ti) {
     const nx = lift.find(i => i > ti.d), when = nx !== undefined ? '週' + WD[nx] : '下週' + WD[lift[0]];
     txt = '下一次重訓是' + when + '。' + (Object.keys(S.lift).length ? '' : '今天想先熟悉訓練模式，也可以先試一次。');
   }
-  return '<div class="note-box hy"><div><b>增肌訓練</b><span>' + esc(txt) + '</span><div class="btn-row">' +
+  const warn = blocked ? [] : hyWarn(ti);
+  return '<div class="note-box hy"><div><b>增肌訓練</b><span>' + esc(txt) + '</span>' + (warn.length ? '<span class="hy-warn">' + warn.map(esc).join('<br>') + '</span>' : '') + '<div class="btn-row">' +
     (blocked ? '' : '<button class="btn sm" type="button" data-act="do" data-sid="' + HY_SID + '">今天改練增肌</button>') +
     (lift.length ? '<button class="btn sm ghost" type="button" data-act="preview" data-sid="' + HY_SID + '">看增肌課表</button>' : '<button class="btn sm ghost" type="button" data-act="settings">排重訓日與器材</button>') +
     '</div></div></div>';
@@ -5876,7 +5942,7 @@ const RIR_TXT = ['做不動', '還 1 下', '還 2 下', '還 3 下', '太輕'];
 function woSetHTML() {
   const w = WO, p = w.plan[w.i], e = w.rec.ex[w.i], def = HY_BY_X[p.x], v = hyVar(p.x, w.eq), sg = w.sug[p.x], s = e.sets.length;
   const editing = w.edit >= 0, no = editing ? w.edit + 1 : s + 1;
-  let h = '<div class="wo-ex"><h3>' + esc(v.n) + '</h3><p class="small muted">練到：' + esc(hyGroupsText(def)) + '</p>' +
+  let h = '<div class="wo-ex"><h3>' + esc(v.n) + '</h3><p class="small muted">練到：' + esc(hyGroupsText(def, w.eq)) + '</p>' +
     '<p class="wo-goal">' + (editing ? '修改第 ' + no + ' 組' : '第 ' + no + ' / ' + p.sets + ' 組') + '　目標 ' + p.lo + '–' + p.hi + ' 下，停在還剩 ' + p.rir + ' 下</p>' +
     (v.tip ? '<p class="small">' + esc(v.tip) + '</p>' : '') + (v.uni ? '<p class="small"><b>左右兩邊都做完，才按完成。</b></p>' : '') + '</div>' + motionHTML(p.x, { eq: w.eq, small: 1 });
   if (s === 0) {
@@ -6040,7 +6106,7 @@ function woSave(d) {
   const w = WO; if (!w) return;
   if (!sessLog(w.ds, HY_SID)) {
     const min = clamp(parseInt($('#f-min', d).value, 10) || 0, 0, 600), rpe = clamp(parseInt($('#f-rpe', d).value, 10) || 0, 0, 10) || null;
-    S.logs.push({ id: uid(), date: w.ds, kind: 'off', title: MENUS[HY_SID].n, min, rpe, note: $('#f-note', d).value.trim().slice(0, 500), sid: HY_SID });
+    S.logs.push({ id: uid(), date: w.ds, kind: 'lift', title: MENUS[HY_SID].n, min, rpe, note: $('#f-note', d).value.trim().slice(0, 500), sid: HY_SID });
     save();
   }
   closeSheet(d); toast('已寫入紀錄');
@@ -6239,7 +6305,7 @@ function finishSave(d) {
   if (!sess || !isYmd(ds)) { closeSheet(d); return; }
   if (!sessLog(ds, sid)) {
     const min = clamp(parseInt($('#f-min', d).value, 10) || 0, 0, 600), rpe = clamp(parseInt($('#f-rpe', d).value, 10) || 0, 0, 10) || null;
-    S.logs.push({ id: uid(), date: ds, kind: sess.kind === 'off' ? 'off' : 'court', title: sess.n, min, rpe, note: $('#f-note', d).value.trim().slice(0, 500), sid });
+    S.logs.push({ id: uid(), date: ds, kind: sess.kind === 'off' || sess.kind === 'lift' ? sess.kind : 'court', title: sess.n, min, rpe, note: $('#f-note', d).value.trim().slice(0, 500), sid });
     save();
   }
   closeSheet(d); render(true); toast('已寫入紀錄');
@@ -6254,7 +6320,7 @@ function openLog(id) {
   openSheet({
     title: l ? '修改紀錄' : '新增紀錄',
     body: '<div class="form">' +
-      '<div class="field"><span class="lbl">類型</span>' + seg('kind', '類型', [['court', '場上訓練'], ['off', '場外訓練'], ['match', '比賽']], kind) + '</div>' +
+      '<div class="field"><span class="lbl">類型</span>' + seg('kind', '類型', [['court', '場上訓練'], ['off', '場外訓練'], ['lift', '重訓'], ['match', '比賽']], kind) + '</div>' +
       '<div class="field"><label for="f-date">日期</label>' + datePickHTML('f-date', v.date) + '</div>' +
       '<div class="field"><label for="f-min">練了幾分鐘</label>' + numPickHTML('f-min', +v.min || 0, { step: 5, quick: [30, 45, 60, 90, 120] }) + '</div>' +
       '<div class="field"><label for="f-title">名稱</label><input class="inp" id="f-title" maxlength="40" placeholder="例：球隊零打、週末雙打賽" value="' + esc(v.title || '') + '"></div>' +
@@ -6312,7 +6378,7 @@ function settingsBody() {
       '<span class="small muted">目前每週場上 ' + c + ' 天、場外 ' + o + ' 天' + (lf ? '、重訓 ' + lf + ' 天' : '') + '。場上是有球場和球友的日子；場外是在家或健身房練肌力、步法、球感；重訓日排增肌全身，建議一週兩天、中間隔兩天以上。</span>' + liftWarn(st.days) + '</div>' +
     '<div class="field"><span class="lbl">重訓用的器材</span><div class="opt" role="group" aria-label="重訓用的器材">' + HY_EQ.map(e =>
       '<button type="button" data-act="setEq" data-v="' + e.k + '" aria-pressed="' + (st.eq === e.k) + '"><b>' + e.n + '</b><span>' + e.d + '</span></button>').join('') + '</div>' +
-      '<span class="small muted">每個增肌動作都有沒有器材時的做法。重量一律用「做到還剩 1–2 下」來選，不用先猜公斤數。</span></div>' +
+      '<span class="small muted">每個增肌動作都有沒有器材時的做法。重量不用先猜公斤數，照「還剩幾下」來選：目標還剩 2 下，前 4 次還剩 3 下。</span></div>' +
     '<div class="field"><label for="s-start">計畫從哪一週開始</label><input class="inp" id="s-start" type="date" value="' + st.start + '" data-chg="start"><span class="small muted">選任何一天，會自動對齊到那一週的週一。</span></div>' +
     '<div class="field"><span class="lbl">平常打的計分制</span><div class="seg wide" role="group" aria-label="計分制"><button type="button" data-act="setSys" data-v="21" aria-pressed="' + (st.sys === 21) + '">21 分制</button><button type="button" data-act="setSys" data-v="15" aria-pressed="' + (st.sys === 15) + '">15 分制</button></div></div>' +
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +

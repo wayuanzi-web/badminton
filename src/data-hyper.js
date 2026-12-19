@@ -72,7 +72,7 @@ const HY_EX = [
   {
     x: 'hy_curl', big: 0, m: { bi: 1 },
     v: {
-      none: { n: '反手桌下划船', tip: '跟桌下划船一樣，但掌心朝自己，專心用手臂彎起來。' },
+      none: { n: '反手桌下划船', m: { bi: 1, back: 0.5 }, tip: '跟桌下划船一樣，但掌心朝自己，專心用手臂彎起來。' },
       pack: { n: '背包彎舉', tip: '雙手抓背包提把，手肘貼住身體。' },
       db: { n: '啞鈴彎舉', tip: '手肘貼住身體，不要甩。' },
       adj: { n: '啞鈴彎舉', tip: '手肘貼住身體，不要甩。' },
@@ -82,11 +82,11 @@ const HY_EX = [
   {
     x: 'hy_tri', big: 0, m: { tri: 1 },
     v: {
-      none: { n: '窄距伏地挺身', tip: '雙手比肩窄，手肘貼著身體往後。太難就跪姿。' },
-      pack: { n: '背包過頭三頭伸展', tip: '雙手抓背包，從頭後放下再推直。' },
-      db: { n: '啞鈴過頭三頭伸展', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
-      adj: { n: '啞鈴過頭三頭伸展', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
-      gym: { n: '啞鈴過頭三頭伸展', tip: '坐著做，背靠穩。' }
+      none: { n: '窄距伏地挺身', m: { tri: 1, chest: 0.5 }, tip: '雙手比肩窄，手肘貼著身體往後。太難就跪姿。' },
+      pack: { n: '背包過頭三頭肌屈伸', tip: '雙手抓背包，從頭後放下再推直。' },
+      db: { n: '啞鈴過頭三頭肌屈伸', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
+      adj: { n: '啞鈴過頭三頭肌屈伸', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
+      gym: { n: '啞鈴過頭三頭肌屈伸', tip: '坐著做，背靠穩。' }
     }
   }
 ];
@@ -106,6 +106,10 @@ function hyPlan(nDone, res) {
     return { x: e.x, sets, lo: HY_LO, hi: HY_HI, rir, rest: e.big ? 150 : 90 };
   });
 }
+/* 照組數和休息時間估算要多久：每組約 45 秒，加上休息，再加暖身收操 10 分鐘 */
+const hyMinutes = plan => Math.round((600 + plan.reduce((a, p) => a + p.sets * (45 + p.rest) - p.rest + 60, 0)) / 300) * 5;
+/* 這個動作在這種器材下算到哪些肌群：做法換了，練到的肌群也可能不同 */
+const hyM = (def, eq) => (def.v[eq] && def.v[eq].m) || def.m;
 /* 有效組：餘力 0–3 下、動作有守住、有做 */
 const hyEffective = s => !!s && s.r > 0 && s.rir <= 3 && s.ok !== false;
 /* 一次訓練（或多次）算到各肌群的有效組數 */
@@ -115,7 +119,8 @@ function hyCount(recs) {
   recs.forEach(rec => (rec.ex || []).forEach(e => {
     const def = HY_BY_X[e.x]; if (!def) return;
     const n = (e.sets || []).filter(hyEffective).length;
-    Object.keys(def.m).forEach(g => { out[g] += n * def.m[g]; });
+    const m = hyM(def, rec.eq);
+    Object.keys(m).forEach(g => { out[g] += n * m[g]; });
   }));
   HY_GROUP_ORDER.forEach(g => { out[g] = Math.round(out[g] * 10) / 10; });
   return out;
@@ -156,7 +161,7 @@ function hySuggest(hist, p, eq) {
   const step = hyEq(eq).step;
   if (!hist.length) {
     return { w: null, reps: [], first: true,
-      msg: eq === 'none' ? '第一次做：做到還剩 2–3 下就停，記下次數。' : '第一次做：挑一個能做 ' + p.lo + '–' + p.hi + ' 下、最後還剩 2–3 下的重量。' };
+      msg: eq === 'none' ? '第一次做：做到還剩 ' + p.rir + ' 下就停，記下次數。' : '第一次做：挑一個能做 ' + p.lo + '–' + p.hi + ' 下、最後還剩 ' + p.rir + ' 下的重量。' };
   }
   const last = hist[0].sets, w = hyTopW(last);
   const bad = last.some(s => s.ok === false), allTop = last.length >= 1 && last.every(s => s.r >= p.hi);
@@ -185,7 +190,7 @@ function hyRirHint(hist) {
   const sets = hist.slice(0, 2).reduce((a, h) => a.concat(h.sets), []);
   if (sets.length < 4) return '';
   if (sets.every(s => s.rir >= 4)) return '最近每組都還剩 4 下以上，重量太輕，那些組不算有效組。';
-  if (sets.filter(s => s.rir === 0).length >= Math.ceil(sets.length / 2)) return '最近一半以上的組做到力竭，下次留 1–2 下就好，恢復比較快。';
+  if (sets.filter(s => s.rir === 0).length >= Math.ceil(sets.length / 2)) return '最近一半以上的組做到力竭，下次留 2 下就好，恢復比較快。';
   return '';
 }
 
@@ -225,6 +230,7 @@ function validateHyper() {
   HY_EX.forEach(e => {
     if (!EX[e.x]) errs.push('增肌：' + e.x + ' 不在動作庫');
     Object.keys(e.m).forEach(g => { if (!HY_GROUPS[g]) errs.push('增肌：' + e.x + ' 的肌群 ' + g + ' 不存在'); });
+    HY_EQ_K.forEach(k => { const vm = e.v[k] && e.v[k].m; if (vm) Object.keys(vm).forEach(g => { if (!HY_GROUPS[g]) errs.push('增肌：' + e.x + '（' + k + '）的肌群 ' + g + ' 不存在'); }); });
     HY_EQ_K.forEach(k => { if (!e.v[k] || !e.v[k].n) errs.push('增肌：' + e.x + ' 缺少「' + k + '」的做法'); });
   });
   if (!MENUS[HY_SID]) errs.push('增肌：菜單缺少 ' + HY_SID);

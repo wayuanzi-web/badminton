@@ -118,7 +118,7 @@ function finishSave(d) {
   if (!sess || !isYmd(ds)) { closeSheet(d); return; }
   if (!sessLog(ds, sid)) {
     const min = clamp(parseInt($('#f-min', d).value, 10) || 0, 0, 600), rpe = clamp(parseInt($('#f-rpe', d).value, 10) || 0, 0, 10) || null;
-    S.logs.push({ id: uid(), date: ds, kind: sess.kind === 'off' ? 'off' : 'court', title: sess.n, min, rpe, note: $('#f-note', d).value.trim().slice(0, 500), sid });
+    S.logs.push({ id: uid(), date: ds, kind: sess.kind === 'off' || sess.kind === 'lift' ? sess.kind : 'court', title: sess.n, min, rpe, note: $('#f-note', d).value.trim().slice(0, 500), sid });
     save();
   }
   closeSheet(d); render(true); toast('已寫入紀錄');
@@ -133,7 +133,7 @@ function openLog(id) {
   openSheet({
     title: l ? '修改紀錄' : '新增紀錄',
     body: '<div class="form">' +
-      '<div class="field"><span class="lbl">類型</span>' + seg('kind', '類型', [['court', '場上訓練'], ['off', '場外訓練'], ['match', '比賽']], kind) + '</div>' +
+      '<div class="field"><span class="lbl">類型</span>' + seg('kind', '類型', [['court', '場上訓練'], ['off', '場外訓練'], ['lift', '重訓'], ['match', '比賽']], kind) + '</div>' +
       '<div class="field"><label for="f-date">日期</label>' + datePickHTML('f-date', v.date) + '</div>' +
       '<div class="field"><label for="f-min">練了幾分鐘</label>' + numPickHTML('f-min', +v.min || 0, { step: 5, quick: [30, 45, 60, 90, 120] }) + '</div>' +
       '<div class="field"><label for="f-title">名稱</label><input class="inp" id="f-title" maxlength="40" placeholder="例：球隊零打、週末雙打賽" value="' + esc(v.title || '') + '"></div>' +
@@ -191,7 +191,7 @@ function settingsBody() {
       '<span class="small muted">目前每週場上 ' + c + ' 天、場外 ' + o + ' 天' + (lf ? '、重訓 ' + lf + ' 天' : '') + '。場上是有球場和球友的日子；場外是在家或健身房練肌力、步法、球感；重訓日排增肌全身，建議一週兩天、中間隔兩天以上。</span>' + liftWarn(st.days) + '</div>' +
     '<div class="field"><span class="lbl">重訓用的器材</span><div class="opt" role="group" aria-label="重訓用的器材">' + HY_EQ.map(e =>
       '<button type="button" data-act="setEq" data-v="' + e.k + '" aria-pressed="' + (st.eq === e.k) + '"><b>' + e.n + '</b><span>' + e.d + '</span></button>').join('') + '</div>' +
-      '<span class="small muted">每個增肌動作都有沒有器材時的做法。重量一律用「做到還剩 1–2 下」來選，不用先猜公斤數。</span></div>' +
+      '<span class="small muted">每個增肌動作都有沒有器材時的做法。重量不用先猜公斤數，照「還剩幾下」來選：目標還剩 2 下，前 4 次還剩 3 下。</span></div>' +
     '<div class="field"><label for="s-start">計畫從哪一週開始</label><input class="inp" id="s-start" type="date" value="' + st.start + '" data-chg="start"><span class="small muted">選任何一天，會自動對齊到那一週的週一。</span></div>' +
     '<div class="field"><span class="lbl">平常打的計分制</span><div class="seg wide" role="group" aria-label="計分制"><button type="button" data-act="setSys" data-v="21" aria-pressed="' + (st.sys === 21) + '">21 分制</button><button type="button" data-act="setSys" data-v="15" aria-pressed="' + (st.sys === 15) + '">15 分制</button></div></div>' +
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +

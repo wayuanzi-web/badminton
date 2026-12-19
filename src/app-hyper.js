@@ -4,7 +4,7 @@
    ============================================================ */
 let WO = null;
 const hyVar = (x, eq) => HY_BY_X[x].v[eq] || HY_BY_X[x].v.none;
-const hyGroupsText = def => Object.keys(def.m).map(g => HY_GROUPS[g] + (def.m[g] < 1 ? '（半組）' : '')).join('、');
+const hyGroupsText = (def, eq) => { const m = hyM(def, eq); return Object.keys(m).map(g => HY_GROUPS[g] + (m[g] < 1 ? '（半組）' : '')).join('、'); };
 const fmtRest = sec => (sec >= 60 ? Math.floor(sec / 60) + ' 分' + (sec % 60 ? ' ' + (sec % 60) + ' 秒' : '') : sec + ' 秒');
 const RES_N = { recover: '改做恢復伸展', rest: '休息' };
 
@@ -19,12 +19,21 @@ function hyTodayHTML(ti) {
   const rec = own(S.lift, ti.ds) ? S.lift[ti.ds] : null, started = !!(rec && rec.ex.some(e => e.sets.length));
   const n = hyDone(S.lift, ti.ds), plan = hyPlan(n, res), lg = sessLog(ti.ds, HY_SID);
   const sets = plan.reduce((a, p) => a + p.sets, 0), rir = plan[0].rir;
-  let txt = '器材：' + hyEq(started ? rec.eq : S.set.eq).n + '。今天 6 個動作共 ' + sets + ' 組，每組做到還剩 ' + rir + ' 下就停。語音會提示組數、休息和換動作，每組記下重量、次數和餘力。';
+  let txt = '器材：' + hyEq(started ? rec.eq : S.set.eq).n + '。今天 6 個動作共 ' + sets + ' 組，含暖身收操約 ' + hyMinutes(plan) + ' 分鐘。每組做到還剩 ' + rir + ' 下就停。語音會提示組數、休息和換動作，每組記下重量、次數和餘力。';
   if (n < HY_INTRO) txt += '前 ' + HY_INTRO + ' 次每個動作少一組、多留一下，讓身體適應，避免痠到影響上場。';
   if (res === 'easy') txt += '練前檢查建議輕量版，每個動作少做一組。';
   return '<div class="note-box hy"><div><b>' + (lg ? '今天的增肌訓練已完成' : '增肌訓練模式') + '</b><span>' + esc(txt) + '</span>' +
     '<div class="btn-row"><button class="btn sm" type="button" data-act="woStart">' + (lg ? '查看今天的每一組' : started ? '繼續訓練模式' : '開始訓練模式') + '</button>' +
     '<button class="btn sm ghost" type="button" data-act="settings">換器材</button></div></div></div>';
+}
+
+/* 臨時改練增肌前的提醒：明天要上場、或和另一次重訓連在一起 */
+function hyWarn(ti) {
+  const out = [], days = S.set.days, tmr = (ti.d + 1) % 7, ytd = (ti.d + 6) % 7;
+  const ydStr = ymd(addDays(parseYmd(ti.ds), -1));
+  if (days[tmr] === 'court') out.push('明天是上場日。今天練腿，明天步法可能會慢、比較容易受傷；可以的話改到明天打完球之後，或隔天再練。');
+  if (days[tmr] === 'lift' || days[ytd] === 'lift' || own(S.lift, ydStr)) out.push('前後一天已經排了重訓。兩次重訓中間最好隔一天以上，肌肉才來得及恢復。');
+  return out;
 }
 
 /* 不是增肌那一天：首頁也要一眼看得到增肌的入口 */
@@ -39,7 +48,8 @@ function hyPromoHTML(ti) {
     const nx = lift.find(i => i > ti.d), when = nx !== undefined ? '週' + WD[nx] : '下週' + WD[lift[0]];
     txt = '下一次重訓是' + when + '。' + (Object.keys(S.lift).length ? '' : '今天想先熟悉訓練模式，也可以先試一次。');
   }
-  return '<div class="note-box hy"><div><b>增肌訓練</b><span>' + esc(txt) + '</span><div class="btn-row">' +
+  const warn = blocked ? [] : hyWarn(ti);
+  return '<div class="note-box hy"><div><b>增肌訓練</b><span>' + esc(txt) + '</span>' + (warn.length ? '<span class="hy-warn">' + warn.map(esc).join('<br>') + '</span>' : '') + '<div class="btn-row">' +
     (blocked ? '' : '<button class="btn sm" type="button" data-act="do" data-sid="' + HY_SID + '">今天改練增肌</button>') +
     (lift.length ? '<button class="btn sm ghost" type="button" data-act="preview" data-sid="' + HY_SID + '">看增肌課表</button>' : '<button class="btn sm ghost" type="button" data-act="settings">排重訓日與器材</button>') +
     '</div></div></div>';
@@ -157,7 +167,7 @@ const RIR_TXT = ['做不動', '還 1 下', '還 2 下', '還 3 下', '太輕'];
 function woSetHTML() {
   const w = WO, p = w.plan[w.i], e = w.rec.ex[w.i], def = HY_BY_X[p.x], v = hyVar(p.x, w.eq), sg = w.sug[p.x], s = e.sets.length;
   const editing = w.edit >= 0, no = editing ? w.edit + 1 : s + 1;
-  let h = '<div class="wo-ex"><h3>' + esc(v.n) + '</h3><p class="small muted">練到：' + esc(hyGroupsText(def)) + '</p>' +
+  let h = '<div class="wo-ex"><h3>' + esc(v.n) + '</h3><p class="small muted">練到：' + esc(hyGroupsText(def, w.eq)) + '</p>' +
     '<p class="wo-goal">' + (editing ? '修改第 ' + no + ' 組' : '第 ' + no + ' / ' + p.sets + ' 組') + '　目標 ' + p.lo + '–' + p.hi + ' 下，停在還剩 ' + p.rir + ' 下</p>' +
     (v.tip ? '<p class="small">' + esc(v.tip) + '</p>' : '') + (v.uni ? '<p class="small"><b>左右兩邊都做完，才按完成。</b></p>' : '') + '</div>' + motionHTML(p.x, { eq: w.eq, small: 1 });
   if (s === 0) {
@@ -321,7 +331,7 @@ function woSave(d) {
   const w = WO; if (!w) return;
   if (!sessLog(w.ds, HY_SID)) {
     const min = clamp(parseInt($('#f-min', d).value, 10) || 0, 0, 600), rpe = clamp(parseInt($('#f-rpe', d).value, 10) || 0, 0, 10) || null;
-    S.logs.push({ id: uid(), date: w.ds, kind: 'off', title: MENUS[HY_SID].n, min, rpe, note: $('#f-note', d).value.trim().slice(0, 500), sid: HY_SID });
+    S.logs.push({ id: uid(), date: w.ds, kind: 'lift', title: MENUS[HY_SID].n, min, rpe, note: $('#f-note', d).value.trim().slice(0, 500), sid: HY_SID });
     save();
   }
   closeSheet(d); toast('已寫入紀錄');

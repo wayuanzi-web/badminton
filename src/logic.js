@@ -46,7 +46,7 @@ function weekSchedule(days, w) {
     out[d] = { kind: 'off', sid };
   });
   /* 重訓日：一律排增肌全身（場外的一種），不隨計畫週的負荷增減 */
-  days.forEach((k, i) => { if (k === 'lift') out[i] = { kind: 'off', sid: 'm_hyper', lift: true }; });
+  days.forEach((k, i) => { if (k === 'lift') out[i] = { kind: 'lift', sid: 'm_hyper', lift: true }; });
   return out;
 }
 function getSession(id) {
@@ -214,14 +214,14 @@ function weeklySeries(logs, todayStr, n) {
   for (let i = n - 1; i >= 0; i--) {
     const mon = addDays(m0, -7 * i);
     idx[ymd(mon)] = out.length;
-    out.push({ mon: ymd(mon), court: 0, off: 0, count: 0 });
+    out.push({ mon: ymd(mon), court: 0, off: 0, lift: 0, count: 0 });
   }
   logs.forEach(l => {
     if (!isYmd(l.date)) return;
     const k = ymd(mondayOf(parseYmd(l.date)));
     if (!(k in idx)) return;
     const o = out[idx[k]], min = Math.max(0, +l.min || 0);
-    if (l.kind === 'off') o.off += min; else o.court += min;
+    if (l.kind === 'off') o.off += min; else if (l.kind === 'lift') o.lift += min; else o.court += min;
     o.count++;
   });
   return out;
@@ -268,7 +268,7 @@ function cleanLogs(arr) {
     if (!isObj(l) || !isYmd(l.date)) return;
     let id = (typeof l.id === 'string' && RE_ID.test(l.id) && !own(seen, l.id)) ? l.id : 'r' + out.length + '-' + Math.random().toString(36).slice(2, 8);
     seen[id] = 1;
-    const kind = (l.kind === 'off' || l.kind === 'match') ? l.kind : 'court';
+    const kind = (l.kind === 'off' || l.kind === 'match' || l.kind === 'lift') ? l.kind : 'court';
     const min = Number(l.min), rpe = Math.round(Number(l.rpe));
     const o = {
       id, date: l.date, kind, title: cleanStr(l.title, 40),

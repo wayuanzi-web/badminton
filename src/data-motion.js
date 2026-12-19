@@ -79,27 +79,27 @@ const MOTION = (() => {
     fr: { up: sqUp([{ ua: 75, fa: 80 }, { ua: 70, fa: 76 }]), dn: { hip: [92, 148], t: 146, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: 88, fa: 90 }, { ua: 84, fa: 86 }] } },
     seq: [['up', 2, '往下坐，膝蓋跟著腳尖'], ['dn', 0.3, '大腿至少到水平'], ['dn', 1, '踩地站起來'], ['up', 0.7, '']] };
   M.hy_squat = { hi: ['th', 'pel'], eq: 'db1', cue: '下 2 秒、上 1 秒',
-    fr: { up: sqUp(goblet), dn: { hip: [92, 150], t: 150, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: 30, fa: 172 }, { ua: 26, fa: 168 }] } },
-    seq: [['up', 2, '啞鈴貼胸，往下坐'], ['dn', 0.3, '手肘在膝蓋內側'], ['dn', 1, '踩地站起來'], ['up', 0.7, '']] };
+    fr: { up: sqUp(goblet), dn: { hip: [104, 151], t: 164, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: 22, fa: 166 }, { ua: 18, fa: 162 }] } },
+    seq: [['up', 2, '啞鈴貼胸，往下坐'], ['dn', 0.3, '上身挺直，手肘在膝蓋內側'], ['dn', 1, '踩地站起來'], ['up', 0.7, '']] };
   M.hy_rdl = { hi: ['th', 'pel'], eq: 'db', cue: '下 3 秒、上 1 秒',
-    fr: { up: moStand(118, MO_HANG), dn: { hip: [98, 106], t: 100, hd: 108, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: 2, fa: 2 }, { ua: -2, fa: 0 }] } },
+    fr: { up: moStand(118, MO_HANG), dn: { hip: [86, 110], t: 112, hd: 120, legs: [[118, MO_AY, 90], [111, MO_AY, 90]], arms: [{ ua: -6, fa: -6 }, { ua: -10, fa: -10 }] } },
     seq: [['up', 3, '屁股往後推，啞鈴沿大腿滑下'], ['dn', 0.3, '大腿後側拉緊就停'], ['dn', 1.1, '夾臀站直'], ['up', 0.6, '']] };
   M.st_rdl = { hi: ['th', 'pel'], cue: '下 2 秒、上 1 秒',
     fr: { up: { hip: [116, 104.5], t: 180, legs: [[118, MO_AY, 90], [106, 177, 60]], arms: MO_HANG },
       dn: { hip: [100, 108], t: 98, hd: 104, legs: [[118, MO_AY, 90], [20, 120, -10]], arms: [{ ua: 6, fa: 6 }, { ua: 0, fa: 0 }] } },
     seq: [['up', 2, '身體前傾，後腳往後伸直'], ['dn', 0.4, '身體和後腳成一直線'], ['dn', 1.2, '站回來'], ['up', 0.6, '']] };
-  M.st_split = { hi: ['th', 'pel'], cue: '下 2 秒、上 1 秒', bench: [30, 150, 64, 38],
-    fr: { up: { hip: [112, 112], t: 176, legs: [[150, MO_AY, 90], [70, 144, -100]], arms: MO_HANG },
-      dn: { hip: [108, 152], t: 166, legs: [[150, MO_AY, 90], [70, 144, -100]], arms: [{ ua: 6, fa: 4 }, { ua: 0, fa: 2 }] } },
-    seq: [['up', 2, '後腳放椅子上，直直往下'], ['dn', 0.3, '前腳膝蓋不超出太多'], ['dn', 1, '用前腳踩起來'], ['up', 0.7, '']] };
+  M.st_split = { hi: ['th', 'pel'], cue: '下 2 秒、上 1 秒', bench: [22, 150, 58, 38],
+    fr: { up: { hip: [114, 108], t: 176, legs: [[152, MO_AY, 90], [62, 142, -96]], arms: MO_HANG },
+      dn: { hip: [108, 136], t: 170, legs: [[152, MO_AY, 90], [62, 142, -96]], arms: [{ ua: 6, fa: 4 }, { ua: 0, fa: 2 }] } },
+    seq: [['up', 2, '後腳放椅子上，直直往下'], ['dn', 0.3, '後膝靠近地面，前膝對著腳尖'], ['dn', 1, '用前腳踩起來'], ['up', 0.7, '']] };
   M.st_lunge = { hi: ['th', 'pel'], cue: '跨出去、踩回來',
     fr: { a: moStand(118, MO_HANG),
       b: { hip: [128, 116], t: 176, legs: [[158, 160, 70], [111, MO_AY, 90]], arms: MO_HANG },
-      c: { hip: [126, 142], t: 174, legs: [[162, MO_AY, 90], moTip(76, 30)], arms: [{ ua: 6, fa: 4 }, { ua: -2, fa: 0 }] } },
+      c: { hip: [124, 136], t: 174, legs: [[162, MO_AY, 90], moTip(80, 55)], arms: [{ ua: 6, fa: 4 }, { ua: -2, fa: 0 }] } },
     seq: [['a', 0.6, '往前跨一大步'], ['b', 0.6, ''], ['c', 0.4, '後膝靠近地面'], ['c', 0.7, '前腳一推'], ['b', 0.6, '踩回原位'], ['a', 0.6, '']] };
-  M.st_calf = { hi: ['sh'], cue: '上 1 秒、停 1 秒、下 2 秒',
+  M.st_calf = { hi: ['sh'], cue: '上 1 秒、停 1 秒、下 3 秒',
     fr: { dn: moStand(118, MO_HANG), up: { hip: [119.5, 91], t: 180, legs: [moTip(135, 52), moTip(128, 52)], arms: MO_HANG } },
-    seq: [['dn', 1, '腳跟往上'], ['up', 1, '停在最高點'], ['up', 2, '慢慢放下'], ['dn', 0.5, '']] };
+    seq: [['dn', 1, '腳跟往上'], ['up', 1, '停在最高點'], ['up', 3, '慢慢放下'], ['dn', 0.5, '']] };
   M.st_bridge = { hi: ['pel', 'th'], cue: '上 1 秒、停 2 秒、下 2 秒',
     fr: { dn: { hip: [112, 175], t: -90, hd: -90, legs: [[160, MO_AY, 90], [154, MO_AY, 90]], arms: [{ ua: 88, fa: 92 }, { ua: 86, fa: 90 }] },
       up: { hip: [106, 152], t: -63, hd: -90, legs: [[160, MO_AY, 90], [154, MO_AY, 90]], arms: [{ ua: 88, fa: 92 }, { ua: 86, fa: 90 }] } },
@@ -114,7 +114,7 @@ const MOTION = (() => {
     fr: { a: side(0), b: side(-1.5) }, seq: [['a', 2, '用手肘和腳側撐住'], ['b', 2, '屁股別往下掉']] };
   const dbBase = { hip: [124, 174], t: -90, hd: -90 };
   const dbug = (nA, fA, nL, fL) => Object.assign({}, dbBase, { arms: [nA, fA], legs: [nL, fL] });
-  const armUp = { ua: 180, fa: 180 }, armBack = { ua: -98, fa: -100 }, legTT = [158, 132, 150], legOut = [204, 164, 120];
+  const armUp = { ua: 180, fa: 180 }, armBack = { ua: 262, fa: 264 }, legTT = [158, 132, 150], legOut = [204, 164, 120];
   M.st_deadbug = { hi: ['tor'], cue: '慢慢伸、慢慢收',
     fr: { a: dbug(armUp, armUp, legTT, [152, 132, 150]), b: dbug(armBack, armUp, legTT, legOut), c: dbug(armUp, armBack, legOut, [152, 132, 150]) },
     seq: [['a', 1.5, '下背貼地'], ['b', 0.6, '對側手腳伸出去'], ['b', 1.5, '收回'], ['a', 1.5, '換另一側'], ['c', 0.6, ''], ['c', 1.5, '']] };
@@ -122,34 +122,45 @@ const MOTION = (() => {
   M.st_birddog = { hi: ['tor', 'pel'], cue: '伸出去停 2 秒',
     fr: { a: bd({ ua: 0, fa: 0 }, [62, 176, -95]), b: bd({ ua: 96, fa: 96 }, [28, 136, -84]) },
     seq: [['a', 1.5, '雙手在肩膀下、膝蓋在髖下'], ['b', 2, '對側手腳伸直，背不要扭'], ['b', 1.5, '慢慢收回'], ['a', 0.6, '']] };
-  M.st_antirot = { hi: ['tor'], cue: '推出去停 2 秒', eq: 'band', band: [252, 86],
+  M.st_antirot = { hi: ['tor'], cue: '推出去停 2 秒', eq: 'band', band: [104, 90],
     fr: { a: Object.assign(moStand(118, [{ ua: 20, fa: 162 }, { ua: 16, fa: 158 }], 3), { hip: [114, 105] }),
       b: Object.assign(moStand(118, [{ ua: 88, fa: 90 }, { ua: 86, fa: 88 }], 3), { hip: [114, 105] }) },
     seq: [['a', 1.2, '拉著彈力帶站穩'], ['b', 2, '手推直，身體不被拉轉'], ['b', 1.2, '收回胸口'], ['a', 0.6, '']] };
   const push = (y) => { const an = [44, MO_FLOOR - 19], sh = [176, y], L = moLine(an, sh);
-    return { hip: L.hip, t: L.t, hd: L.t + 8, legs: [[an[0], an[1], 12], [an[0] - 5, an[1], 12]], arms: [{ h: [170, MO_FLOOR - 6], eb: 1 }, { h: [165, MO_FLOOR - 6], eb: 1 }] }; };
+    return { hip: L.hip, t: L.t, hd: L.t + 8, legs: [[an[0], an[1], 12], [an[0] - 5, an[1], 12]], arms: [{ h: [174, MO_FLOOR - 6], eb: 1 }, { h: [169, MO_FLOOR - 6], eb: 1 }] }; };
   M.st_pushup = { hi: ['ua', 'tor'], cue: '下 2 秒、上 1 秒',
     fr: { up: push(MO_FLOOR - 60), dn: push(MO_FLOOR - 22) },
     seq: [['up', 2, '身體一直線往下'], ['dn', 0.3, '胸口接近地面'], ['dn', 1, '推起來'], ['up', 0.7, '']] };
   M.st_row = { hi: ['ua', 'tor'], eq: 'band', band: [252, 100], cue: '拉 1 秒、放 2 秒',
     fr: { a: moStand(118, [{ ua: 80, fa: 84 }, { ua: 76, fa: 80 }], 4), b: moStand(118, [{ ua: -40, fa: 88 }, { ua: -44, fa: 84 }], 4) },
     seq: [['a', 1, '先夾肩胛，手肘往後拉'], ['b', 0.5, '停一下'], ['b', 2, '慢慢放回去'], ['a', 0.5, '']] };
-  const rowB = { hip: [100, 103], t: 92, hd: 100 }, rowL = [[114, MO_AY, 90], [58, 142, -95]];
-  M.hy_row = { hi: ['ua', 'tor'], eq: 'db1', bench: [44, 150, 122, 38], cue: '拉 1 秒、放 2 秒',
-    fr: { dn: Object.assign({}, rowB, { legs: rowL, arms: [{ ua: 2, fa: 0 }, { h: [154, 146], eb: 1 }] }),
-      up: Object.assign({}, rowB, { legs: rowL, arms: [{ ua: -112, fa: -4 }, { h: [154, 146], eb: 1 }] }) },
+  const rowB = { hip: [88, 108], t: 94, hd: 100 }, rowL = [[128, MO_AY, 90], [46, 144, -92]];
+  M.hy_row = { hi: ['ua', 'tor'], eq: 'db1', bench: [24, 150, 88, 38], cue: '拉 1 秒、放 2 秒',
+    fr: { dn: Object.assign({}, rowB, { legs: rowL, arms: [{ ua: 0, fa: 0 }, { h: [106, 147], eb: 1 }] }),
+      up: Object.assign({}, rowB, { legs: rowL, arms: [{ ua: -100, fa: -4 }, { h: [106, 147], eb: 1 }] }) },
     seq: [['dn', 1, '手肘往屁股方向拉'], ['up', 0.4, '夾背'], ['up', 2, '慢慢放下'], ['dn', 0.5, '']] };
-  const prB = { hip: [122, 128], t: -90, hd: -90, legs: [[162, MO_AY, 90], [156, MO_AY, 90]] };
-  M.hy_press = { hi: ['ua', 'tor'], eq: 'db', bench: [34, 139, 124, 49], cue: '下 2 秒、上 1 秒',
+  const rt = (sy) => { const an = [44, MO_AY - 3], sh = [148, sy], L = moLine(an, sh);
+    return { hip: L.hip, t: L.t, hd: L.t, legs: [[an[0], an[1], 160], [an[0] - 4, an[1], 160]], arms: [{ h: [150, 112], eb: -1 }, { h: [145, 112], eb: -1 }] }; };
+  M.hy_row_table = { hi: ['ua', 'tor'], table: [118, 106, 92], cue: '拉 1 秒、放 2 秒',
+    fr: { dn: rt(164), up: rt(130) },
+    seq: [['dn', 1, '身體一直線，胸口拉向桌緣'], ['up', 0.4, '夾背'], ['up', 2, '慢慢放下'], ['dn', 0.5, '']] };
+  const prB = { hip: [122, 137], t: -90, hd: -90, legs: [[164, MO_AY, 90], [158, MO_AY, 90]] };
+  M.hy_press = { hi: ['ua', 'tor'], eq: 'db', bench: [34, 150, 112, 38], cue: '下 2 秒、上 1 秒',
     fr: { up: Object.assign({}, prB, { arms: [{ ua: 178, fa: 178 }, { ua: 176, fa: 176 }] }),
-      dn: Object.assign({}, prB, { arms: [{ ua: 62, fa: 170 }, { ua: 58, fa: 166 }] }) },
+      dn: Object.assign({}, prB, { arms: [{ ua: 16, fa: 180 }, { ua: 12, fa: 176 }] }) },
     seq: [['up', 2, '啞鈴慢慢放到胸口旁'], ['dn', 0.3, '手肘略低於胸'], ['dn', 1, '往上推'], ['up', 0.7, '']] };
+  const fpB = { hip: [120, 175], t: -90, hd: -90, legs: [[154, MO_AY, 90], [148, MO_AY, 90]] };
+  M.hy_press_floor = { hi: ['ua', 'tor'], eq: 'db', cue: '下 2 秒、上 1 秒',
+    fr: { up: Object.assign({}, fpB, { arms: [{ ua: 178, fa: 178 }, { ua: 176, fa: 176 }] }),
+      dn: Object.assign({}, fpB, { arms: [{ ua: 72, fa: 180 }, { ua: 68, fa: 176 }] }) },
+    seq: [['up', 2, '躺在地上，啞鈴慢慢放下'], ['dn', 0.3, '上臂輕碰地面'], ['dn', 1, '往上推'], ['up', 0.7, '']] };
   M.hy_curl = { hi: ['ua'], eq: 'db', cue: '上 1 秒、下 2 秒',
     fr: { dn: moStand(118, [{ ua: 2, fa: 4 }, { ua: -2, fa: 2 }]), up: moStand(118, [{ ua: -6, fa: 150 }, { ua: -10, fa: 146 }]) },
     seq: [['dn', 1, '手肘貼身體，彎起來'], ['up', 0.4, ''], ['up', 2, '慢慢放下'], ['dn', 0.5, '']] };
-  M.hy_tri = { hi: ['ua'], eq: 'db1', cue: '下 2 秒、上 1 秒',
-    fr: { up: moStand(118, [{ ua: 174, fa: 178 }, { ua: 172, fa: 176 }]), dn: moStand(118, [{ ua: 168, fa: 326 }, { ua: 166, fa: 324 }]) },
-    seq: [['up', 2, '手肘朝前，啞鈴放到頭後'], ['dn', 0.3, ''], ['dn', 1, '推直'], ['up', 0.7, '']] };
+  M.hy_tri = { hi: ['ua'], eq: 'db1', bench: [60, 150, 72, 38], cue: '下 2 秒、上 1 秒',
+    fr: { up: { hip: [100, 137], t: 178, legs: [[150, MO_AY, 90], [144, MO_AY, 90]], arms: [{ ua: 178, fa: 180 }, { ua: 176, fa: 178 }] },
+      dn: { hip: [100, 137], t: 178, legs: [[150, MO_AY, 90], [144, MO_AY, 90]], arms: [{ ua: 166, fa: 334 }, { ua: 164, fa: 332 }] } },
+    seq: [['up', 2, '坐穩，手肘朝前，啞鈴放到頭後'], ['dn', 0.3, ''], ['dn', 1, '推直'], ['up', 0.7, '']] };
   const ytw = (lift) => ({ hip: [102, 177], t: 90, hd: 98, legs: [[19, 182, -95], [14, 182, -95]], arms: [{ ua: 100 + lift, fa: 100 + lift }, { ua: 98 + lift, fa: 98 + lift }] });
   M.st_ytw = { hi: ['ua'], cue: '抬起停 2 秒',
     fr: { dn: ytw(0), up: ytw(14) },
@@ -169,25 +180,39 @@ const MOTION = (() => {
     fr: { g: { hip: [116, 95], t: 180, legs: [moTip(135, 60), moTip(128, 60)], arms: [{ ua: 20, fa: 60 }, { ua: 16, fa: 56 }] },
       a: { hip: [116, 85], t: 180, legs: [[122, MO_AY - 16, 40], [115, MO_AY - 16, 40]], arms: [{ ua: 24, fa: 64 }, { ua: 20, fa: 60 }] } },
     seq: [['g', 0.18, '用腳踝彈，膝蓋幾乎不彎'], ['a', 0.18, '']] };
-  const spl = (fx, bx, y, fwd) => ({ hip: [120, y], t: 176, legs: fwd ? [[fx, MO_AY, 90], moTip(bx, 40)] : [moTip(bx, 40), [fx, MO_AY, 90]], arms: fwd ? [{ ua: -30, fa: -20 }, { ua: 30, fa: 50 }] : [{ ua: 30, fa: 50 }, { ua: -30, fa: -20 }] });
+  const spl = (fx, bx, y, fwd) => ({ hip: [120, y], t: 176, legs: fwd ? [[fx, MO_AY, 90], moTip(bx, 55)] : [moTip(bx, 55), [fx, MO_AY, 90]], arms: fwd ? [{ ua: -30, fa: -20 }, { ua: 30, fa: 50 }] : [{ ua: 30, fa: 50 }, { ua: -30, fa: -20 }] });
   M.pw_split_jump = { hi: ['th'], cue: '跳起來換腳',
-    fr: { a: spl(152, 92, 146, 1), b: { hip: [120, 92], t: 180, legs: [[134, 162, 60], [108, 158, 30]], arms: [{ ua: 10, fa: 30 }, { ua: 0, fa: 20 }] },
-      c: spl(152, 92, 146, 0), d: { hip: [120, 92], t: 180, legs: [[108, 158, 30], [134, 162, 60]], arms: [{ ua: 0, fa: 20 }, { ua: 10, fa: 30 }] } },
+    fr: { a: spl(152, 88, 138, 1), b: { hip: [120, 92], t: 180, legs: [[134, 162, 60], [108, 158, 30]], arms: [{ ua: 10, fa: 30 }, { ua: 0, fa: 20 }] },
+      c: spl(152, 88, 138, 0), d: { hip: [120, 92], t: 180, legs: [[108, 158, 30], [134, 162, 60]], arms: [{ ua: 0, fa: 20 }, { ua: 10, fa: 30 }] } },
     seq: [['a', 0.5, '弓箭步蹲低'], ['b', 0.4, '跳起來空中換腳'], ['c', 0.5, '軟著地'], ['d', 0.4, ''], ['a', 0.1, '']] };
   Object.keys(M).forEach(id => Object.keys(M[id].fr).forEach(k => { const f = M[id].fr[k]; if (f.hd == null) f.hd = f.t; }));
   return M;
 })();
-/* 增肌動作在「沒有器材」時換成別的做法，示範也跟著換 */
-const MOTION_NONE = { hy_squat: 'st_split', hy_rdl: 'st_rdl', hy_press: 'st_pushup', hy_tri: 'st_pushup' };
+/* 增肌動作依器材換示範：沒有器材、背包時改成徒手做法；固定或可調式啞鈴的臥推躺在地上做 */
+const MOTION_EQ = {
+  hy_squat: { none: 'st_split' },
+  hy_rdl: { none: 'st_rdl' },
+  hy_press: { none: 'st_pushup', pack: 'st_pushup', db: 'hy_press_floor', adj: 'hy_press_floor' },
+  hy_row: { none: 'hy_row_table' },
+  hy_curl: { none: 'hy_row_table' },
+  hy_tri: { none: 'st_pushup' }
+};
+const MO_VARIANT = ['hy_press_floor', 'hy_row_table'];          // 只在換器材時用到、不在動作庫裡的示範
 
 function validateMotion() {
   const errs = [];
   Object.keys(MOTION).forEach(id => {
     const m = MOTION[id];
-    if (typeof EX !== 'undefined' && !EX[id]) errs.push('MOTION ' + id + ' 不是動作庫裡的動作');
+    if (typeof EX !== 'undefined' && !EX[id] && MO_VARIANT.indexOf(id) < 0) errs.push('MOTION ' + id + ' 不是動作庫裡的動作');
+    if (m.table && m.table.length !== 3) errs.push('MOTION ' + id + ' 桌子格式不對');
     m.seq.forEach(s => { if (!m.fr[s[0]]) errs.push('MOTION ' + id + ' 缺姿勢 ' + s[0]); if (!(s[1] >= 0)) errs.push('MOTION ' + id + ' 秒數不對'); });
     const keys = Object.keys(m.fr), shape = v => typeof v === 'number' ? 0 : Array.isArray(v) ? v.map(shape) : v && typeof v === 'object' ? Object.keys(v).sort().map(x => x + ':' + JSON.stringify(shape(v[x]))).join(',') : v, sig = k => JSON.stringify(shape(m.fr[k]));
     keys.forEach(k => { if (sig(k) !== sig(keys[0])) errs.push('MOTION ' + id + ' 姿勢 ' + k + ' 的結構和 ' + keys[0] + ' 不同'); });
   });
+  return errs;
+}
+function validateMotionEq() {
+  const errs = [];
+  Object.keys(MOTION_EQ).forEach(x => Object.keys(MOTION_EQ[x]).forEach(k => { if (!MOTION[MOTION_EQ[x][k]]) errs.push('MOTION_EQ ' + x + '.' + k + ' 指到不存在的示範'); }));
   return errs;
 }

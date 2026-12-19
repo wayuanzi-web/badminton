@@ -378,6 +378,20 @@ t('hyper: plan, set counting, suggestions, weekly tally, cleaning', () => {
   /* 重訓日：排增肌全身，不影響場上、場外的排法 */
   const sch = H.weekSchedule(['lift', 'court', 'rest', 'lift', 'off', 'court', 'rest'], 0);
   assert.equal(sch[0].sid, H.HY_SID); assert.ok(sch[0].lift); assert.equal(sch[3].sid, H.HY_SID);
+  assert.equal(sch[0].kind, 'lift', '重訓日的類型是重訓，不是場外');
+  /* 器材不同，練到的肌群也不同：沒器材時反手桌下划船也練背、窄距伏地挺身也練胸 */
+  const none = { eq: 'none', ex: [{ x: 'hy_curl', sets: S2 }, { x: 'hy_tri', sets: S2 }] };
+  const wn = H.hyCount([none]);
+  assert.equal(wn.bi, 2); assert.equal(wn.back, 1); assert.equal(wn.tri, 2); assert.equal(wn.chest, 1);
+  const wdb = H.hyCount([{ eq: 'db', ex: none.ex }]);
+  assert.equal(wdb.back, 0); assert.equal(wdb.chest, 0);
+  /* 課程時間照組數估：前 4 次約 40 分、之後約 50 分 */
+  const M = vm.runInContext('({ hyMinutes, MOTION, MOTION_EQ, validateMotion, validateMotionEq, cleanLogs: typeof cleanLogs === "function" ? cleanLogs : null })', ctx);
+  assert.equal(M.hyMinutes(H.hyPlan(0, null)), 40); assert.equal(M.hyMinutes(H.hyPlan(4, null)), 50);
+  /* 示範依器材：地板臥推、桌下划船，每個都要找得到 */
+  assert.equal(M.validateMotion().join('|'), ''); assert.equal(M.validateMotionEq().join('|'), '');
+  assert.equal(M.MOTION_EQ.hy_press.db, 'hy_press_floor'); assert.equal(M.MOTION_EQ.hy_row.none, 'hy_row_table');
+  const cl = M.cleanLogs([{ id: 'a1', date: '2026-12-14', kind: 'lift', min: 50 }]); assert.equal(cl[0].kind, 'lift', '重訓紀錄要保留類型');
   assert.ok(H.getSession(sch[1].sid)); assert.ok(H.getSession(sch[4].sid)); assert.equal(sch[2].sid, null);
 });
 

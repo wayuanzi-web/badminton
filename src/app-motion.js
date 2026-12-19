@@ -14,8 +14,8 @@ const moRun = new WeakMap();
 const moF = v => Math.round(v * 10) / 10;
 
 function moPick(id, eq) {
-  const alt = eq === 'none' && MOTION_NONE[id];
-  return { id: alt || id, m: MOTION[alt || id], noEq: eq === 'none' };
+  const alt = (MOTION_EQ[id] && MOTION_EQ[id][eq]) || id;
+  return { id: alt, m: MOTION[alt], noEq: eq === 'none' || eq === 'pack' };
 }
 function motionHTML(id, opt) {
   opt = opt || {};
@@ -32,6 +32,7 @@ function motionHTML(id, opt) {
   let g = '<rect class="mo-floor" x="' + fx0 + '" y="' + MO_FLOOR + '" width="' + vb[2] + '" height="' + (vb[1] + vb[3] - MO_FLOOR) + '"/><line class="mo-fl" x1="' + fx0 + '" y1="' + MO_FLOOR + '" x2="' + fx1 + '" y2="' + MO_FLOOR + '"/>' +
     '<ellipse data-k="shadow" fill="url(#' + u + 'sd)" cx="120" cy="' + (MO_FLOOR + 1) + '" rx="40" ry="5"/>';
   if (m.bench) { const b = m.bench; g += '<rect fill="url(#' + u + 'bn)" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + (MO_FLOOR - b[1]) + '" rx="4"/><rect class="mo-pad" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="7" rx="3.5"/>'; }
+  if (m.table) { const t = m.table; g += '<rect fill="url(#' + u + 'bn)" x="' + (t[0] + t[2] - 7) + '" y="' + t[1] + '" width="5" height="' + (MO_FLOOR - t[1]) + '"/><rect class="mo-pad" x="' + t[0] + '" y="' + t[1] + '" width="' + t[2] + '" height="6" rx="2"/>'; }
   if (m.band && !pk.noEq) g += '<line class="mo-band" data-k="band" x1="0" y1="0" x2="' + m.band[0] + '" y2="' + m.band[1] + '"/><circle class="mo-anchor" cx="' + m.band[0] + '" cy="' + m.band[1] + '" r="3"/>';
   const seg = k => '<path data-k="' + k + '" fill="url(#' + u + k + ')"/>';
   const hand = k => '<circle data-k="' + k + '_h" r="4.2" fill="url(#' + u + k + '_fa)"/>';
@@ -65,6 +66,7 @@ function moBox(m) {
     j.legs.forEach(l => { add(l.k, 9); add(l.toe, 4); add(l.heel, 5); });
   }
   if (m.bench) { add([m.bench[0], m.bench[1]], 0); add([m.bench[0] + m.bench[2], m.bench[1]], 0); }
+  if (m.table) { add([m.table[0], m.table[1]], 0); add([m.table[0] + m.table[2], m.table[1]], 0); }
   if (m.band) add(m.band, 4);
   const pad = 12, bottom = MO_FLOOR + 10;
   let w = x1 - x0 + pad * 2, top = y0 - pad, h = bottom - top;

@@ -23,7 +23,7 @@ const DESC = '羽球 12 週訓練計畫、日常菜單、規則與技術知識�
 const dataFiles = ['src/data-ex.js', 'src/data-body.js', 'src/data-anat.js', 'src/data-video.js', 'src/data-plan.js', 'src/data-learn.js', 'src/logic.js', 'src/data-hyper.js', 'src/data-motion.js', 'src/game.js'];
 const ctx = vm.createContext({ console });
 dataFiles.forEach(f => vm.runInContext(rd(f), ctx, { filename: f }));
-const errs = vm.runInContext('validateData().concat(validateGame(), validateAnat(), validateVideo(), validateHyper(), validateMotion())', ctx);
+const errs = vm.runInContext('validateData().concat(validateGame(), validateAnat(), validateVideo(), validateHyper(), validateMotion(), validateMotionEq())', ctx);
 if (errs.length) { console.error('資料檢查失敗：\n' + [...errs].join('\n')); process.exit(1); }
 
 /* 2. 字型（數字用的窄體，內嵌後離線也能用） */

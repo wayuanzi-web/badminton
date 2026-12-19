@@ -1,8 +1,8 @@
 /* ============================================================
    五個分頁的畫面
    ============================================================ */
-const kindLabel = k => (k === 'court' ? '場上' : k === 'off' ? '場外' : '休息');
-const kindPill = k => '<span class="pill ' + (k === 'court' ? 'court' : 'off') + '">' + kindLabel(k) + '</span>';
+const kindLabel = k => (k === 'court' ? '場上' : k === 'off' ? '場外' : k === 'lift' ? '重訓' : '休息');
+const kindPill = k => '<span class="pill ' + (k === 'court' ? 'court' : k === 'lift' ? 'lift' : 'off') + '">' + kindLabel(k) + '</span>';
 const pplLabel = n => (n <= 1 ? '一個人' : n + ' 人');
 const ctxFactor = (sid, w) => (own(SESS, sid) && w >= 0 ? planPos(w).load.f : 1);
 
@@ -310,7 +310,7 @@ function viewLearn() {
 }
 
 /* ---------- 紀錄 ---------- */
-const LOG_KIND = { court: '場上訓練', off: '場外訓練', match: '比賽' };
+const LOG_KIND = { court: '場上訓練', off: '場外訓練', lift: '重訓', match: '比賽' };
 function viewLog() {
   const ts = todayStr(), ser = weeklySeries(S.logs, ts, 8), cur = ser[ser.length - 1];
   const totalMin = S.logs.reduce((n, l) => n + (+l.min || 0), 0), streak = streakWeeks(S.logs, ts);
@@ -333,7 +333,7 @@ function viewLog() {
       html += TBL_WRAP + '<table class="tbl num-r"><thead><tr><th scope="col">週（週一起）</th><th scope="col">場上</th><th scope="col">場外</th><th scope="col">合計</th></tr></thead><tbody>' +
         ser.map(s => '<tr><th scope="row">' + fmtMD(parseYmd(s.mon)) + '</th><td>' + s.court + '</td><td>' + s.off + '</td><td>' + (s.court + s.off) + '</td></tr>').join('') + '</tbody></table></div>';
     } else {
-      html += '<div class="chart-legend"><span><i class="lg-court"></i>場上（含比賽）</span><span><i class="lg-off"></i>場外</span></div><div id="chartPlot"></div>';
+      html += '<div class="chart-legend"><span><i class="lg-court"></i>場上（含比賽）</span><span><i class="lg-off"></i>場外</span><span><i class="lg-lift"></i>重訓</span></div><div id="chartPlot"></div>';
     }
     html += '</section>';
   }
@@ -387,7 +387,7 @@ function drawChart() {
   const host = $('#chartPlot'); if (!host) return;
   const ser = weeklySeries(S.logs, todayStr(), 8);
   const W = Math.max(280, Math.round(host.clientWidth || 320)), H = 190, pL = 34, pR = 6, pT = 20, pB = 24, iw = W - pL - pR, ih = H - pT - pB;
-  const ax = axisFor(Math.max.apply(null, ser.map(s => s.court + s.off)));
+  const ax = axisFor(Math.max.apply(null, ser.map(s => s.court + s.off + (s.lift || 0))));
   const band = iw / ser.length, bw = Math.min(24, Math.floor(band * 0.5)), y0 = pT + ih;
   const yy = v => pT + ih - (v / ax.max) * ih;
   const bar = (x, y, w, h, r, cls) => {
@@ -397,14 +397,15 @@ function drawChart() {
   let g = ax.ticks.map(tk => '<line class="' + (tk === 0 ? 'cx' : 'cg') + '" x1="' + pL + '" x2="' + (W - pR) + '" y1="' + yy(tk) + '" y2="' + yy(tk) + '"/>' +
     '<text class="ct" x="' + (pL - 7) + '" y="' + (yy(tk) + 4) + '" text-anchor="end">' + tk + '</text>').join('');
   ser.forEach((s, i) => {
-    const bx = pL + band * i, x = Math.round(bx + (band - bw) / 2), tot = s.court + s.off, last = i === ser.length - 1;
+    const bx = pL + band * i, x = Math.round(bx + (band - bw) / 2), lf = s.lift || 0, tot = s.court + s.off + lf, last = i === ser.length - 1;
     const hC = (s.court / ax.max) * ih, hO = (s.off / ax.max) * ih, gap = s.court > 0 && s.off > 0 ? 2 : 0;
     let m = '<rect class="c-bg" x="' + bx + '" y="' + pT + '" width="' + band + '" height="' + ih + '" rx="4"/>';
     if (s.court > 0) m += bar(x, y0 - hC, bw, hC, s.off > 0 ? 0 : 4, 'c-court');
-    if (s.off > 0) m += bar(x, y0 - hC - hO, bw, Math.max(1, hO - gap), 4, 'c-off');
+    if (s.off > 0) m += bar(x, y0 - hC - hO, bw, Math.max(1, hO - gap), lf > 0 ? 0 : 4, 'c-off');
+    if (lf > 0) { const hL = (lf / ax.max) * ih, g2 = s.court + s.off > 0 ? 2 : 0; m += bar(x, y0 - hC - hO - hL, bw, Math.max(1, hL - g2), 4, 'c-lift'); }
     if (last && tot > 0) m += '<text class="cl" x="' + (bx + band / 2) + '" y="' + (yy(tot) - 6) + '" text-anchor="middle">' + tot + '</text>';
     m += '<text class="' + (last ? 'cl' : 'ct') + '" x="' + (bx + band / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + (last ? '本週' : fmtMD(parseYmd(s.mon))) + '</text>';
-    m += '<rect class="c-hit" x="' + bx + '" y="' + pT + '" width="' + band + '" height="' + (ih + pB) + '" rx="4" tabindex="0" data-i="' + i + '" role="img" aria-label="' + fmtMD(parseYmd(s.mon)) + ' 那一週：場上 ' + s.court + ' 分鐘，場外 ' + s.off + ' 分鐘"/>';
+    m += '<rect class="c-hit" x="' + bx + '" y="' + pT + '" width="' + band + '" height="' + (ih + pB) + '" rx="4" tabindex="0" data-i="' + i + '" role="img" aria-label="' + fmtMD(parseYmd(s.mon)) + ' 那一週：場上 ' + s.court + ' 分鐘，場外 ' + s.off + ' 分鐘，重訓 ' + lf + ' 分鐘"/>';
     g += '<g class="c-col">' + m + '</g>';
   });
   host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="group" aria-label="近 8 週每週訓練分鐘數的長條圖">' + g + '</svg>';
@@ -416,7 +417,7 @@ function drawChart() {
     const s = ser[+el.getAttribute('data-i')];
     tip.textContent = '';
     const h = document.createElement('b'); h.textContent = fmtMD(parseYmd(s.mon)) + '–' + fmtMD(addDays(parseYmd(s.mon), 6)); tip.appendChild(h);
-    [['場上', s.court, 'var(--viz-court)'], ['場外', s.off, 'var(--viz-off)']].forEach(r => {
+    [['場上', s.court, 'var(--viz-court)'], ['場外', s.off, 'var(--viz-off)'], ['重訓', s.lift || 0, 'var(--viz-lift)']].forEach(r => {
       const row = document.createElement('div'), a = document.createElement('span'), k = document.createElement('i'), v = document.createElement('strong');
       k.style.background = r[2]; a.appendChild(k); a.appendChild(document.createTextNode(r[0])); v.textContent = r[1] + ' 分鐘';
       row.appendChild(a); row.appendChild(v); tip.appendChild(row);
@@ -426,7 +427,7 @@ function drawChart() {
     let left = er.left - cr.left + er.width / 2 - tip.offsetWidth / 2;
     left = clamp(left, 6, cr.width - tip.offsetWidth - 6);
     tip.style.left = left + 'px';
-    tip.style.top = Math.max(4, sr.top - cr.top + yy(s.court + s.off) - tip.offsetHeight - 8) + 'px';
+    tip.style.top = Math.max(4, sr.top - cr.top + yy(s.court + s.off + (s.lift || 0)) - tip.offsetHeight - 8) + 'px';
   };
   $$('.c-hit', host).forEach(el => {
     el.addEventListener('pointerenter', () => show(el));
