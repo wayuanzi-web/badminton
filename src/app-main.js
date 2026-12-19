@@ -103,7 +103,7 @@ function openFinish() {
   const d = openSheet({
     title: '完成訓練',
     body: '<div class="form"><p class="muted">' + esc(sess.n) + '</p>' +
-      '<div class="field"><label for="f-min">實際練了幾分鐘</label><input class="inp" id="f-min" type="number" inputmode="numeric" min="0" max="600" value="' + min + '"></div>' +
+      '<div class="field"><label for="f-min">實際練了幾分鐘</label>' + numPickHTML('f-min', min, { step: 5, quick: [30, 45, 60, 90, 120] }) + '</div>' +
       rpeHTML(null) +
       '<div class="field"><label for="f-note">備註</label><textarea class="inp" id="f-note" placeholder="例：高遠球到位變多了；反手還是容易出界"></textarea></div>' +
       (sess.blocks.some(b => b.t === '暖身') && !warmDone(S, sh.ds, sh.sid) ? '<p class="small muted">暖身還沒有全部打勾。暖身做完並打勾，這堂課多 ' + XP.warm + ' 分。</p>' : '') +
@@ -133,8 +133,8 @@ function openLog(id) {
     title: l ? '修改紀錄' : '新增紀錄',
     body: '<div class="form">' +
       '<div class="field"><span class="lbl">類型</span>' + seg('kind', '類型', [['court', '場上訓練'], ['off', '場外訓練'], ['match', '比賽']], kind) + '</div>' +
-      '<div class="form-2"><div class="field"><label for="f-date">日期</label><input class="inp" id="f-date" type="date" value="' + esc(v.date) + '"></div>' +
-      '<div class="field"><label for="f-min">分鐘</label><input class="inp" id="f-min" type="number" inputmode="numeric" min="0" max="600" value="' + esc(+v.min || 0) + '"></div></div>' +
+      '<div class="field"><label for="f-date">日期</label>' + datePickHTML('f-date', v.date) + '</div>' +
+      '<div class="field"><label for="f-min">練了幾分鐘</label>' + numPickHTML('f-min', +v.min || 0, { step: 5, quick: [30, 45, 60, 90, 120] }) + '</div>' +
       '<div class="field"><label for="f-title">名稱</label><input class="inp" id="f-title" maxlength="40" placeholder="例：球隊零打、週末雙打賽" value="' + esc(v.title || '') + '"></div>' +
       '<div id="f-match"' + (kind === 'match' ? '' : ' hidden') + '><div class="form"><div class="field"><span class="lbl">結果</span>' + seg('result', '結果', [['W', '勝'], ['L', '負']], v.result === 'L' ? 'L' : 'W') + '</div>' +
       '<div class="field"><label for="f-score">比分</label><input class="inp" id="f-score" maxlength="40" placeholder="例：21-18、19-21、21-17" value="' + esc(v.score || '') + '"></div></div></div>' +
@@ -441,7 +441,7 @@ const ACT = {
   sbReset: () => { SBG = null; sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
   sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbRenderSetup(); }
 };
-Object.assign(ACT, GAME_ACT, WO_ACT);
+Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT);
 
 document.addEventListener('click', e => {
   const tabEl = e.target.closest('[data-tab]');

@@ -130,15 +130,21 @@ function woSetHTML() {
   if (e.sets.length) h += '<ol class="wo-done">' + e.sets.map((x, n) => '<li><span>第 ' + (n + 1) + ' 組</span><b>' + (w.eq !== 'none' && x.w ? fmtKg(x.w) + ' × ' : '') + x.r + ' 下</b><span>餘力 ' + (x.rir >= 4 ? '4+' : x.rir) + (hyEffective(x) ? '' : '，不算有效組') + '</span></li>').join('') + '</ol>';
   h += '<div class="form">';
   if (w.eq !== 'none') {
+    const st = hyEq(w.eq).step || 1;
     h += '<div class="field"><label for="wo-w">' + (w.eq === 'pack' ? '背包重量（公斤）' : '重量（公斤，兩手各一顆時填一顆的重量）') + '</label>' +
-      '<input class="inp" id="wo-w" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="' + esc(w.w) + '" data-inp="woW"></div>';
+      '<div class="stepper big"><button type="button" data-act="woKg" data-d="-' + st + '" aria-label="重量減 ' + st + ' 公斤">−</button>' +
+      '<input class="wo-kg" id="wo-w" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="' + esc(w.w) + '" placeholder="點這裡輸入" data-inp="woW">' +
+      '<button type="button" data-act="woKg" data-d="' + st + '" aria-label="重量加 ' + st + ' 公斤">＋</button></div>' +
+      '<span class="small muted">按 − ＋ 每次調 ' + st + ' 公斤，也可以點數字直接輸入。</span></div>';
   }
-  h += '<div class="field"><span class="lbl" id="l-wo-r">這組做了幾下' + (v.uni ? '（左右不同時填少的那邊）' : '') + '</span><div class="stepper" role="group" aria-labelledby="l-wo-r">' +
-    '<button type="button" data-act="woStep" data-d="-1" aria-label="次數減少">−</button><output id="wo-r">' + w.r + '<small>下</small></output>' +
-    '<button type="button" data-act="woStep" data-d="1" aria-label="次數增加">＋</button></div></div>';
-  h += '<div class="field"><span class="lbl" id="l-wo-rir">停下來時還能再做幾下標準動作（餘力）</span><div class="seg wide" role="group" aria-labelledby="l-wo-rir">' +
-    [0, 1, 2, 3, 4].map(n => '<button type="button" data-act="woRir" data-v="' + n + '" aria-pressed="' + (w.rir === n) + '">' + (n === 4 ? '4+' : n) + '</button>').join('') + '</div>' +
-    '<span class="small muted">0 是一下都做不動了。4 以上表示太輕，那組不算有效組。</span></div>';
+  const quick = []; for (let n = Math.max(1, p.lo - 2); n <= p.hi + 2; n++) quick.push(n);
+  h += '<div class="field"><span class="lbl" id="l-wo-r">這組做了幾下' + (v.uni ? '（左右不同時填少的那邊）' : '') + '</span>' +
+    '<div class="wo-quick" role="group" aria-labelledby="l-wo-r">' + quick.map(n => '<button type="button" data-act="woRep" data-v="' + n + '" aria-pressed="' + (w.r === n) + '"' + (n >= p.lo && n <= p.hi ? ' data-in="1"' : '') + '>' + n + '</button>').join('') + '</div>' +
+    '<div class="stepper big" role="group" aria-label="次數微調"><button type="button" data-act="woStep" data-d="-1" aria-label="次數減少">−</button><output id="wo-r">' + w.r + '<small>下</small></output>' +
+    '<button type="button" data-act="woStep" data-d="1" aria-label="次數增加">＋</button></div>' +
+    '<span class="small muted">綠框是目標範圍，直接點數字；超出範圍再用 − ＋。</span></div>';
+  h += '<div class="field"><span class="lbl" id="l-wo-rir">停下來時還能再做幾下（餘力）</span><div class="seg wide wo-rir" role="group" aria-labelledby="l-wo-rir">' +
+    [0, 1, 2, 3, 4].map(n => '<button type="button" data-act="woRir" data-v="' + n + '" aria-pressed="' + (w.rir === n) + '">' + (n === 4 ? '4+' : n) + '<small>' + ['做不動', '還 1 下', '還 2 下', '還 3 下', '太輕'][n] + '</small></button>').join('') + '</div></div>';
   h += '<label class="toggle" for="wo-ok"><span>動作有守住：行程完整、沒有甩、沒有只做半程</span><input type="checkbox" id="wo-ok" checked></label></div>';
   h += '<div class="wo-act"><button class="btn block" type="button" data-act="woSet">完成第 ' + (s + 1) + ' 組</button>' +
     '<div class="btn-row"><button class="btn sm ghost" type="button" data-act="ex" data-x="' + p.x + '">看動作說明與影片</button>' +
@@ -223,7 +229,7 @@ function woEndHTML() {
     '<p class="small muted">下次打開訓練模式，每個動作會照今天的次數告訴你要加重還是多做 1 下。</p></div>';
   if (lg) return h + '<div class="note-box"><div><b>已寫入紀錄</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span></div></div><button class="btn block" type="button" data-act="close">關閉</button>';
   const min = clamp(Math.round((Date.now() - w.t0) / 60000), 0, 600);
-  return h + '<div class="form"><div class="field"><label for="f-min">實際練了幾分鐘</label><input class="inp" id="f-min" type="number" inputmode="numeric" min="0" max="600" value="' + (min >= 10 ? min : MENUS[HY_SID].dur[0]) + '"></div>' +
+  return h + '<div class="form"><div class="field"><label for="f-min">實際練了幾分鐘</label>' + numPickHTML('f-min', min >= 10 ? min : MENUS[HY_SID].dur[0], { step: 5, quick: [30, 45, 60, 75, 90] }) + '</div>' +
     rpeHTML(null) + '<div class="field"><label for="f-note">備註</label><textarea class="inp" id="f-note" placeholder="例：深蹲最後一組膝蓋有點緊"></textarea></div></div>' +
     '<button class="btn block" type="button" data-act="woSave">完成訓練，寫入紀錄</button>';
 }
@@ -236,6 +242,11 @@ function woSave(d) {
   }
   closeSheet(d); toast('已寫入紀錄');
 }
+function woSetR(n) {
+  WO.r = clamp(n, 0, 100);
+  const o = $('#wo-r', WO.d); if (o) o.innerHTML = WO.r + '<small>下</small>';
+  $$('[data-act="woRep"]', WO.d).forEach(b => b.setAttribute('aria-pressed', String(+b.getAttribute('data-v') === WO.r)));
+}
 const WO_ACT = {
   woStart: () => woStart(),
   woWarm: () => {
@@ -246,7 +257,13 @@ const WO_ACT = {
     WO.phase = 'set'; wakeOn(); setSheetBody(WO.d, woBody()); woAnnounce();
   },
   woWarmSkip: () => { if (!WO) return; WO.phase = 'set'; setSheetBody(WO.d, woBody()); woAnnounce(); },
-  woStep: el => { if (!WO) return; WO.r = clamp(WO.r + (+el.getAttribute('data-d') || 0), 0, 100); const o = $('#wo-r', WO.d); if (o) o.innerHTML = WO.r + '<small>下</small>'; },
+  woStep: el => { if (!WO) return; woSetR(WO.r + (+el.getAttribute('data-d') || 0)); },
+  woRep: el => { if (!WO) return; woSetR(+el.getAttribute('data-v') || 0); },
+  woKg: el => {
+    if (!WO) return; const i = $('#wo-w', WO.d); if (!i) return;
+    const cur = parseFloat(i.value), d = +el.getAttribute('data-d') || 0;
+    i.value = String(Math.max(0, Math.min(500, Math.round(((isFinite(cur) ? cur : 0) + d) * 2) / 2)));
+  },
   woRir: el => { if (!WO) return; WO.rir = clamp(+el.getAttribute('data-v') || 0, 0, 4); $$('[data-act="woRir"]', WO.d).forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
   woSet: () => { if (WO && WO.phase === 'set') woSetDone(); },
   woMore: () => { if (WO && WO.phase === 'rest') { WO.restEnd += 30000; WO.restTotal += 30; WO.said = false; } },

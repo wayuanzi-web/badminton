@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-19 增肌訓練版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-19 好按輸入版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -357,3 +357,40 @@ function wakeReq() {
 }
 function wakeOn() { wakeWant = true; wakeReq(); }
 function wakeOff() { wakeWant = false; wakeSeq++; try { if (wake) wake.release(); } catch (e) { /* 忽略 */ } wake = null; }
+
+/* ---------- 好按的數字與日期輸入：用 − ＋ 和常用值，不必叫出鍵盤 ---------- */
+/* id：輸入框的 id；o.step 每按一下加減多少；o.quick 常用值；o.max 上限 */
+function numPickHTML(id, val, o) {
+  const q = o.quick || [], st = o.step || 1;
+  return (q.length ? '<div class="pick-q" role="group" aria-label="常用值">' + q.map(n => '<button type="button" data-act="numSet" data-for="' + id + '" data-v="' + n + '" aria-pressed="' + (+val === n) + '">' + n + '</button>').join('') + '</div>' : '') +
+    '<div class="stepper big"><button type="button" data-act="numStep" data-for="' + id + '" data-d="-' + st + '" aria-label="減 ' + st + '">−</button>' +
+    '<input class="num-in" id="' + id + '" type="number" inputmode="' + (o.dec ? 'decimal' : 'numeric') + '" min="0" max="' + (o.max || 600) + '" value="' + esc(val) + '">' +
+    '<button type="button" data-act="numStep" data-for="' + id + '" data-d="' + st + '" aria-label="加 ' + st + '">＋</button></div>';
+}
+function numPickSync(inp) {
+  const box = inp.closest('.field'); if (!box) return;
+  $$('[data-act="numSet"]', box).forEach(b => b.setAttribute('aria-pressed', String(inp.value !== '' && +b.getAttribute('data-v') === +inp.value)));
+}
+function datePickHTML(id, val) {
+  const t = todayStr(), y = ymd(addDays(now(), -1));
+  return '<div class="pick-q date" role="group" aria-label="快速選日期"><button type="button" data-act="dateSet" data-for="' + id + '" data-v="' + t + '" aria-pressed="' + (val === t) + '">今天</button>' +
+    '<button type="button" data-act="dateSet" data-for="' + id + '" data-v="' + y + '" aria-pressed="' + (val === y) + '">昨天</button></div>' +
+    '<input class="inp" id="' + id + '" type="date" value="' + esc(val) + '">';
+}
+const PICK_ACT = {
+  numStep: el => {
+    const i = document.getElementById(el.getAttribute('data-for')); if (!i) return;
+    const cur = parseFloat(i.value), max = +i.max || 600, d = +el.getAttribute('data-d') || 0;
+    i.value = String(Math.max(0, Math.min(max, Math.round(((isFinite(cur) ? cur : 0) + d) * 2) / 2)));
+    numPickSync(i);
+  },
+  numSet: el => {
+    const i = document.getElementById(el.getAttribute('data-for')); if (!i) return;
+    i.value = el.getAttribute('data-v'); numPickSync(i);
+  },
+  dateSet: el => {
+    const i = document.getElementById(el.getAttribute('data-for')); if (!i) return;
+    i.value = el.getAttribute('data-v');
+    $$('[data-act="dateSet"]', el.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === el)));
+  }
+};

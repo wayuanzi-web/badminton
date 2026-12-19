@@ -648,3 +648,39 @@ dialog.sheet.full .sheet-h { padding-top: calc(12px + env(safe-area-inset-top, 0
 .legend .k-lift { width: 12px; height: 5px; border-radius: 2px; background: currentColor; }
 .sheet-b > * { min-width: 0; }
 .vcard .v-m { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- 手機好按：輸入一律 16px（iPhone 點欄位才不會整頁放大），按鍵至少 44–48px 高 ---------- */
+.inp, .num-in, .wo-kg, textarea, select, input[type="search"], input[type="text"], input[type="number"], input[type="date"] { font-size: 16px; }
+.inp { min-height: 48px; }
+input[type="date"].inp { -webkit-appearance: none; appearance: none; display: flex; align-items: center; text-align: left; }
+.field > label, .field > .lbl { font-size: 14px; }
+.seg button { min-height: 44px; padding: 9px 12px; font-size: 15px; }
+@media (max-width: 370px) { .seg button { padding: 9px 4px; font-size: 14px; } }
+.chip { min-height: 40px; padding: 8px 15px; font-size: 14px; }
+.rpe { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.rpe button { min-height: 48px; font-size: 20px; }
+.rpe.pain { grid-template-columns: repeat(6, 1fr); }
+.opt button { min-height: 52px; }
+.ck { width: 28px; height: 28px; }
+.toggle { min-height: 48px; }
+.toggle input { width: 52px; height: 32px; border-radius: 16px; }
+.toggle input::before { width: 26px; height: 26px; }
+.toggle input:checked::before { transform: translateX(20px); }
+.sheet-f > .btn { min-height: 50px; font-size: 16px; }
+.stepper.big { grid-template-columns: 64px minmax(0, 1fr) 64px; }
+.stepper.big button { height: 56px; font-size: 28px; }
+.stepper.big button + * { border-inline: 1px solid var(--line); }
+.stepper button:active, .pick-q button:active, .wo-quick button:active, .rpe button:active, .seg button:active, .chip:active { background: var(--court-soft); }
+.num-in, .wo-kg { width: 100%; min-width: 0; height: 56px; border: 0; border-radius: 0; background: transparent; text-align: center; font: 600 26px var(--num); color: var(--ink); -moz-appearance: textfield; }
+.num-in::-webkit-outer-spin-button, .num-in::-webkit-inner-spin-button, .wo-kg::-webkit-outer-spin-button, .wo-kg::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.wo-kg::placeholder { font: 500 15px var(--font); color: var(--ink-3); }
+.pick-q, .wo-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 6px; margin-bottom: 8px; }
+.pick-q.date { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pick-q button, .wo-quick button { min-height: 48px; border-radius: 10px; border: 1px solid var(--ctl); background: var(--surface); font: 700 18px var(--num); color: var(--ink-2); text-align: center; }
+.pick-q.date button { font: 700 16px var(--font); }
+.wo-quick button[data-in] { border-color: var(--court-text); color: var(--ink); }
+.pick-q button[aria-pressed="true"], .wo-quick button[aria-pressed="true"] { background: var(--court); border-color: var(--court); color: var(--on-panel); }
+.wo-rir button { display: grid; gap: 2px; padding: 8px 2px; font-size: 20px; line-height: 1.1; }
+.wo-rir button small { font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.wo-sheet .wo-act { position: sticky; bottom: -20px; z-index: 1; background: var(--surface); padding: 10px 0 14px; margin-bottom: -20px; box-shadow: 0 -8px 12px -8px var(--lift); }
+.wo-sheet .wo-act > .btn.block { min-height: 56px; font-size: 17px; }
