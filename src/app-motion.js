@@ -1,0 +1,114 @@
+/* ============================================================
+   動作示範動畫的繪製：本專案自繪
+   每個肢段畫成粗細漸變的圓柱，橫切方向的漸層做出受光面和陰影面，遠側的手腳顏色較深，
+   正在出力的部位上紅色。動作資料在 data-motion.js。
+   ============================================================ */
+const MO_TOP = -24, MO_VH = MO_H - MO_TOP;
+/* 肢段：[名稱, 部位（對照 hi）, 遠近, 起點半徑, 終點半徑] */
+const MO_SEGS = [
+  ['f_ua', 'ua', 'f', 5.6, 4.6], ['f_fa', 'fa', 'f', 4.6, 3.6], ['f_th', 'th', 'f', 8.6, 6.2], ['f_sh', 'sh', 'f', 6.2, 4.2], ['f_ft', 'sh', 'f', 4.6, 2.6],
+  ['tor', 'tor', 'n', 12.5, 14.5], ['neck', 'tor', 'n', 4.8, 4.8],
+  ['n_th', 'th', 'n', 8.6, 6.2], ['n_sh', 'sh', 'n', 6.2, 4.2], ['n_ft', 'sh', 'n', 4.6, 2.6], ['n_ua', 'ua', 'n', 5.6, 4.6], ['n_fa', 'fa', 'n', 4.6, 3.6]
+];
+let moSeq = 0;
+const moRun = new WeakMap();
+const moF = v => Math.round(v * 10) / 10;
+
+function moPick(id, eq) {
+  const alt = eq === 'none' && MOTION_NONE[id];
+  return { id: alt || id, m: MOTION[alt || id], noEq: eq === 'none' };
+}
+function motionHTML(id, opt) {
+  opt = opt || {};
+  const pk = moPick(id, opt.eq), m = pk.m; if (!m) return '';
+  const u = 'mo' + (++moSeq), hi = m.hi || [];
+  const pal = (part, side) => (hi.indexOf(part) >= 0 ? (side === 'n' ? 'h' : 'g') : side);
+  const stops = p => [0, 0.28, 0.62, 1].map((o, i) => '<stop offset="' + o + '" style="stop-color:var(--mo-' + p + i + ')"/>').join('');
+  let defs = '<defs>' + MO_SEGS.map(s => '<linearGradient id="' + u + s[0] + '" gradientUnits="userSpaceOnUse">' + stops(pal(s[1], s[2])) + '</linearGradient>').join('') +
+    '<radialGradient id="' + u + 'hd" cx="0.38" cy="0.34" r="0.7">' + stops('n') + '</radialGradient>' +
+    '<radialGradient id="' + u + 'pl" cx="0.38" cy="0.34" r="0.7">' + stops(pal('pel', 'n')) + '</radialGradient>' +
+    '<radialGradient id="' + u + 'db" cx="0.35" cy="0.32" r="0.75"><stop offset="0" style="stop-color:var(--mo-db0)"/><stop offset="1" style="stop-color:var(--mo-db1)"/></radialGradient>' +
+    '<radialGradient id="' + u + 'sd"><stop offset="0" style="stop-color:var(--mo-shadow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--mo-shadow);stop-opacity:0"/></radialGradient>' +
+    '<linearGradient id="' + u + 'bn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--mo-bench0)"/><stop offset="1" style="stop-color:var(--mo-bench1)"/></linearGradient></defs>';
+  let g = '<rect class="mo-floor" x="0" y="' + MO_FLOOR + '" width="' + MO_W + '" height="' + (MO_H - MO_FLOOR) + '"/><line class="mo-fl" x1="0" y1="' + MO_FLOOR + '" x2="' + MO_W + '" y2="' + MO_FLOOR + '"/>' +
+    '<ellipse data-k="shadow" fill="url(#' + u + 'sd)" cx="120" cy="' + (MO_FLOOR + 1) + '" rx="40" ry="5"/>';
+  if (m.bench) { const b = m.bench; g += '<rect fill="url(#' + u + 'bn)" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + (MO_FLOOR - b[1]) + '" rx="4"/><rect class="mo-pad" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="7" rx="3.5"/>'; }
+  if (m.band && !pk.noEq) g += '<line class="mo-band" data-k="band" x1="0" y1="0" x2="' + m.band[0] + '" y2="' + m.band[1] + '"/><circle class="mo-anchor" cx="' + m.band[0] + '" cy="' + m.band[1] + '" r="3"/>';
+  const seg = k => '<path data-k="' + k + '" fill="url(#' + u + k + ')"/>';
+  const hand = k => '<circle data-k="' + k + '_h" r="4.2" fill="url(#' + u + k + '_fa)"/>';
+  const db = k => '<g data-k="' + k + '_db"><circle r="7.5" fill="url(#' + u + 'db)"/><circle r="3" class="mo-dbc"/></g>';
+  const dbs = pk.noEq ? '' : m.eq === 'db' ? db('f') : '';
+  g += seg('f_ua') + seg('f_fa') + hand('f') + dbs + seg('f_th') + seg('f_sh') + seg('f_ft') +
+    '<circle data-k="pel" r="13.5" fill="url(#' + u + 'pl)"/>' + seg('tor') + seg('neck') + '<circle data-k="head" r="' + MO_L.hr + '" fill="url(#' + u + 'hd)"/>' +
+    seg('n_th') + seg('n_sh') + seg('n_ft') + seg('n_ua') + seg('n_fa') + hand('n') + (pk.noEq || !m.eq || m.eq === 'band' ? '' : db('n'));
+  const name = typeof EX !== 'undefined' && EX[id] ? EX[id].n : '';
+  const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const h = '<figure class="mo' + (opt.small ? ' sm' : '') + '" data-mo="' + pk.id + '" data-u="' + u + '" data-play="' + (reduce ? '0' : '1') + '">' +
+    '<svg viewBox="0 ' + MO_TOP + ' ' + MO_W + ' ' + MO_VH + '" role="img" aria-label="' + esc('動作示範動畫' + (name ? '：' + name : '')) + '" xmlns="http://www.w3.org/2000/svg">' + defs + g + '</svg>' +
+    '<figcaption><button type="button" class="mo-btn" data-act="moToggle" aria-label="' + (reduce ? '播放示範' : '暫停示範') + '">' + (reduce ? '▶' : 'Ⅱ') + '</button>' +
+    '<span class="mo-cue" aria-hidden="true"></span><span class="mo-tempo">' + esc(m.cue || '') + '</span></figcaption></figure>';
+  moKick();
+  return h;
+}
+
+/* 畫出某一刻的姿勢 */
+function moCapsule(a, b, r1, r2) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6, n = [-dy / L, dx / L];
+  const p = (c, s, r) => moF(c[0] + n[0] * s * r) + ' ' + moF(c[1] + n[1] * s * r);
+  return 'M' + p(a, 1, r1) + 'L' + p(b, 1, r2) + 'A' + r2 + ' ' + r2 + ' 0 0 0 ' + p(b, -1, r2) + 'L' + p(a, -1, r1) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + p(a, 1, r1) + 'Z';
+}
+function moGrad(gr, a, b, r) {                               // 漸層橫切肢段，受光面朝左上
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-6;
+  let n = [-dy / L, dx / L]; if (n[0] * -0.55 + n[1] * -0.83 < 0) n = [-n[0], -n[1]];
+  const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  gr.setAttribute('x1', moF(c[0] + n[0] * r)); gr.setAttribute('y1', moF(c[1] + n[1] * r));
+  gr.setAttribute('x2', moF(c[0] - n[0] * r)); gr.setAttribute('y2', moF(c[1] - n[1] * r));
+}
+function moDraw(el, ms) {
+  let st = moRun.get(el);
+  const m = MOTION[el.getAttribute('data-mo')]; if (!m) return;
+  if (!st) {
+    const u = el.getAttribute('data-u'), q = {};
+    $$('[data-k]', el).forEach(x => { q[x.getAttribute('data-k')] = x; });
+    MO_SEGS.forEach(s => { q['g_' + s[0]] = el.querySelector('#' + u + s[0]); });
+    st = { q, t0: ms, at: el.getAttribute('data-play') === '1' ? 0 : m.seq[0][1] * 1000, cue: null }; moRun.set(el, st);
+  }
+  if (el.getAttribute('data-play') === '1') st.at = ms - st.t0; else st.t0 = ms - st.at;
+  const r = moAt(m, st.at), j = moSolve(r.pose), q = st.q;
+  const n = { ua: [j.arms[0].s, j.arms[0].e], fa: [j.arms[0].e, j.arms[0].w], th: [j.legs[0].hip, j.legs[0].k], sh: [j.legs[0].k, j.legs[0].a], ft: [j.legs[0].heel, j.legs[0].toe] };
+  const f = { ua: [j.arms[1].s, j.arms[1].e], fa: [j.arms[1].e, j.arms[1].w], th: [j.legs[1].hip, j.legs[1].k], sh: [j.legs[1].k, j.legs[1].a], ft: [j.legs[1].heel, j.legs[1].toe] };
+  const pts = { tor: [j.hip, j.sho], neck: [j.sho, j.neck] };
+  Object.keys(n).forEach(k => { pts['n_' + k] = n[k]; pts['f_' + k] = f[k]; });
+  MO_SEGS.forEach(s => {
+    const p = pts[s[0]], path = q[s[0]];
+    if (path) path.setAttribute('d', moCapsule(p[0], p[1], s[3], s[4]));
+    if (q['g_' + s[0]]) moGrad(q['g_' + s[0]], p[0], p[1], Math.max(s[3], s[4]));
+  });
+  const pos = (k, p) => { if (q[k]) { q[k].setAttribute('cx', moF(p[0])); q[k].setAttribute('cy', moF(p[1])); } };
+  pos('head', j.head); pos('pel', j.hip); pos('n_h', j.arms[0].h); pos('f_h', j.arms[1].h);
+  ['n', 'f'].forEach((s, i) => { if (q[s + '_db']) q[s + '_db'].setAttribute('transform', 'translate(' + moF(j.arms[i].h[0]) + ' ' + moF(j.arms[i].h[1]) + ')'); });
+  if (q.band) { q.band.setAttribute('x1', moF(j.arms[0].h[0])); q.band.setAttribute('y1', moF(j.arms[0].h[1])); }
+  if (q.shadow) {                                             // 影子：跟著身體在地上的範圍
+    const xs = [j.hip[0], j.sho[0], j.legs[0].a[0], j.legs[1].a[0], j.arms[0].h[0]], lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+    q.shadow.setAttribute('cx', moF((lo + hi) / 2)); q.shadow.setAttribute('rx', moF((hi - lo) / 2 + 18));
+  }
+  if (r.cue !== st.cue && r.cue) { st.cue = r.cue; const c = el.querySelector('.mo-cue'); if (c) c.textContent = r.cue; }
+}
+
+/* 一個共用的動畫迴圈：畫面上還有示範動畫就繼續，都關掉了就停 */
+let moLive = false;
+const moEls = typeof document !== 'undefined' ? document.getElementsByClassName('mo') : [];
+function moTick(ms) {
+  if (!moEls.length) { moLive = false; return; }
+  for (let i = 0; i < moEls.length; i++) moDraw(moEls[i], ms);
+  requestAnimationFrame(moTick);
+}
+function moKick() { if (!moLive && typeof requestAnimationFrame === 'function') { moLive = true; requestAnimationFrame(moTick); } }
+const MO_ACT = {
+  moToggle: el => {
+    const f = el.closest('.mo'); if (!f) return;
+    const on = f.getAttribute('data-play') !== '1';
+    f.setAttribute('data-play', on ? '1' : '0'); el.textContent = on ? 'Ⅱ' : '▶'; el.setAttribute('aria-label', on ? '暫停示範' : '播放示範');
+    moKick();
+  }
+};

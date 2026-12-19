@@ -119,7 +119,7 @@ function woSetHTML() {
   const w = WO, p = w.plan[w.i], e = w.rec.ex[w.i], def = HY_BY_X[p.x], v = hyVar(p.x, w.eq), sg = w.sug[p.x], s = e.sets.length;
   let h = '<div class="wo-ex"><h3>' + esc(v.n) + '</h3><p class="small muted">練到：' + esc(hyGroupsText(def)) + '</p>' +
     '<p class="wo-goal">第 ' + (s + 1) + ' / ' + p.sets + ' 組　目標 ' + p.lo + '–' + p.hi + ' 下，停在還剩 ' + p.rir + ' 下</p>' +
-    (v.tip ? '<p class="small">' + esc(v.tip) + '</p>' : '') + '</div>';
+    (v.tip ? '<p class="small">' + esc(v.tip) + '</p>' : '') + '</div>' + motionHTML(p.x, { eq: w.eq, small: 1 });
   if (s === 0) {
     const lines = [sg.msg];
     if (w.last[p.x]) lines.push('上次（' + fmtMD(parseYmd(w.last[p.x].ds)) + '）' + hySetsText(w.last[p.x].sets, w.eq) + '。');

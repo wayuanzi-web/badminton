@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const ctx = vm.createContext({ console, Math, Date, JSON, Set, Object, Array, String, Number, isNaN });
-for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'data-hyper.js', 'game.js', 'data-body.js']) {
+for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'data-hyper.js', 'game.js', 'data-body.js', 'data-motion.js']) {
   vm.runInContext(fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), ctx, { filename: f });
 }
 const L = vm.runInContext(`({ EX, SESS, MENUS, PHASES, LOADS, LEARN, TESTS, CATS, validateData, weekIndex, planPos, weekSchedule, fmtRx, toolSpec, sessionMinutes,

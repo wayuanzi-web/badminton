@@ -63,6 +63,7 @@ function openEx(x, rx, note, specJson) {
   const cat = CATS.find(c => c.k === e.c);
   let body = '';
   if (rx) body += '<div class="ex-rx"><b>' + esc(rx) + '</b>' + (note ? '<span class="small">' + esc(note) + '</span>' : '') + '</div>';
+  body += motionHTML(x, { eq: /^hy_/.test(x) ? S.set.eq : '' });
   body += '<p class="ex-d">' + esc(e.d) + '</p>';
   body += '<div class="ex-sec"><h4>要點</h4><ul>' + e.cues.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   if (e.err && e.err.length) body += '<div class="ex-sec err"><h4>常見錯誤</h4><ul>' + e.err.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
@@ -441,7 +442,7 @@ const ACT = {
   sbReset: () => { SBG = null; sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
   sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbRenderSetup(); }
 };
-Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT);
+Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT);
 
 document.addEventListener('click', e => {
   const tabEl = e.target.closest('[data-tab]');

@@ -684,3 +684,41 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .wo-rir button small { font-size: 11px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .wo-sheet .wo-act { position: sticky; bottom: -20px; z-index: 1; background: var(--surface); padding: 10px 0 14px; margin-bottom: -20px; box-shadow: 0 -8px 12px -8px var(--lift); }
 .wo-sheet .wo-act > .btn.block { min-height: 56px; font-size: 17px; }
+
+/* ---------- 動作示範動畫 ---------- */
+.mo {
+  margin: 0; display: grid; gap: 4px; padding: 8px 8px 6px; border-radius: var(--r2); border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--mo-bg0), var(--mo-bg1));
+  --mo-bg0: #f7f8f9; --mo-bg1: #e9ecef; --mo-floor: #dde1e4; --mo-fl: #b9c0c6; --mo-shadow: #2c3338;
+  --mo-n0: #fbfcfd; --mo-n1: #dfe4e9; --mo-n2: #a9b3be; --mo-n3: #6b7682;
+  --mo-f0: #c9d0d7; --mo-f1: #aab3bd; --mo-f2: #808b97; --mo-f3: #545e69;
+  --mo-h0: #ffd2c4; --mo-h1: #f5876b; --mo-h2: #d8492f; --mo-h3: #8e2412;
+  --mo-g0: #f1a48f; --mo-g1: #d9674c; --mo-g2: #b13a23; --mo-g3: #6e1a0c;
+  --mo-db0: #6b737b; --mo-db1: #1d2226; --mo-dbc: #9aa2aa; --mo-bench0: #b58a5c; --mo-bench1: #7c5634; --mo-pad: #3d4247; --mo-band: #1f9e6b;
+}
+.mo svg { width: 100%; max-width: 380px; height: auto; margin: 0 auto; display: block; }
+.mo.sm svg { max-width: 300px; }
+.mo .mo-floor { fill: var(--mo-floor); }
+.mo .mo-fl { stroke: var(--mo-fl); stroke-width: 1; }
+.mo .mo-pad { fill: var(--mo-pad); }
+.mo .mo-band { stroke: var(--mo-band); stroke-width: 2.4; stroke-linecap: round; }
+.mo .mo-anchor { fill: var(--mo-band); }
+.mo .mo-dbc { fill: var(--mo-dbc); }
+.mo figcaption { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "b c" "b t"; align-items: center; column-gap: 10px; min-height: 44px; }
+.mo-btn { grid-area: b; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--ctl); font-size: 16px; color: var(--court-text); }
+.mo-cue { grid-area: c; font-weight: 700; font-size: 15px; line-height: 1.35; min-height: 1.35em; }
+.mo-tempo { grid-area: t; font-size: 12.5px; color: var(--ink-2); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mo {
+    --mo-bg0: #1f2a25; --mo-bg1: #16201c; --mo-floor: #26322d; --mo-fl: #3a4842; --mo-shadow: #000;
+    --mo-n0: #e9eef2; --mo-n1: #bfc8d0; --mo-n2: #85909c; --mo-n3: #4e5862;
+    --mo-f0: #9aa4ae; --mo-f1: #7a8590; --mo-f2: #56616c; --mo-f3: #343c45;
+    --mo-db0: #8a939b; --mo-db1: #2a3035; --mo-dbc: #c3cad0; --mo-pad: #0f1214;
+  }
+}
+:root[data-theme="dark"] .mo {
+  --mo-bg0: #1f2a25; --mo-bg1: #16201c; --mo-floor: #26322d; --mo-fl: #3a4842; --mo-shadow: #000;
+  --mo-n0: #e9eef2; --mo-n1: #bfc8d0; --mo-n2: #85909c; --mo-n3: #4e5862;
+  --mo-f0: #9aa4ae; --mo-f1: #7a8590; --mo-f2: #56616c; --mo-f3: #343c45;
+  --mo-db0: #8a939b; --mo-db1: #2a3035; --mo-dbc: #c3cad0; --mo-pad: #0f1214;
+}
