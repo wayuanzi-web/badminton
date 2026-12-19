@@ -1,4 +1,5 @@
 /* 示範影片：每個動作一部。以 YouTube oEmbed 確認影片存在、標題與頻道相符（2026-11-15），並看過每部影片的封面與三張自動截圖確認畫面是該動作（2026-12-09）
+   hy_ 開頭的 6 部增肌示範影片：2026-12-19 以 oEmbed 確認存在、標題與頻道相符，畫面尚未逐部截圖確認
    v 影片代碼、t 標題、ch 頻道、dur 長度、lang 語言（zh-TW／zh-CN／en）、note 補充說明 */
 const VIDEO = {
   wu_pulse: { v: 'ybIE7YNjswQ', t: '20.開合跳｜徐棟英', ch: '超慢跑核心訓練 徐棟英教官', dur: '0:41', lang: 'zh-TW' },
@@ -66,6 +67,12 @@ const VIDEO = {
   st_ytw: { v: 'Cp5N20AfNIQ', t: 'IYW 背肌訓練：控制肩胛骨，空手強化背部', ch: '全人物理治療所', dur: '3:35', lang: 'zh-TW', note: '影片示範趴姿 I、Y、W；T 是手臂側平舉，做法相同。' },
   st_forearm: { v: 'mXCLI28nscc', t: '【Fun Sport趣運動】啞鈴訓練 -前臂手腕伸展(wrist Extension)及彎舉(wrist Flexion) - 李笠豪教練', ch: 'FunSport 趣運動【魯克海斯有限公司】', dur: '0:44', lang: 'zh-TW' },
   st_ankle: { v: 'UIzZgczTR9E', t: '腳踝扭傷怎麼辦？平衡訓練幫你改善！｜詹珞瑤 物理治療師 Veronica Rehab', ch: '詹珞瑤', dur: '3:15', lang: 'zh-TW' },
+  hy_squat: { v: '20lpINnYSkI', t: '高腳杯深蹲Goblet Squat with Dumbbell 啞鈴深蹲 深蹲1技巧改善腳踝活動度與腰椎壓力 提高膝蓋穩定度 【RobertPIG蘿蔔豬】【健身21】', ch: 'RobertPIG蘿蔔豬', lang: 'zh-TW' },
+  hy_rdl: { v: '5u_hQA-r4yk', t: '【健身房訓練必學】啞鈴羅馬尼亞硬舉RDL完整動作教學｜避免5種錯誤姿勢，臀部更渾圓', ch: '女力健身 Nuli App', lang: 'zh-TW' },
+  hy_press: { v: '-U2iif9yPY4', t: '啞鈴地板臥推，自由重量入門必練！｜啞鈴臥推、胸部訓練、胸肌、核心訓練', ch: '林勁璋 x 大腦優先教練學院', lang: 'zh-TW', note: '影片示範地板臥推；有平板椅的話，動作要點相同。' },
+  hy_row: { v: 'F8sOrYE495E', t: '【GYMEFIT動作教室】一颗啞鈴就開練 單臂划船', ch: 'GYMEFIT', lang: 'zh-TW' },
+  hy_curl: { v: '4UoMfqb5KQA', t: '『二頭肌彎舉』的正確與錯誤示範｜LOHAS 樂活士｜1分鐘動作教學小教室｜樂齡 運動 ｜樂齡 肌力', ch: 'LOHAS 樂活士 樂齡運動指導團', lang: 'zh-TW' },
+  hy_tri: { v: '99Wrh_GR26k', t: '坐姿啞鈴肱三頭肌屈伸Overhead Dumbbell Tricep Extension | 1技巧最大化拉伸三頭肌 | 肘關節固定後 應將兩手肘向內靠緊  【RobertPIG蘿蔔豬】【健身53】', ch: 'RobertPIG蘿蔔豬', lang: 'zh-TW', note: '影片坐著做；站著做也可以，要點相同。' },
   pw_pogo: { v: 'Itml5WC-PJI', t: '雙腳踝跳，pogo jump', ch: '阿茗 肌力與體能教練 呼吸治療師', dur: '3:13', lang: 'zh-TW' },
   pw_squat_jump: { v: 'A-cFYWvaHr0', t: 'How To Do A Squat Jump | The Right Way | Well+Good', ch: 'Well+Good', dur: '3:03', lang: 'en' },
   pw_split_jump: { v: 'ZiupDCper-M', t: 'Alternating Split Squat Jump', ch: 'Champion Physical Therapy and Performance', dur: '0:18', lang: 'en' },

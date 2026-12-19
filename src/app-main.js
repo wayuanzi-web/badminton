@@ -173,19 +173,28 @@ function openTests(k) {
 }
 
 /* ---------- 設定 ---------- */
+/* 重訓日的隔天就上場：腿還痠就拚步法，容易受傷 */
+function liftWarn(days) {
+  const bad = [];
+  days.forEach((k, i) => { if (k === 'lift' && days[(i + 1) % 7] === 'court') bad.push('週' + WD[i]); });
+  return bad.length ? '<div class="note-box warn"><div><b>' + bad.join('、') + '重訓，隔天就上場</b><span>腿可能還痠，步法會慢、也比較容易受傷。可以的話，重訓日和上場日中間隔一天；同一天先打球、再重訓也可以。</span></div></div>' : '';
+}
 function settingsBody() {
-  const st = S.set, c = st.days.filter(k => k === 'court').length, o = st.days.filter(k => k === 'off').length;
+  const st = S.set, c = st.days.filter(k => k === 'court').length, o = st.days.filter(k => k === 'off').length, lf = st.days.filter(k => k === 'lift').length;
   return '<div class="form">' +
     '<div class="field"><span class="lbl">你的程度</span><div class="opt" role="group" aria-label="程度">' + LEVELS.map((l, i) =>
       '<button type="button" data-act="setLevel" data-v="' + i + '" aria-pressed="' + (st.level === i) + '"><b>' + l.n + '</b><span>' + l.d + '</span></button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">每週哪幾天可以練</span><div class="set-days">' + st.days.map((k, i) =>
       '<div class="set-day"><b>週' + WD[i] + '</b><div class="seg wide" role="group" aria-label="週' + WD[i] + '">' +
-      [['rest', '休息'], ['court', '場上'], ['off', '場外']].map(op => '<button type="button" data-act="setDay" data-i="' + i + '" data-v="' + op[0] + '" aria-pressed="' + (k === op[0]) + '">' + op[1] + '</button>').join('') + '</div></div>').join('') + '</div>' +
-      '<span class="small muted">目前每週場上 ' + c + ' 天、場外 ' + o + ' 天。場上是有球場和球友的日子；場外是在家或健身房練肌力、步法、球感。</span></div>' +
+      [['rest', '休息'], ['court', '場上'], ['off', '場外'], ['lift', '重訓']].map(op => '<button type="button" data-act="setDay" data-i="' + i + '" data-v="' + op[0] + '" aria-pressed="' + (k === op[0]) + '">' + op[1] + '</button>').join('') + '</div></div>').join('') + '</div>' +
+      '<span class="small muted">目前每週場上 ' + c + ' 天、場外 ' + o + ' 天' + (lf ? '、重訓 ' + lf + ' 天' : '') + '。場上是有球場和球友的日子；場外是在家或健身房練肌力、步法、球感；重訓日排增肌全身，建議一週兩天、中間隔兩天以上。</span>' + liftWarn(st.days) + '</div>' +
+    '<div class="field"><span class="lbl">重訓用的器材</span><div class="opt" role="group" aria-label="重訓用的器材">' + HY_EQ.map(e =>
+      '<button type="button" data-act="setEq" data-v="' + e.k + '" aria-pressed="' + (st.eq === e.k) + '"><b>' + e.n + '</b><span>' + e.d + '</span></button>').join('') + '</div>' +
+      '<span class="small muted">每個增肌動作都有沒有器材時的做法。重量一律用「做到還剩 1–2 下」來選，不用先猜公斤數。</span></div>' +
     '<div class="field"><label for="s-start">計畫從哪一週開始</label><input class="inp" id="s-start" type="date" value="' + st.start + '" data-chg="start"><span class="small muted">選任何一天，會自動對齊到那一週的週一。</span></div>' +
     '<div class="field"><span class="lbl">平常打的計分制</span><div class="seg wide" role="group" aria-label="計分制"><button type="button" data-act="setSys" data-v="21" aria-pressed="' + (st.sys === 21) + '">21 分制</button><button type="button" data-act="setSys" data-v="15" aria-pressed="' + (st.sys === 15) + '">15 分制</button></div></div>' +
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
-    '<label class="toggle" for="s-voice"><span>步法點位用語音喊</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
+    '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     installHTML() + shareHTML() + '</div>';
 }
 
@@ -396,9 +405,10 @@ const ACT = {
   setLevel: el => { S.set.level = clamp(parseInt(el.getAttribute('data-v'), 10) || 0, 0, 2); settingsChanged(el); },
   setDay: el => {
     const i = parseInt(el.getAttribute('data-i'), 10), v = el.getAttribute('data-v');
-    if (i >= 0 && i <= 6) S.set.days[i] = (v === 'court' || v === 'off') ? v : 'rest';
+    if (i >= 0 && i <= 6) S.set.days[i] = (v === 'court' || v === 'off' || v === 'lift') ? v : 'rest';
     settingsChanged(el);
   },
+  setEq: el => { const v = el.getAttribute('data-v'); S.set.eq = HY_EQ_K.indexOf(v) >= 0 ? v : 'none'; settingsChanged(el); },
   setSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; settingsChanged(el); },
   /* 計時器與步法點位 */
   step: el => { const f = el.getAttribute('data-f'), dd = +el.getAttribute('data-d'); if (el.closest('.caller') && CL) clStep(CL, f, dd); else if (TM) tmStep(TM, f, dd); },
@@ -431,7 +441,7 @@ const ACT = {
   sbReset: () => { SBG = null; sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
   sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbRenderSetup(); }
 };
-Object.assign(ACT, GAME_ACT);
+Object.assign(ACT, GAME_ACT, WO_ACT);
 
 document.addEventListener('click', e => {
   const tabEl = e.target.closest('[data-tab]');

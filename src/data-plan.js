@@ -463,6 +463,22 @@ const MENUS = {
       CL_OFF()
     ]
   },
+  m_hyper: {
+    n: '增肌全身 45 分', kind: 'off', where: 'home', ppl: 1, dur: [45, 45, 45],
+    goal: '一週兩次的全身增肌。每組做到還剩 1–3 下才停，記下重量和次數，下次多做 1 下或加重。用「訓練模式」跟著語音做。',
+    blocks: [
+      WU_OFF(),
+      { t: '增肌', fix: 1, items: [
+        it('hy_squat', S(3, '8–12 下'), { note: '停在還剩 2 下，熱身組不算' }),
+        it('hy_rdl', S(3, '8–12 下')),
+        it('hy_press', S(3, '8–12 下')),
+        it('hy_row', S(3, '8–12 下'), { note: '單手做時左右各一輪算 1 組' }),
+        it('hy_curl', S(2, '8–12 下')),
+        it('hy_tri', S(2, '8–12 下'))
+      ] },
+      CL_OFF()
+    ]
+  },
   m_foot: {
     n: '一個人練步法 20 分', kind: 'off', where: 'any', ppl: 1, dur: [20, 20, 25],
     goal: '有 4 × 4 公尺的空間就能做，不需要球。',
@@ -607,7 +623,7 @@ const MENUS = {
     ] }]
   }
 };
-const MENU_ORDER = ['m_warm', 'm_cool', 'm_home_skill', 'm_home_str', 'm_foot', 'm_cardio',
+const MENU_ORDER = ['m_warm', 'm_cool', 'm_home_skill', 'm_home_str', 'm_hyper', 'm_foot', 'm_cardio',
   'm_solo_court', 'm_pair', 'm_three', 'm_four', 'm_multi', 'm_match_wu', 'm_leg', 'm_arm', 'm_recover'];
 
 /* ---------------- 檢測 ---------------- */

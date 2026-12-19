@@ -82,7 +82,7 @@ function weekStrip(ti) {
   const w = Math.max(0, ti.w), mon = addDays(parseYmd(S.set.start), 7 * w), sched = weekSchedule(S.set.days, w);
   const cells = sched.map((e, i) => {
     const dt = addDays(mon, i), ds = ymd(dt), today = ds === ti.ds, done = isDayDone(ds);
-    return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + e.kind + '" aria-label="週' + WD[i] + ' ' + kindLabel(e.kind) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
+    return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + e.kind + '" aria-label="週' + WD[i] + ' ' + (e.lift ? '重訓' : kindLabel(e.kind)) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
       '<span>' + WD[i] + '</span><span class="wk-m">' + (done ? icon('check') : '') + '</span></li>';
   }).join('');
   return '<ol class="week">' + cells + '</ol>' +
@@ -136,7 +136,7 @@ function viewToday() {
       const planned = ti.w >= 0 && ti.sched[ti.d].sid;
       html += '<p class="small muted">今天改做這份課表。<button class="link" type="button" data-act="unover">' + (planned ? '換回計畫的課表' : '取消') + '</button></p>';
     }
-    html += hint + gameCardHTML() + alertsHTML() + readyHTML(ti);
+    html += hint + gameCardHTML() + alertsHTML() + readyHTML(ti) + hyTodayHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2 });
     if (lg) {
       html += '<div class="note-box"><div><b>今天的訓練已完成</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span>' +
@@ -176,6 +176,7 @@ function viewToday() {
     '<button class="tool" type="button" data-act="timer">' + icon('timer') + '<b>間歇計時</b><span>動、休、回數</span></button>' +
     '<button class="tool" type="button" data-act="caller">' + icon('steps') + '<b>步法點位</b><span>隨機喊六個點</span></button>' +
     '<button class="tool" type="button" data-act="score">' + icon('score') + '<b>計分板</b><span>誰發球、站哪邊</span></button>' +
+    '<button class="tool" type="button" data-act="preview" data-sid="' + HY_SID + '">' + icon('lift') + '<b>增肌訓練</b><span>語音帶你一組一組做</span></button>' +
     '</div></section>';
   return html;
 }
@@ -191,9 +192,9 @@ function viewPlan() {
   const ti = todayInfo(), lv = S.set.level;
   if (UI.planWeek == null) UI.planWeek = clamp(ti.w, 0, PLAN_WEEKS - 1);
   const sel = UI.planWeek, pos = planPos(sel), start = parseYmd(S.set.start);
-  const c = S.set.days.filter(k => k === 'court').length, o = S.set.days.filter(k => k === 'off').length;
+  const c = S.set.days.filter(k => k === 'court').length, o = S.set.days.filter(k => k === 'off').length, lf = S.set.days.filter(k => k === 'lift').length;
   let html = '<div class="head"><div><h1 class="h-page">12 週計畫</h1>' +
-    '<p class="muted small">' + LEVELS[lv].n + '，每週場上 ' + c + ' 天、場外 ' + o + ' 天。' + fmtMD(start) + ' 開始，' + fmtMD(addDays(start, PLAN_WEEKS * 7 - 1)) + ' 結束。</p></div>' +
+    '<p class="muted small">' + LEVELS[lv].n + '，每週場上 ' + c + ' 天、場外 ' + o + ' 天' + (lf ? '、重訓 ' + lf + ' 天' : '') + '。' + fmtMD(start) + ' 開始，' + fmtMD(addDays(start, PLAN_WEEKS * 7 - 1)) + ' 結束。</p></div>' +
     '<button class="btn sm ghost" type="button" data-act="settings">調整</button></div>';
 
   html += '<div class="phases">' + PHASES.map((ph, pi) => {
@@ -353,6 +354,7 @@ function viewLog() {
   }
   html += '</section>';
 
+  html += hyLogHTML();
   html += '<section class="stack"><div class="head"><div><h2 class="h-sec">檢測</h2><p class="small muted">每四週測一次，同一個項目的數字放在一起比。</p></div>' +
     '<button class="btn sm ghost" type="button" data-act="tests" data-k="">輸入檢測</button></div>' + testsTableHTML() + '</section>';
 

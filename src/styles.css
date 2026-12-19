@@ -248,7 +248,7 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .row-chev { display: grid; place-items: center; width: 36px; color: var(--ink-3); }
 
 /* 工具入口 */
-.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tool { display: grid; gap: 6px; justify-items: start; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r2); min-width: 0; }
 .tool:hover { border-color: var(--court-text); }
 .tool .ic { width: 24px; height: 24px; color: var(--court-text); }
@@ -604,3 +604,25 @@ dialog.sheet.full .sheet-h { padding-top: calc(12px + env(safe-area-inset-top, 0
 .v-m { display: grid; gap: 3px; min-width: 0; }
 .v-m b { font-size: 14px; line-height: 1.45; }
 .v-m .small { color: var(--ink-2); }
+
+/* ---------- 增肌訓練模式 ---------- */
+.wo-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 12px; }
+.wo-top .bar { flex-basis: 100%; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.wo-top .bar i { display: block; height: 100%; background: var(--court); border-radius: 3px; transition: width .25s ease; }
+.wo-ex { display: grid; gap: 4px; margin-bottom: 12px; }
+.wo-ex h3 { font-size: 24px; font-weight: 800; line-height: 1.25; }
+.wo-goal { font: 700 17px/1.4 var(--font); color: var(--court-text); }
+.wo-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.wo-list li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); }
+.wo-list li span { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.wo-done { display: grid; gap: 4px; list-style: none; padding: 0; margin: 12px 0; }
+.wo-done li { display: grid; grid-template-columns: 4.2em auto minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); }
+.wo-done li span { color: var(--ink-2); font-size: 13px; }
+.wo-done li b { font-family: var(--num); font-size: 16px; }
+.wo-act { display: grid; gap: 10px; margin-top: 16px; }
+.wo-sheet .stepper output { font-size: 26px; }
+.note-box.hy { background: var(--off-soft); }
+.hy-z { font-size: 13px; font-weight: 700; }
+.hy-low, .hy-none { color: var(--ink-2); }
+.hy-ok { color: var(--court-text); }
+.hy-hi, .hy-over { color: var(--warn); }

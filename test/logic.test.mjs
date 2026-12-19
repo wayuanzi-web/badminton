@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const ctx = vm.createContext({ console, Math, Date, JSON, Set, Object, Array, String, Number, isNaN });
-for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'game.js']) {
+for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'data-hyper.js', 'game.js']) {
   vm.runInContext(fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), ctx, { filename: f });
 }
 const L = vm.runInContext(`({ EX, SESS, MENUS, PHASES, LOADS, LEARN, TESTS, CATS, validateData, weekIndex, planPos, weekSchedule, fmtRx, toolSpec, sessionMinutes,
@@ -320,6 +320,57 @@ t('anat & video: every exercise has a principle, valid muscles and a verified vi
     assert.ok(a.p.every(m => !a.s.includes(m)), id + ' 主要與協同重複');
     const v = A.VIDEO[id]; assert.ok(v, '影片：缺少 ' + id); assert.match(v.v, /^[\w-]{11}$/, id); assert.ok(v.t && v.ch, id);
   }
+});
+
+t('hyper: plan, set counting, suggestions, weekly tally, cleaning', () => {
+  const dq = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b, m);
+  const H = vm.runInContext('({ HY_EX, HY_EQ_K, HY_SID, hyPlan, hyCount, hyWeek, hyZone, hyDone, hyHistory, hySuggest, hyRirHint, hyEffective, cleanLift, validateHyper, weekSchedule, getSession })', ctx);
+  assert.equal(H.validateHyper().join('|'), '');
+  /* 份量：前 4 次每個動作 2 組、餘力 3；之後大肌群 3 組、手臂 2 組、餘力 2；輕量版少一組 */
+  dq(H.hyPlan(0, null).map(p => p.sets), [2, 2, 2, 2, 2, 2]);
+  assert.equal(H.hyPlan(0, null)[0].rir, 3);
+  dq(H.hyPlan(4, null).map(p => p.sets), [3, 3, 3, 3, 2, 2]);
+  assert.equal(H.hyPlan(4, null)[0].rir, 2);
+  dq(H.hyPlan(4, 'easy').map(p => p.sets), [2, 2, 2, 2, 1, 1]);
+  /* 有效組：餘力 0–3、動作有守住 */
+  assert.ok(H.hyEffective({ r: 10, rir: 2, ok: true })); assert.ok(H.hyEffective({ r: 10, rir: 3 }));
+  assert.ok(!H.hyEffective({ r: 10, rir: 4, ok: true })); assert.ok(!H.hyEffective({ r: 10, rir: 1, ok: false })); assert.ok(!H.hyEffective({ r: 0, rir: 1 }));
+  /* 速查表的例子：一週兩次，深蹲、硬舉、臥推、划船各 3 組，彎舉、三頭各 2 組 → 股四頭 6、胸 6、背 6、二頭約 7、三頭約 7 */
+  const S3 = [{ w: 20, r: 10, rir: 2, ok: true }, { w: 20, r: 9, rir: 2, ok: true }, { w: 20, r: 8, rir: 2, ok: true }], S2 = S3.slice(0, 2);
+  const day = { eq: 'db', ex: [{ x: 'hy_squat', sets: S3 }, { x: 'hy_rdl', sets: S3 }, { x: 'hy_press', sets: S3 }, { x: 'hy_row', sets: S3 }, { x: 'hy_curl', sets: S2 }, { x: 'hy_tri', sets: S2 }] };
+  const wk = H.hyCount([day, day]);
+  assert.equal(wk.quad, 6); assert.equal(wk.post, 6); assert.equal(wk.chest, 6); assert.equal(wk.back, 6); assert.equal(wk.bi, 7); assert.equal(wk.tri, 7); assert.equal(wk.delt, 3);
+  const lift = { '2026-12-14': day, '2026-12-17': day, '2026-12-10': day };
+  assert.equal(H.hyWeek(lift, '2026-12-14').quad, 6);
+  assert.equal(H.hyWeek(lift, '2026-12-07').quad, 3);
+  assert.equal(H.hyZone(0).k, 'none'); assert.equal(H.hyZone(4).k, 'low'); assert.equal(H.hyZone(6).k, 'ok'); assert.equal(H.hyZone(16).k, 'ok'); assert.equal(H.hyZone(18).k, 'hi'); assert.equal(H.hyZone(21).k, 'over');
+  assert.equal(H.hyDone(lift, '2026-12-17'), 2);
+  /* 漸進：同重量多 1 下；每組到上限且還有餘力就加重；有一組不到下限就維持 */
+  const p = H.hyPlan(4, null)[0];
+  const hist = H.hyHistory(lift, 'hy_squat', 'db', '2026-12-19');
+  dq(hist.map(h => h.ds), ['2026-12-17', '2026-12-14', '2026-12-10']);
+  let sg = H.hySuggest(hist, p, 'db');
+  assert.equal(sg.w, 20); dq(sg.reps, [11, 10, 9]); assert.ok(sg.stall, '連續 3 次一樣要提醒停滯');
+  const top = [{ ds: '2026-12-17', sets: [{ w: 20, r: 12, rir: 2 }, { w: 20, r: 12, rir: 1 }, { w: 20, r: 12, rir: 1 }] }];
+  sg = H.hySuggest(top, p, 'db'); assert.equal(sg.w, 22); assert.ok(sg.up);
+  sg = H.hySuggest(top, p, 'adj'); assert.equal(sg.w, 21);
+  sg = H.hySuggest(top, p, 'none'); assert.equal(sg.w, 20); assert.ok(/難一點/.test(sg.msg));
+  sg = H.hySuggest([{ ds: '2026-12-17', sets: [{ w: 20, r: 12, rir: 0 }, { w: 20, r: 12, rir: 0 }] }], p, 'db'); assert.equal(sg.w, 20, '做到力竭才到上限：先不加重');
+  sg = H.hySuggest([{ ds: '2026-12-17', sets: [{ w: 22, r: 9, rir: 2 }, { w: 22, r: 7, rir: 1 }] }], p, 'db'); assert.equal(sg.w, 22); dq(sg.reps, [9, 8]);
+  assert.ok(H.hySuggest([], p, 'db').first);
+  assert.ok(/太輕/.test(H.hyRirHint([{ sets: [{ r: 12, rir: 4 }, { r: 12, rir: 4 }] }, { sets: [{ r: 12, rir: 4 }, { r: 12, rir: 4 }] }])));
+  assert.equal(H.hyHistory(lift, 'hy_squat', 'pack', '2026-12-19').length, 0, '換器材就不跟啞鈴的重量比');
+  /* 清洗：亂七八糟的資料不會讓 App 壞掉 */
+  const c = H.cleanLift({ '2026-12-14': { eq: 'boat', ex: [{ x: 'hy_squat', sets: [{ w: '20.3', r: 9.6, rir: 9 }, 'x', { w: -5, r: 'a' }] }, { x: 'evil', sets: [] }, null] }, 'bad': {}, '2026-12-15': 'x' });
+  dq(Object.keys(c), ['2026-12-14']);
+  assert.equal(c['2026-12-14'].eq, 'none');
+  dq(c['2026-12-14'].ex.map(e => e.x), ['hy_squat']);
+  dq(c['2026-12-14'].ex[0].sets, [{ w: 20.5, r: 10, rir: 4, ok: true }, { w: 0, r: 0, rir: 4, ok: true }]);
+  dq(H.cleanLift(null), {}); dq(H.cleanLift([1, 2]), {});
+  /* 重訓日：排增肌全身，不影響場上、場外的排法 */
+  const sch = H.weekSchedule(['lift', 'court', 'rest', 'lift', 'off', 'court', 'rest'], 0);
+  assert.equal(sch[0].sid, H.HY_SID); assert.ok(sch[0].lift); assert.equal(sch[3].sid, H.HY_SID);
+  assert.ok(H.getSession(sch[1].sid)); assert.ok(H.getSession(sch[4].sid)); assert.equal(sch[2].sid, null);
 });
 
 console.log('\n' + n + ' 組測試通過');

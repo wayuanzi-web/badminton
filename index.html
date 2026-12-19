@@ -279,7 +279,7 @@ textarea.inp { min-height: 84px; resize: vertical; line-height: 1.5; }
 .row-chev { display: grid; place-items: center; width: 36px; color: var(--ink-3); }
 
 /* 工具入口 */
-.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tool { display: grid; gap: 6px; justify-items: start; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r2); min-width: 0; }
 .tool:hover { border-color: var(--court-text); }
 .tool .ic { width: 24px; height: 24px; color: var(--court-text); }
@@ -635,6 +635,28 @@ dialog.sheet.full .sheet-h { padding-top: calc(12px + env(safe-area-inset-top, 0
 .v-m { display: grid; gap: 3px; min-width: 0; }
 .v-m b { font-size: 14px; line-height: 1.45; }
 .v-m .small { color: var(--ink-2); }
+
+/* ---------- 增肌訓練模式 ---------- */
+.wo-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 12px; }
+.wo-top .bar { flex-basis: 100%; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.wo-top .bar i { display: block; height: 100%; background: var(--court); border-radius: 3px; transition: width .25s ease; }
+.wo-ex { display: grid; gap: 4px; margin-bottom: 12px; }
+.wo-ex h3 { font-size: 24px; font-weight: 800; line-height: 1.25; }
+.wo-goal { font: 700 17px/1.4 var(--font); color: var(--court-text); }
+.wo-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.wo-list li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); }
+.wo-list li span { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.wo-done { display: grid; gap: 4px; list-style: none; padding: 0; margin: 12px 0; }
+.wo-done li { display: grid; grid-template-columns: 4.2em auto minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); }
+.wo-done li span { color: var(--ink-2); font-size: 13px; }
+.wo-done li b { font-family: var(--num); font-size: 16px; }
+.wo-act { display: grid; gap: 10px; margin-top: 16px; }
+.wo-sheet .stepper output { font-size: 26px; }
+.note-box.hy { background: var(--off-soft); }
+.hy-z { font-size: 13px; font-weight: 700; }
+.hy-low, .hy-none { color: var(--ink-2); }
+.hy-ok { color: var(--court-text); }
+.hy-hi, .hy-over { color: var(--warn); }
 
 </style>
 </head>
@@ -1090,6 +1112,50 @@ const EX = {
     q: '單腳平衡 腳踝 訓練'
   },
 
+  /* ---------- 增肌（一週兩次全身，每組做到還剩 1–3 下） ---------- */
+  hy_squat: {
+    n: '高腳杯深蹲', c: 'st', need: ['weight'],
+    d: '雙手把啞鈴捧在胸前，蹲到大腿至少與地面平行再站起。沒有啞鈴：背包抱在胸前；完全沒有器材：改做後腳抬高分腿蹲。',
+    cues: ['重量貼著胸口，手肘朝下', '膝蓋對準腳尖，可以超過腳尖', '最後兩下變慢但姿勢不散，就是對的重量'],
+    err: ['蹲到一半就站起', '膝蓋往內夾', '上身前倒、重量離開胸口'],
+    q: '高腳杯深蹲 教學'
+  },
+  hy_rdl: {
+    n: '羅馬尼亞硬舉', c: 'st', need: ['weight'],
+    d: '膝蓋微彎，臀部往後推、上身前傾，重量沿著大腿往下滑到感覺大腿後側被拉緊，再把髖往前推回站直。沒有啞鈴：提背包；完全沒有器材：改做單腳版。',
+    cues: ['背保持平直，往下時臀部往後推', '重量貼著腿走', '站直時夾臀，不要往後仰'],
+    err: ['彎腰駝背去撿重量', '膝蓋彎太多變成深蹲'],
+    q: '羅馬尼亞硬舉 啞鈴 教學'
+  },
+  hy_press: {
+    n: '啞鈴臥推', c: 'st', need: ['weight'],
+    d: '躺在椅凳或地上，雙手各拿一顆啞鈴在胸口兩側，往上推直再慢慢放回。沒有椅凳就做地板臥推；沒有啞鈴：伏地挺身，背包背在背上加重。',
+    cues: ['肩胛往後往下收，背貼穩', '手肘與身體約 45 度', '下放 2 秒、推起 1 秒'],
+    err: ['手肘打開成 90 度，肩膀前側會痛', '屁股離開椅子'],
+    q: '啞鈴臥推 教學'
+  },
+  hy_row: {
+    n: '單手划船', c: 'st', need: ['weight'],
+    d: '一手一膝撐在椅子上，另一手提啞鈴或背包，把手肘往後拉到身體旁邊，再慢慢放下。左右各做一輪算 1 組。沒有器材：桌下反向划船。',
+    cues: ['先夾肩胛，再彎手肘', '背打平，身體不要轉', '放下時讓肩胛往前伸展'],
+    err: ['聳肩', '用轉身把重量甩上來'],
+    q: '單手啞鈴划船 教學'
+  },
+  hy_curl: {
+    n: '彎舉', c: 'st', need: ['weight'],
+    d: '站直，手肘貼著身體，把啞鈴或背包彎舉到肩前，再慢慢放下到手臂打直。沒有器材：反手桌下划船。',
+    cues: ['手肘固定在身體兩側', '放下 2–3 秒', '身體不前後晃'],
+    err: ['身體往後仰借力', '只做半程，手臂沒有放直'],
+    q: '啞鈴彎舉 正確姿勢'
+  },
+  hy_tri: {
+    n: '過頭三頭伸展', c: 'st', need: ['weight'],
+    d: '雙手捧一顆啞鈴舉過頭，手肘朝前、從頭後慢慢放下，再把手臂推直。沒有啞鈴：抓背包做；沒有器材：窄距伏地挺身。',
+    cues: ['手肘朝前、不要往外張', '放到手肘彎超過 90 度', '肋骨收住，不要拱腰'],
+    err: ['手肘外開', '腰往前挺借力'],
+    q: '啞鈴 過頭 三頭肌 伸展'
+  },
+
   /* ---------- 爆發與落地 ---------- */
   pw_pogo: {
     n: '原地彈跳', c: 'pw', need: [],
@@ -1288,6 +1354,12 @@ const ANAT = {
   st_ytw: { why: 'Y、T、W 三個角度分別練下、中斜方肌和菱形肌，讓肩胛在手臂舉高時穩定地往下往後，揮拍時肩膀比較不會夾擠。', p: ['upperback', 'trap'], s: ['rotcuff', 'delt'] },
   st_forearm: { why: '握拍、發力、網前控制都靠前臂。腕屈、腕伸和旋轉都練到，能減少手肘外側（網球肘）和手腕的過度使用傷害。', p: ['forearm'], s: [] },
   st_ankle: { why: '單腳平衡練的是腳踝的本體感覺（大腦知道腳踝角度的能力）。研究顯示平衡訓練能降低腳踝再次扭傷的機會。', p: ['calf', 'tib', 'gmed'], s: ['glute', 'quad'], sys: '平衡與本體感覺' },
+  hy_squat: { why: '負重深蹲讓大腿前側在拉長的位置承受張力，是練股四頭肌最有效率的動作之一；蹲得夠深，臀部也一起出力。羽球的蹬跨和起跳都靠這兩塊肌肉。', p: ['quad'], s: ['glute', 'adductor', 'erector'] },
+  hy_rdl: { why: '髖部往後折、膝蓋幾乎不動，讓大腿後側和臀部在拉長狀態下用力，是練後側鏈的主項。後側夠強，衝刺和急停時大腿後側比較不容易拉傷。', p: ['hamstring', 'glute'], s: ['erector', 'forearm'] },
+  hy_press: { why: '水平推的動作，主力是胸大肌，三頭肌和肩膀前側一起出力（各算半組）。啞鈴讓左右各自出力，比較不會一邊代償另一邊。', p: ['pec'], s: ['tricep', 'delt'] },
+  hy_row: { why: '水平拉的動作，練背闊肌和肩胛周圍的肌肉，二頭肌一起出力（算半組）。羽球大量揮拍讓身體前側緊繃，多練拉的動作可以平衡回來。', p: ['lat', 'upperback'], s: ['bicep', 'delt', 'forearm'] },
+  hy_curl: { why: '單關節動作，直接讓二頭肌出力。划船已經練到一部分，彎舉把二頭肌補到足夠的組數。', p: ['bicep'], s: ['forearm'] },
+  hy_tri: { why: '手舉過頭時，三頭肌最長的那一頭被拉長，在這個位置用力最能刺激它。臥推已經練到一部分，這個動作把三頭肌補足。', p: ['tricep'], s: [] },
 
   /* ---------- 爆發與落地 ---------- */
   pw_pogo: { why: '膝蓋幾乎不彎、只用腳踝快速彈跳，練的是小腿和阿基里斯腱像彈簧一樣儲存、釋放能量，觸地越短越好。', p: ['calf'], s: ['tib', 'quad'] },
@@ -1325,6 +1397,7 @@ function validateAnat() {
 }
 
 /* 示範影片：每個動作一部。以 YouTube oEmbed 確認影片存在、標題與頻道相符（2026-11-15），並看過每部影片的封面與三張自動截圖確認畫面是該動作（2026-12-09）
+   hy_ 開頭的 6 部增肌示範影片：2026-12-19 以 oEmbed 確認存在、標題與頻道相符，畫面尚未逐部截圖確認
    v 影片代碼、t 標題、ch 頻道、dur 長度、lang 語言（zh-TW／zh-CN／en）、note 補充說明 */
 const VIDEO = {
   wu_pulse: { v: 'ybIE7YNjswQ', t: '20.開合跳｜徐棟英', ch: '超慢跑核心訓練 徐棟英教官', dur: '0:41', lang: 'zh-TW' },
@@ -1392,6 +1465,12 @@ const VIDEO = {
   st_ytw: { v: 'Cp5N20AfNIQ', t: 'IYW 背肌訓練：控制肩胛骨，空手強化背部', ch: '全人物理治療所', dur: '3:35', lang: 'zh-TW', note: '影片示範趴姿 I、Y、W；T 是手臂側平舉，做法相同。' },
   st_forearm: { v: 'mXCLI28nscc', t: '【Fun Sport趣運動】啞鈴訓練 -前臂手腕伸展(wrist Extension)及彎舉(wrist Flexion) - 李笠豪教練', ch: 'FunSport 趣運動【魯克海斯有限公司】', dur: '0:44', lang: 'zh-TW' },
   st_ankle: { v: 'UIzZgczTR9E', t: '腳踝扭傷怎麼辦？平衡訓練幫你改善！｜詹珞瑤 物理治療師 Veronica Rehab', ch: '詹珞瑤', dur: '3:15', lang: 'zh-TW' },
+  hy_squat: { v: '20lpINnYSkI', t: '高腳杯深蹲Goblet Squat with Dumbbell 啞鈴深蹲 深蹲1技巧改善腳踝活動度與腰椎壓力 提高膝蓋穩定度 【RobertPIG蘿蔔豬】【健身21】', ch: 'RobertPIG蘿蔔豬', lang: 'zh-TW' },
+  hy_rdl: { v: '5u_hQA-r4yk', t: '【健身房訓練必學】啞鈴羅馬尼亞硬舉RDL完整動作教學｜避免5種錯誤姿勢，臀部更渾圓', ch: '女力健身 Nuli App', lang: 'zh-TW' },
+  hy_press: { v: '-U2iif9yPY4', t: '啞鈴地板臥推，自由重量入門必練！｜啞鈴臥推、胸部訓練、胸肌、核心訓練', ch: '林勁璋 x 大腦優先教練學院', lang: 'zh-TW', note: '影片示範地板臥推；有平板椅的話，動作要點相同。' },
+  hy_row: { v: 'F8sOrYE495E', t: '【GYMEFIT動作教室】一颗啞鈴就開練 單臂划船', ch: 'GYMEFIT', lang: 'zh-TW' },
+  hy_curl: { v: '4UoMfqb5KQA', t: '『二頭肌彎舉』的正確與錯誤示範｜LOHAS 樂活士｜1分鐘動作教學小教室｜樂齡 運動 ｜樂齡 肌力', ch: 'LOHAS 樂活士 樂齡運動指導團', lang: 'zh-TW' },
+  hy_tri: { v: '99Wrh_GR26k', t: '坐姿啞鈴肱三頭肌屈伸Overhead Dumbbell Tricep Extension | 1技巧最大化拉伸三頭肌 | 肘關節固定後 應將兩手肘向內靠緊  【RobertPIG蘿蔔豬】【健身53】', ch: 'RobertPIG蘿蔔豬', lang: 'zh-TW', note: '影片坐著做；站著做也可以，要點相同。' },
   pw_pogo: { v: 'Itml5WC-PJI', t: '雙腳踝跳，pogo jump', ch: '阿茗 肌力與體能教練 呼吸治療師', dur: '3:13', lang: 'zh-TW' },
   pw_squat_jump: { v: 'A-cFYWvaHr0', t: 'How To Do A Squat Jump | The Right Way | Well+Good', ch: 'Well+Good', dur: '3:03', lang: 'en' },
   pw_split_jump: { v: 'ZiupDCper-M', t: 'Alternating Split Squat Jump', ch: 'Champion Physical Therapy and Performance', dur: '0:18', lang: 'en' },
@@ -1880,6 +1959,22 @@ const MENUS = {
       CL_OFF()
     ]
   },
+  m_hyper: {
+    n: '增肌全身 45 分', kind: 'off', where: 'home', ppl: 1, dur: [45, 45, 45],
+    goal: '一週兩次的全身增肌。每組做到還剩 1–3 下才停，記下重量和次數，下次多做 1 下或加重。用「訓練模式」跟著語音做。',
+    blocks: [
+      WU_OFF(),
+      { t: '增肌', fix: 1, items: [
+        it('hy_squat', S(3, '8–12 下'), { note: '停在還剩 2 下，熱身組不算' }),
+        it('hy_rdl', S(3, '8–12 下')),
+        it('hy_press', S(3, '8–12 下')),
+        it('hy_row', S(3, '8–12 下'), { note: '單手做時左右各一輪算 1 組' }),
+        it('hy_curl', S(2, '8–12 下')),
+        it('hy_tri', S(2, '8–12 下'))
+      ] },
+      CL_OFF()
+    ]
+  },
   m_foot: {
     n: '一個人練步法 20 分', kind: 'off', where: 'any', ppl: 1, dur: [20, 20, 25],
     goal: '有 4 × 4 公尺的空間就能做，不需要球。',
@@ -2024,7 +2119,7 @@ const MENUS = {
     ] }]
   }
 };
-const MENU_ORDER = ['m_warm', 'm_cool', 'm_home_skill', 'm_home_str', 'm_foot', 'm_cardio',
+const MENU_ORDER = ['m_warm', 'm_cool', 'm_home_skill', 'm_home_str', 'm_hyper', 'm_foot', 'm_cardio',
   'm_solo_court', 'm_pair', 'm_three', 'm_four', 'm_multi', 'm_match_wu', 'm_leg', 'm_arm', 'm_recover'];
 
 /* ---------------- 檢測 ---------------- */
@@ -2451,6 +2546,45 @@ const LEARN = [
 <p class="note">40 歲以上很久沒運動，或有心血管、慢性疾病的人，開始高強度訓練前先請醫師評估。</p>`
   },
   {
+    id: 'hyper', n: '增肌：組數怎麼算', sub: '一組、有效組、每週劑量、漸進，以及和打球怎麼排',
+    html: `
+<h3>一下、一組、一個動作</h3>
+<p>同一個動作連續做完一輪、中間不放下重量也不休息，停下來休息，這樣算一組。動作完整做一次是一下；一個動作通常做 2–4 組；一次訓練由好幾個動作組成。「3 × 12」就是 3 組、每組 12 下。</p>
+<p>每組次數一組比一組少是正常的，因為疲勞會累積。例如高腳杯深蹲 20 公斤：10、9、8 下。</p>
+<h3>什麼才算有效組</h3>
+<ul>
+<li><b>夠接近力竭</b>：停下來時，你判斷自己還能再做 0–3 下標準動作。這個數字叫餘力（RIR），留 2 下是增肌最常用的強度。</li>
+<li><b>動作標準、行程完整</b>：靠甩、借力、只做半程的次數不算。</li>
+<li><b>目標肌肉真的在出力</b>：例如彎舉時身體前後晃，二頭肌的刺激就打折。</li>
+</ul>
+<p>拿很輕的重量做 12 下、停下來時還能再做 10 下，不算有效組，頂多算熱身。最後幾下應該明顯變慢、需要咬牙，但姿勢還守得住；全程都一樣輕鬆，就是太輕了。熱身組也不算。</p>
+<h3>組數怎麼算到肌群頭上</h3>
+<ul>
+<li>主力肌群算 1 組：臥推對胸算 1 組。</li>
+<li>輔助肌群算約 0.5 組：臥推對三頭肌、肩膀前側各算約 0.5 組；划船對二頭肌算 0.5 組。</li>
+<li>單邊動作（例如分腿蹲、單手划船）左右各做一輪，合起來算 1 組。</li>
+</ul>
+<h3>一週要幾組</h3>
+<p>新手每個肌群每週 6–10 個有效組就夠。一週兩次全身、每次每個大肌群 3 組，就是每週 6 組。練幾個月後想加強某個部位，再把那個肌群往 10–16 組加，不要所有動作一起加。研究整理的結果是：每週組數越多，肌肉長得越多，但效益會遞減；一週練一個肌群兩次和更多次，對增肌的差別不大。</p>
+<h3>漸進：怎麼知道要加重</h3>
+<p>每次記下重量和每組次數。下次的目標是同重量多做 1 下；每組都做到次數範圍的上限（這個 App 用 8–12 下）而且還有餘力，下次就加重。沒有紀錄就不知道有沒有進步，重量會一直停在同一個地方，這是新手最常見的停滯原因。訓練模式會自動幫你比對上次。</p>
+<h3>沒有啞鈴怎麼練</h3>
+<p>每個增肌動作都有沒器材的做法：背包裝書或寶特瓶加重，或改成更難的姿勢（分腿蹲、單腳硬舉、伏地挺身、桌下划船）。重量一律用「做到還剩 1–2 下」來選，不用先猜公斤數。背包加到太重不好拿時，改成單邊動作或把下放放慢到 3 秒。</p>
+<h3>和打球怎麼排</h3>
+<ul>
+<li>重訓日和高強度上場、跳躍訓練中間隔一天，腿還痠時拚步法比較容易受傷。</li>
+<li>同一天先打球、再重訓可以。研究顯示有氧和肌力訓練同天或分天、誰先誰後，對增肌沒有明顯差別。</li>
+<li>比賽前兩天不練腿，前一天不重訓。</li>
+<li>剛開始的前幾次每個動作少一組、多留一下餘力，避免第一週痠到影響上場。</li>
+<li>練前檢查建議輕量版時，每個動作少一組；建議恢復或休息時不做重訓。</li>
+<li>揮拍讓身體前側很緊，拉的動作（划船）組數不要少於推的動作（臥推）。</li>
+</ul>
+<h3>出處</h3>
+<p><a href="https://sportrxiv.org/index.php/server/preprint/view/460" target="_blank" rel="noopener">Pelland 等人 2024：每週組數與頻率的劑量反應</a>、
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748" target="_blank" rel="noopener">Refalo 等人 2023：接近力竭的程度與肌肥大</a>、
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9474354" target="_blank" rel="noopener">Lundberg 等人 2022：有氧與肌力合併訓練對肌纖維肥大</a>。內容是一般性建議，不能取代教練或醫師的評估。</p>`
+  },
+  {
     id: 'safety', n: '安全訓練的依據', sub: '這個 App 怎麼排課、怎麼闖關、怎麼避免受傷',
     html: `
 <p>這個 App 的闖關只獎勵一件事：照計畫、有暖身、有聽身體地練。下面是每一條規則背後的根據。</p>
@@ -2748,6 +2882,8 @@ function weekSchedule(days, w) {
     const sid = oIdx.length === 1 ? ph.off.M : ([ph.off.X, ph.off.Y, ph.off.Z][i] || 'rec');
     out[d] = { kind: 'off', sid };
   });
+  /* 重訓日：一律排增肌全身（場外的一種），不隨計畫週的負荷增減 */
+  days.forEach((k, i) => { if (k === 'lift') out[i] = { kind: 'off', sid: 'm_hyper', lift: true }; });
   return out;
 }
 function getSession(id) {
@@ -3061,6 +3197,233 @@ function validateData() {
     (e.need || []).forEach(n => { if (!NEED[n]) errs.push(id + ': 需求代碼錯誤 ' + n); });
     if (!e.d || !e.cues || !e.cues.length) errs.push(id + ': 缺說明或要點');
   });
+  return errs;
+}
+
+/* ============================================================
+   增肌：動作、器材版本、組數帳與漸進規則（純邏輯，不碰 DOM）
+   劑量的算法照使用者的速查表：
+   - 有效組：停下來時還能再做 0–3 下標準動作（RIR 0–3）、行程完整、目標肌真的出力；熱身組不算
+   - 主力肌群算 1 組，輔助肌群算 0.5 組；單邊動作左右各做一輪合起來算 1 組
+   - 新手每週每個肌群 6–10 組，練幾個月後想加強的部位再往 10–16 組加
+   - 漸進：同重量多做 1 下，或次數到頂之後加重
+   ============================================================ */
+const HY_EQ = [
+  { k: 'none', n: '沒有器材', d: '徒手，用比較難的姿勢、單腳、放慢下放來加難度。', step: 0 },
+  { k: 'pack', n: '背包', d: '背包裝書或寶特瓶加重。重量用體重計量：背著量一次、不背量一次，相減。', step: 1 },
+  { k: 'db', n: '固定重量啞鈴', d: '家裡有一兩組固定重量的啞鈴。', step: 2 },
+  { k: 'adj', n: '可調式啞鈴', d: '可以一次加 1 公斤左右。', step: 1 },
+  { k: 'gym', n: '健身房', d: '啞鈴和器材齊全。', step: 2 }
+];
+const HY_EQ_K = HY_EQ.map(e => e.k);
+const hyEq = k => HY_EQ.find(e => e.k === k) || HY_EQ[0];
+
+const HY_GROUPS = {
+  quad: '股四頭肌（大腿前側）',
+  post: '腿後側與臀部',
+  chest: '胸',
+  back: '背',
+  bi: '二頭肌',
+  tri: '三頭肌',
+  delt: '肩膀前側'
+};
+const HY_GROUP_ORDER = ['quad', 'post', 'chest', 'back', 'bi', 'tri', 'delt'];
+
+/* 動作：x 動作庫代碼；big 大肌群動作（組間休息較長）；m 每做 1 組算到哪些肌群；v 各器材的做法（uni 單邊動作） */
+const HY_EX = [
+  {
+    x: 'hy_squat', big: 1, m: { quad: 1 },
+    v: {
+      none: { n: '後腳抬高分腿蹲', uni: 1, tip: '後腳放椅子上，左右各做一輪算 1 組。太輕鬆就下蹲數 3 秒。' },
+      pack: { n: '背包高腳杯深蹲', tip: '背包抱在胸前，手肘朝下。' },
+      db: { n: '啞鈴高腳杯深蹲', tip: '雙手捧住一顆啞鈴的一端，貼在胸前。' },
+      adj: { n: '啞鈴高腳杯深蹲', tip: '雙手捧住一顆啞鈴的一端，貼在胸前。' },
+      gym: { n: '高腳杯深蹲', tip: '用啞鈴或壺鈴，貼在胸前。' }
+    }
+  },
+  {
+    x: 'hy_rdl', big: 1, m: { post: 1 },
+    v: {
+      none: { n: '單腳羅馬尼亞硬舉', uni: 1, tip: '徒手，下去數 3 秒。左右各做一輪算 1 組。' },
+      pack: { n: '背包羅馬尼亞硬舉', tip: '雙手提背包，沿著大腿往下滑。' },
+      db: { n: '啞鈴羅馬尼亞硬舉', tip: '雙手各一顆啞鈴，沿著大腿往下滑。' },
+      adj: { n: '啞鈴羅馬尼亞硬舉', tip: '雙手各一顆啞鈴，沿著大腿往下滑。' },
+      gym: { n: '啞鈴羅馬尼亞硬舉', tip: '雙手各一顆啞鈴，沿著大腿往下滑。' }
+    }
+  },
+  {
+    x: 'hy_press', big: 1, m: { chest: 1, tri: 0.5, delt: 0.5 },
+    v: {
+      none: { n: '伏地挺身', tip: '太輕鬆就把腳墊高，或下放數 3 秒。' },
+      pack: { n: '背包負重伏地挺身', tip: '背包背在背上，背帶拉緊不要晃。' },
+      db: { n: '啞鈴地板臥推', tip: '沒有椅凳就躺在地上推，手肘碰地再推起。' },
+      adj: { n: '啞鈴地板臥推', tip: '沒有椅凳就躺在地上推，手肘碰地再推起。' },
+      gym: { n: '啞鈴臥推', tip: '躺在平板椅上。' }
+    }
+  },
+  {
+    x: 'hy_row', big: 1, m: { back: 1, bi: 0.5 },
+    v: {
+      none: { n: '桌下反向划船', tip: '躺在堅固的桌子下，抓桌緣把胸口拉向桌面。腳往前移會比較難。' },
+      pack: { n: '單手背包划船', uni: 1, tip: '一手一膝撐在椅子上，另一手提背包往後拉。左右各做一輪算 1 組。' },
+      db: { n: '單手啞鈴划船', uni: 1, tip: '一手一膝撐在椅子上。左右各做一輪算 1 組。' },
+      adj: { n: '單手啞鈴划船', uni: 1, tip: '一手一膝撐在椅子上。左右各做一輪算 1 組。' },
+      gym: { n: '單手啞鈴划船', uni: 1, tip: '一手一膝撐在平板椅上。左右各做一輪算 1 組。' }
+    }
+  },
+  {
+    x: 'hy_curl', big: 0, m: { bi: 1 },
+    v: {
+      none: { n: '反手桌下划船', tip: '跟桌下划船一樣，但掌心朝自己，專心用手臂彎起來。' },
+      pack: { n: '背包彎舉', tip: '雙手抓背包提把，手肘貼住身體。' },
+      db: { n: '啞鈴彎舉', tip: '手肘貼住身體，不要甩。' },
+      adj: { n: '啞鈴彎舉', tip: '手肘貼住身體，不要甩。' },
+      gym: { n: '啞鈴彎舉', tip: '手肘貼住身體，不要甩。' }
+    }
+  },
+  {
+    x: 'hy_tri', big: 0, m: { tri: 1 },
+    v: {
+      none: { n: '窄距伏地挺身', tip: '雙手比肩窄，手肘貼著身體往後。太難就跪姿。' },
+      pack: { n: '背包過頭三頭伸展', tip: '雙手抓背包，從頭後放下再推直。' },
+      db: { n: '啞鈴過頭三頭伸展', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
+      adj: { n: '啞鈴過頭三頭伸展', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
+      gym: { n: '啞鈴過頭三頭伸展', tip: '坐著做，背靠穩。' }
+    }
+  }
+];
+const HY_BY_X = {};
+HY_EX.forEach(e => { HY_BY_X[e.x] = e; });
+const HY_LO = 8, HY_HI = 12;           // 每組次數範圍
+const HY_INTRO = 4;                    // 前 4 次（一週兩次約 2 週）少一組、多留一下餘力，避免痠到影響步法
+const HY_SID = 'm_hyper';
+
+/* 這一次的份量。nDone：之前做過幾次；res：練前檢查結果 */
+function hyPlan(nDone, res) {
+  const intro = nDone < HY_INTRO;
+  return HY_EX.map(e => {
+    let sets = intro ? 2 : (e.big ? 3 : 2), rir = intro ? 3 : 2;
+    if (res === 'easy') { sets = Math.max(1, sets - 1); rir = 3; }
+    return { x: e.x, sets, lo: HY_LO, hi: HY_HI, rir, rest: e.big ? 150 : 90 };
+  });
+}
+/* 有效組：餘力 0–3 下、動作有守住、有做 */
+const hyEffective = s => !!s && s.r > 0 && s.rir <= 3 && s.ok !== false;
+/* 一次訓練（或多次）算到各肌群的有效組數 */
+function hyCount(recs) {
+  const out = {};
+  HY_GROUP_ORDER.forEach(g => { out[g] = 0; });
+  recs.forEach(rec => (rec.ex || []).forEach(e => {
+    const def = HY_BY_X[e.x]; if (!def) return;
+    const n = (e.sets || []).filter(hyEffective).length;
+    Object.keys(def.m).forEach(g => { out[g] += n * def.m[g]; });
+  }));
+  HY_GROUP_ORDER.forEach(g => { out[g] = Math.round(out[g] * 10) / 10; });
+  return out;
+}
+/* 某一週（週一的日期）各肌群的有效組數 */
+function hyWeek(lift, monStr) {
+  const mon = parseYmd(monStr), end = ymd(addDays(mon, 6));
+  return hyCount(Object.keys(lift).filter(ds => ds >= monStr && ds <= end).map(ds => lift[ds]));
+}
+function hyZone(n) {
+  if (n <= 0) return { k: 'none', n: '還沒練' };
+  if (n < 6) return { k: 'low', n: '偏少' };
+  if (n <= 10) return { k: 'ok', n: '新手範圍' };
+  if (n <= 16) return { k: 'ok', n: '進階範圍' };
+  if (n <= 20) return { k: 'hi', n: '偏多' };
+  return { k: 'over', n: '太多，容易恢復不過來' };
+}
+/* 做過幾次（不含 beforeDs 當天以後） */
+function hyDone(lift, beforeDs) {
+  return Object.keys(lift).filter(ds => ds < beforeDs && (lift[ds].ex || []).some(e => (e.sets || []).some(hyEffective))).length;
+}
+/* 同一個動作、同一種器材的歷次紀錄，新的在前 */
+function hyHistory(lift, x, eq, beforeDs) {
+  return Object.keys(lift).filter(ds => ds < beforeDs && lift[ds].eq === eq).sort().reverse()
+    .map(ds => { const e = (lift[ds].ex || []).find(y => y.x === x); return e && e.sets && e.sets.length ? { ds, sets: e.sets } : null; })
+    .filter(Boolean);
+}
+const hyTopW = sets => sets.reduce((m, s) => Math.max(m, +s.w || 0), 0);
+const hyReps = sets => sets.reduce((n, s) => n + (+s.r || 0), 0);
+const fmtKg = w => (Math.round(w * 10) / 10) + ' 公斤';
+/* 一行字描述一次紀錄：20 公斤：10、9、8 */
+function hySetsText(sets, eq) {
+  const w = hyTopW(sets);
+  return (eq !== 'none' && w > 0 ? fmtKg(w) + '：' : '') + sets.map(s => s.r).join('、') + ' 下';
+}
+/* 這次的建議：重量、每組目標次數、一句說明 */
+function hySuggest(hist, p, eq) {
+  const step = hyEq(eq).step;
+  if (!hist.length) {
+    return { w: null, reps: [], first: true,
+      msg: eq === 'none' ? '第一次做：做到還剩 2–3 下就停，記下次數。' : '第一次做：挑一個能做 ' + p.lo + '–' + p.hi + ' 下、最後還剩 2–3 下的重量。' };
+  }
+  const last = hist[0].sets, w = hyTopW(last);
+  const allTop = last.length >= 1 && last.every(s => s.r >= p.hi), roomy = last.every(s => s.rir >= 1);
+  let out;
+  if (allTop && roomy) {
+    out = step > 0
+      ? { w: w + step, reps: last.map(() => p.lo), up: true, msg: '上次每組都做到 ' + p.hi + ' 下，今天加 ' + step + ' 公斤，每組做到 ' + p.lo + ' 下以上就好。' }
+      : { w, reps: last.map(() => p.hi), up: true, msg: '上次每組都做到 ' + p.hi + ' 下：換難一點的做法，或下放放慢到 3 秒。' };
+  } else if (last.some(s => s.r < p.lo)) {
+    out = { w, reps: last.map(s => Math.max(p.lo, s.r)), msg: '上次有一組不到 ' + p.lo + ' 下，今天維持' + (eq === 'none' ? '同樣的做法' : '重量') + '。' };
+  } else {
+    out = { w, reps: last.map(s => Math.min(p.hi, s.r + 1)), msg: '今天同' + (eq === 'none' ? '樣的做法' : '重量') + '，每組目標比上次多 1 下。' };
+  }
+  /* 連續 3 次沒有進步：同重量、總次數沒有變多 */
+  if (hist.length >= 3) {
+    const a = hist[0].sets, c = hist[2].sets;
+    if (hyTopW(a) <= hyTopW(c) && hyReps(a) <= hyReps(c)) out.stall = '連續 3 次沒有進步。先看睡眠和上場量，這週可以少做一組，或換同部位的另一個做法。';
+  }
+  return out;
+}
+/* 最近幾次每組餘力的傾向：一直 4 以上表示太輕，一直 0 表示太硬 */
+function hyRirHint(hist) {
+  const sets = hist.slice(0, 2).reduce((a, h) => a.concat(h.sets), []);
+  if (sets.length < 4) return '';
+  if (sets.every(s => s.rir >= 4)) return '最近每組都還剩 4 下以上，重量太輕，那些組不算有效組。';
+  if (sets.filter(s => s.rir === 0).length >= Math.ceil(sets.length / 2)) return '最近一半以上的組做到力竭，下次留 1–2 下就好，恢復比較快。';
+  return '';
+}
+
+/* ---------- 讀進來的增肌紀錄一律清洗 ---------- */
+function cleanLift(v) {
+  const out = {};
+  if (!isObj(v)) return out;
+  Object.keys(v).filter(isYmd).sort().slice(-400).forEach(ds => {
+    const r = v[ds];
+    if (!isObj(r) || !Array.isArray(r.ex)) return;
+    const eq = HY_EQ_K.indexOf(r.eq) >= 0 ? r.eq : 'none';
+    const ex = r.ex.slice(0, 12).filter(e => isObj(e) && own(HY_BY_X, e.x)).map(e => {
+      const sets = (Array.isArray(e.sets) ? e.sets : []).slice(0, 10).filter(isObj).map(s => {
+        const w = Number(s.w), rr = Math.round(Number(s.r)), rir = Math.round(Number(s.rir));
+        return {
+          w: isFinite(w) ? Math.min(500, Math.max(0, Math.round(w * 2) / 2)) : 0,
+          r: isFinite(rr) ? Math.min(100, Math.max(0, rr)) : 0,
+          rir: isFinite(rir) ? Math.min(4, Math.max(0, rir)) : 4,
+          ok: s.ok !== false
+        };
+      });
+      return { x: e.x, sets, pain: !!e.pain };
+    });
+    out[ds] = { eq, ex };
+  });
+  return out;
+}
+
+function validateHyper() {
+  const errs = [];
+  HY_EX.forEach(e => {
+    if (!EX[e.x]) errs.push('增肌：' + e.x + ' 不在動作庫');
+    Object.keys(e.m).forEach(g => { if (!HY_GROUPS[g]) errs.push('增肌：' + e.x + ' 的肌群 ' + g + ' 不存在'); });
+    HY_EQ_K.forEach(k => { if (!e.v[k] || !e.v[k].n) errs.push('增肌：' + e.x + ' 缺少「' + k + '」的做法'); });
+  });
+  if (!MENUS[HY_SID]) errs.push('增肌：菜單缺少 ' + HY_SID);
+  else {
+    const xs = MENUS[HY_SID].blocks.reduce((a, b) => a.concat(b.items.map(i => i.x)), []);
+    HY_EX.forEach(e => { if (xs.indexOf(e.x) < 0) errs.push('增肌：菜單 ' + HY_SID + ' 少了 ' + e.x); });
+  }
   return errs;
 }
 
@@ -3391,7 +3754,7 @@ function defaultStart() {
 function defaultState() {
   return {
     v: 2, setup: false,
-    set: { level: 1, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, kg: null },
+    set: { level: 1, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, kg: null, eq: 'none' },
     day: {},        // day[日期][課表代碼] = { ck: { '段落-項目': 1 } }
     over: {},       // over[日期] = 當天改做的課表代碼
     logs: [],       // { id, date, kind, title, min, rpe, note, result, score, sid }
@@ -3400,6 +3763,7 @@ function defaultState() {
     sb: { names: cleanNames(null), mode: 'D', first: 0 },
     chk: {},        // chk[日期] = 練前自我檢查 { ill, pain, sleep, tired, res }
     screen: null,   // 健康自評 { at: 日期, yes: 答「是」的題數 }
+    lift: {},       // lift[日期] = 增肌訓練每組的紀錄 { eq, ex: [{ x, sets: [{ w, r, rir, ok }], pain }] }
     read: { safety: false }
   };
 }
@@ -3413,15 +3777,16 @@ function normalize(s) {
     v: 2, setup: !!s.setup,
     set: {
       level: Number.isInteger(lvl) ? clamp(lvl, 0, 2) : d.set.level,
-      days: (Array.isArray(st.days) && st.days.length === 7) ? st.days.map(k => (k === 'court' || k === 'off') ? k : 'rest') : d.set.days,
+      days: (Array.isArray(st.days) && st.days.length === 7) ? st.days.map(k => (k === 'court' || k === 'off' || k === 'lift') ? k : 'rest') : d.set.days,
       start: isYmd(st.start) ? ymd(mondayOf(parseYmd(st.start))) : d.set.start,
       sys: Number(st.sys) === 15 ? 15 : 21,
       sound: st.sound !== false, voice: st.voice !== false,
-      kg: (isFinite(kg) && kg >= 30 && kg <= 200) ? kg : null
+      kg: (isFinite(kg) && kg >= 30 && kg <= 200) ? kg : null,
+      eq: HY_EQ_K.indexOf(st.eq) >= 0 ? st.eq : 'none'
     },
     day: cleanDays(s.day), over: cleanOver(s.over), logs: cleanLogs(s.logs), tests: cleanTests(s.tests), arch: cleanArch(s.arch),
     sb: { names: cleanNames(sb.names), mode: sb.mode === 'S' ? 'S' : 'D', first: Number(sb.first) === 1 ? 1 : 0 },
-    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read)
+    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read), lift: cleanLift(s.lift)
   };
 }
 const firstRead = store.read();
@@ -3461,7 +3826,7 @@ const mirror = {
   queue() { if (!this.on || !this.ready) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.put(), 300); },
   flush() { if (this.timer) { clearTimeout(this.timer); this.timer = null; this.put(); } }
 };
-const hasData = s => !!(s.setup || s.logs.length || s.arch.length || Object.keys(s.day).length || Object.keys(s.tests).length || Object.keys(s.over).length || Object.keys(s.chk).length || s.screen);
+const hasData = s => !!(s.setup || s.logs.length || s.arch.length || Object.keys(s.day).length || Object.keys(s.tests).length || Object.keys(s.over).length || Object.keys(s.chk).length || s.screen || Object.keys(s.lift).length);
 function save() { store.write(S); mirror.queue(); gameTick(); }
 /* 第一次開啟就把預設值存下來，計畫開始日才不會隨著日子往後漂。有第二份備份可查時，先查過再存（mirrorStart） */
 if (startedEmpty && !mirror.on) save();
@@ -3506,7 +3871,8 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   ext: '<path d="M14 5h5v5M19 5l-8 8M11 7H6.5A1.5 1.5 0 0 0 5 8.5v9A1.5 1.5 0 0 0 6.5 19h9a1.5 1.5 0 0 0 1.5-1.5V13"/>',
   undo: '<path d="M4 8h10a5.5 5.5 0 0 1 0 11H8M4 8l4-4M4 8l4 4"/>',
-  swap: '<path d="M7 4 3.5 7.5 7 11M3.5 7.5h13M17 13l3.5 3.5L17 20M20.5 16.5h-13"/>'
+  swap: '<path d="M7 4 3.5 7.5 7 11M3.5 7.5h13M17 13l3.5 3.5L17 20M20.5 16.5h-13"/>',
+  lift: '<path d="M7 12h10M4.5 8.5v7M19.5 8.5v7"/><rect x="5.5" y="7" width="2.5" height="10" rx="1"/><rect x="16" y="7" width="2.5" height="10" rx="1"/>'
 };
 function icon(name, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[name] + '</svg>';
@@ -3892,7 +4258,7 @@ function weekStrip(ti) {
   const w = Math.max(0, ti.w), mon = addDays(parseYmd(S.set.start), 7 * w), sched = weekSchedule(S.set.days, w);
   const cells = sched.map((e, i) => {
     const dt = addDays(mon, i), ds = ymd(dt), today = ds === ti.ds, done = isDayDone(ds);
-    return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + e.kind + '" aria-label="週' + WD[i] + ' ' + kindLabel(e.kind) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
+    return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + e.kind + '" aria-label="週' + WD[i] + ' ' + (e.lift ? '重訓' : kindLabel(e.kind)) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
       '<span>' + WD[i] + '</span><span class="wk-m">' + (done ? icon('check') : '') + '</span></li>';
   }).join('');
   return '<ol class="week">' + cells + '</ol>' +
@@ -3946,7 +4312,7 @@ function viewToday() {
       const planned = ti.w >= 0 && ti.sched[ti.d].sid;
       html += '<p class="small muted">今天改做這份課表。<button class="link" type="button" data-act="unover">' + (planned ? '換回計畫的課表' : '取消') + '</button></p>';
     }
-    html += hint + gameCardHTML() + alertsHTML() + readyHTML(ti);
+    html += hint + gameCardHTML() + alertsHTML() + readyHTML(ti) + hyTodayHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2 });
     if (lg) {
       html += '<div class="note-box"><div><b>今天的訓練已完成</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span>' +
@@ -3986,6 +4352,7 @@ function viewToday() {
     '<button class="tool" type="button" data-act="timer">' + icon('timer') + '<b>間歇計時</b><span>動、休、回數</span></button>' +
     '<button class="tool" type="button" data-act="caller">' + icon('steps') + '<b>步法點位</b><span>隨機喊六個點</span></button>' +
     '<button class="tool" type="button" data-act="score">' + icon('score') + '<b>計分板</b><span>誰發球、站哪邊</span></button>' +
+    '<button class="tool" type="button" data-act="preview" data-sid="' + HY_SID + '">' + icon('lift') + '<b>增肌訓練</b><span>語音帶你一組一組做</span></button>' +
     '</div></section>';
   return html;
 }
@@ -4001,9 +4368,9 @@ function viewPlan() {
   const ti = todayInfo(), lv = S.set.level;
   if (UI.planWeek == null) UI.planWeek = clamp(ti.w, 0, PLAN_WEEKS - 1);
   const sel = UI.planWeek, pos = planPos(sel), start = parseYmd(S.set.start);
-  const c = S.set.days.filter(k => k === 'court').length, o = S.set.days.filter(k => k === 'off').length;
+  const c = S.set.days.filter(k => k === 'court').length, o = S.set.days.filter(k => k === 'off').length, lf = S.set.days.filter(k => k === 'lift').length;
   let html = '<div class="head"><div><h1 class="h-page">12 週計畫</h1>' +
-    '<p class="muted small">' + LEVELS[lv].n + '，每週場上 ' + c + ' 天、場外 ' + o + ' 天。' + fmtMD(start) + ' 開始，' + fmtMD(addDays(start, PLAN_WEEKS * 7 - 1)) + ' 結束。</p></div>' +
+    '<p class="muted small">' + LEVELS[lv].n + '，每週場上 ' + c + ' 天、場外 ' + o + ' 天' + (lf ? '、重訓 ' + lf + ' 天' : '') + '。' + fmtMD(start) + ' 開始，' + fmtMD(addDays(start, PLAN_WEEKS * 7 - 1)) + ' 結束。</p></div>' +
     '<button class="btn sm ghost" type="button" data-act="settings">調整</button></div>';
 
   html += '<div class="phases">' + PHASES.map((ph, pi) => {
@@ -4163,6 +4530,7 @@ function viewLog() {
   }
   html += '</section>';
 
+  html += hyLogHTML();
   html += '<section class="stack"><div class="head"><div><h2 class="h-sec">檢測</h2><p class="small muted">每四週測一次，同一個項目的數字放在一起比。</p></div>' +
     '<button class="btn sm ghost" type="button" data-act="tests" data-k="">輸入檢測</button></div>' + testsTableHTML() + '</section>';
 
@@ -4790,6 +5158,261 @@ function sbSaveLog() {
 }
 
 /* ============================================================
+   增肌：今日的入口、訓練模式（一組一組帶著做）、紀錄分頁的週帳
+   每完成一組就存檔，中途關掉或沒電，下次打開從同一組接著做
+   ============================================================ */
+let WO = null;
+const hyVar = (x, eq) => HY_BY_X[x].v[eq] || HY_BY_X[x].v.none;
+const hyGroupsText = def => Object.keys(def.m).map(g => HY_GROUPS[g] + (def.m[g] < 1 ? '（半組）' : '')).join('、');
+const fmtRest = sec => (sec >= 60 ? Math.floor(sec / 60) + ' 分' + (sec % 60 ? ' ' + (sec % 60) + ' 秒' : '') : sec + ' 秒');
+const RES_N = { recover: '改做恢復伸展', rest: '休息' };
+
+/* ---------- 今日：增肌那一天的入口 ---------- */
+function hyTodayHTML(ti) {
+  if (ti.sid !== HY_SID) return '';
+  const res = ti.chk ? ti.chk.res : null;
+  if (res === 'recover' || res === 'rest') {
+    return '<div class="note-box warn"><div><b>今天先不做重訓</b><span>練前檢查建議今天' + RES_N[res] + '。帶著痛或生病重訓，容易讓小問題變大。</span>' +
+      '<div class="btn-row"><button class="btn sm" type="button" data-act="do" data-sid="m_recover">改做恢復伸展</button></div></div></div>';
+  }
+  const rec = own(S.lift, ti.ds) ? S.lift[ti.ds] : null, started = !!(rec && rec.ex.some(e => e.sets.length));
+  const n = hyDone(S.lift, ti.ds), plan = hyPlan(n, res), lg = sessLog(ti.ds, HY_SID);
+  const sets = plan.reduce((a, p) => a + p.sets, 0), rir = plan[0].rir;
+  let txt = '器材：' + hyEq(started ? rec.eq : S.set.eq).n + '。今天 6 個動作共 ' + sets + ' 組，每組做到還剩 ' + rir + ' 下就停。語音會提示組數、休息和換動作，每組記下重量、次數和餘力。';
+  if (n < HY_INTRO) txt += '前 ' + HY_INTRO + ' 次每個動作少一組、多留一下，讓身體適應，避免痠到影響上場。';
+  if (res === 'easy') txt += '練前檢查建議輕量版，每個動作少做一組。';
+  return '<div class="note-box hy"><div><b>' + (lg ? '今天的增肌訓練已完成' : '增肌訓練模式') + '</b><span>' + esc(txt) + '</span>' +
+    '<div class="btn-row"><button class="btn sm" type="button" data-act="woStart">' + (lg ? '查看今天的每一組' : started ? '繼續訓練模式' : '開始訓練模式') + '</button>' +
+    '<button class="btn sm ghost" type="button" data-act="settings">換器材</button></div></div></div>';
+}
+
+/* ---------- 訓練模式 ---------- */
+function woFind(w) {
+  for (let i = 0; i < w.plan.length; i++) {
+    const e = w.rec.ex[i];
+    if (!e.pain && !e.skip && e.sets.length < w.plan[i].sets) return i;
+  }
+  return -1;
+}
+function woStart() {
+  const sh = SHOWN; if (!sh || sh.sid !== HY_SID) return;
+  const ds = sh.ds, chk = own(S.chk, ds) ? S.chk[ds] : null, res = chk ? chk.res : null;
+  if (res === 'recover' || res === 'rest') { toast('練前檢查建議今天' + RES_N[res]); return; }
+  const old = own(S.lift, ds) ? S.lift[ds] : null;
+  const eq = old && old.ex.some(e => e.sets.length) ? old.eq : S.set.eq;           // 已經開始練了，就不中途換器材
+  const plan = hyPlan(hyDone(S.lift, ds), res);
+  const rec = { eq, ex: plan.map(p => { const o = old ? old.ex.find(e => e.x === p.x) : null; return { x: p.x, sets: o ? o.sets.slice() : [], pain: !!(o && o.pain) }; }) };
+  const sug = {}, hint = {}, last = {};
+  plan.forEach(p => { const h = hyHistory(S.lift, p.x, eq, ds); sug[p.x] = hySuggest(h, p, eq); hint[p.x] = hyRirHint(h); last[p.x] = h[0] || null; });
+  WO = { ds, eq, plan, rec, sug, hint, last, i: 0, phase: 'set', t0: Date.now(), tick: null, restEnd: 0, said: false, r: HY_LO, rir: plan[0].rir, w: '' };
+  const i = woFind(WO);
+  if (sessLog(ds, HY_SID) || i < 0) WO.phase = 'end';
+  else {
+    WO.i = i;
+    if (!rec.ex.some(e => e.sets.length) && !warmDone(S, ds, HY_SID)) WO.phase = 'warm';
+    woPrep();
+  }
+  audioCtx();
+  WO.d = openSheet({ title: '訓練模式', cls: 'wo-sheet', body: woBody(), onClose: woStop });
+  if (WO.phase === 'set') woAnnounce();
+  if (WO.phase !== 'end') wakeOn();
+}
+function woStop() {
+  if (!WO) return;
+  clearInterval(WO.tick); wakeOff();
+  try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
+  WO = null; render(true);
+}
+/* 進到一組之前，先把預填的重量、次數、餘力準備好 */
+function woPrep() {
+  const w = WO, p = w.plan[w.i], e = w.rec.ex[w.i], sg = w.sug[p.x], s = e.sets.length;
+  const prev = s ? e.sets[s - 1] : null;
+  w.r = prev ? prev.r : (sg.reps[s] || (sg.reps.length ? sg.reps[sg.reps.length - 1] : p.lo));
+  w.rir = p.rir;
+  w.w = prev ? prev.w : (sg.w != null ? sg.w : '');
+}
+function woSaveRec() { S.lift[WO.ds] = { eq: WO.eq, ex: WO.rec.ex.map(e => ({ x: e.x, sets: e.sets.slice(), pain: !!e.pain })) }; save(); }
+function woSay(text) { if (!speak(text)) beep(880, 160, 0.4); }
+function woAnnounce() {
+  const w = WO, p = w.plan[w.i], v = hyVar(p.x, w.eq), s = w.rec.ex[w.i].sets.length;
+  if (s === 0) woSay(v.n + '，' + p.sets + ' 組，每組 ' + p.lo + ' 到 ' + p.hi + ' 下，還剩 ' + p.rir + ' 下就停');
+  else woSay('第 ' + (s + 1) + ' 組，目標 ' + w.r + ' 下');
+}
+function woTop() {
+  const w = WO, n = w.plan.length, doneSets = w.rec.ex.reduce((a, e) => a + e.sets.length, 0), tot = w.plan.reduce((a, p) => a + p.sets, 0);
+  return '<div class="wo-top"><span>' + (w.phase === 'end' ? '全部完成' : '動作 ' + (w.i + 1) + ' / ' + n) + '</span><span>' + doneSets + ' / ' + tot + ' 組</span>' +
+    '<div class="bar"><i style="width:' + Math.min(100, Math.round(doneSets / tot * 100)) + '%"></i></div></div>';
+}
+function woBody() {
+  const w = WO; if (!w) return '';
+  if (w.phase === 'warm') return woTop() + woWarmHTML();
+  if (w.phase === 'rest') return woTop() + woRestHTML();
+  if (w.phase === 'end') return woTop() + woEndHTML();
+  return woTop() + woSetHTML();
+}
+function woWarmHTML() {
+  const b = MENUS[HY_SID].blocks[0];
+  return '<div class="stack"><h3 class="h-sub">先暖身 5 分鐘</h3><ul class="wo-list">' + itemsOf(b, S.set.level).map(i => '<li><b>' + esc(EX[i.x].n) + '</b><span>' + esc(fmtRx(i.rx, S.set.level, 1)) + '</span></li>').join('') + '</ul>' +
+    '<p class="small muted">每個動作開始前，再用輕一點的重量做一組熱身，熱身組不用記。</p>' +
+    '<div class="btn-row"><button class="btn" type="button" data-act="woWarm">暖身完成，開始</button><button class="btn quiet" type="button" data-act="woWarmSkip">已經暖過身了</button></div></div>';
+}
+function woSetHTML() {
+  const w = WO, p = w.plan[w.i], e = w.rec.ex[w.i], def = HY_BY_X[p.x], v = hyVar(p.x, w.eq), sg = w.sug[p.x], s = e.sets.length;
+  let h = '<div class="wo-ex"><h3>' + esc(v.n) + '</h3><p class="small muted">練到：' + esc(hyGroupsText(def)) + '</p>' +
+    '<p class="wo-goal">第 ' + (s + 1) + ' / ' + p.sets + ' 組　目標 ' + p.lo + '–' + p.hi + ' 下，停在還剩 ' + p.rir + ' 下</p>' +
+    (v.tip ? '<p class="small">' + esc(v.tip) + '</p>' : '') + '</div>';
+  if (s === 0) {
+    const lines = [sg.msg];
+    if (w.last[p.x]) lines.push('上次（' + fmtMD(parseYmd(w.last[p.x].ds)) + '）' + hySetsText(w.last[p.x].sets, w.eq) + '。');
+    if (sg.stall) lines.push(sg.stall);
+    if (w.hint[p.x]) lines.push(w.hint[p.x]);
+    h += '<div class="note-box"><div><span>' + lines.map(esc).join('<br>') + '</span><span class="small muted">' + (w.eq === 'none' ? '先做 5 下輕鬆的當熱身，不用記。' : '先用輕一點的重量做一組熱身，不用記。') + '</span></div></div>';
+  }
+  if (e.sets.length) h += '<ol class="wo-done">' + e.sets.map((x, n) => '<li><span>第 ' + (n + 1) + ' 組</span><b>' + (w.eq !== 'none' && x.w ? fmtKg(x.w) + ' × ' : '') + x.r + ' 下</b><span>餘力 ' + (x.rir >= 4 ? '4+' : x.rir) + (hyEffective(x) ? '' : '，不算有效組') + '</span></li>').join('') + '</ol>';
+  h += '<div class="form">';
+  if (w.eq !== 'none') {
+    h += '<div class="field"><label for="wo-w">' + (w.eq === 'pack' ? '背包重量（公斤）' : '重量（公斤，兩手各一顆時填一顆的重量）') + '</label>' +
+      '<input class="inp" id="wo-w" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="' + esc(w.w) + '" data-inp="woW"></div>';
+  }
+  h += '<div class="field"><span class="lbl" id="l-wo-r">這組做了幾下' + (v.uni ? '（左右不同時填少的那邊）' : '') + '</span><div class="stepper" role="group" aria-labelledby="l-wo-r">' +
+    '<button type="button" data-act="woStep" data-d="-1" aria-label="次數減少">−</button><output id="wo-r">' + w.r + '<small>下</small></output>' +
+    '<button type="button" data-act="woStep" data-d="1" aria-label="次數增加">＋</button></div></div>';
+  h += '<div class="field"><span class="lbl" id="l-wo-rir">停下來時還能再做幾下標準動作（餘力）</span><div class="seg wide" role="group" aria-labelledby="l-wo-rir">' +
+    [0, 1, 2, 3, 4].map(n => '<button type="button" data-act="woRir" data-v="' + n + '" aria-pressed="' + (w.rir === n) + '">' + (n === 4 ? '4+' : n) + '</button>').join('') + '</div>' +
+    '<span class="small muted">0 是一下都做不動了。4 以上表示太輕，那組不算有效組。</span></div>';
+  h += '<label class="toggle" for="wo-ok"><span>動作有守住：行程完整、沒有甩、沒有只做半程</span><input type="checkbox" id="wo-ok" checked></label></div>';
+  h += '<div class="wo-act"><button class="btn block" type="button" data-act="woSet">完成第 ' + (s + 1) + ' 組</button>' +
+    '<div class="btn-row"><button class="btn sm ghost" type="button" data-act="ex" data-x="' + p.x + '">看動作說明與影片</button>' +
+    '<button class="btn sm quiet" type="button" data-act="woPain">這個動作會痛</button><button class="btn sm quiet" type="button" data-act="woSkip">跳過這個動作</button></div></div>';
+  return h;
+}
+function woNextLabel() {
+  const w = WO, nx = w.next;
+  if (nx < 0) return '最後一組做完了';
+  const p = w.plan[nx], s = w.rec.ex[nx].sets.length;
+  return nx === w.i ? '第 ' + (s + 1) + ' 組' : '下一個動作：' + hyVar(p.x, w.eq).n;
+}
+function woRestHTML() {
+  return '<div class="tm run"><div class="stage" data-ph="rest"><div class="stage-ph">休息</div><div class="stage-t" id="woT">' + fmtClock(Math.max(0, Math.ceil((WO.restEnd - Date.now()) / 1000))) + '</div>' +
+    '<div class="stage-s">' + esc(woNextLabel()) + '</div><div class="stage-bar"><i id="woBar"></i></div></div><p class="sr" id="woSayEl" role="status" aria-live="polite"></p>' +
+    '<div class="ctl"><button class="btn quiet" type="button" data-act="woMore">多休 30 秒</button><button class="btn" type="button" data-act="woGo">休息結束</button></div>' +
+    '<p class="small muted">休息時可以喝水、擦汗。剩 10 秒會提醒，時間到會叫你開始。</p></div>';
+}
+function woRest(sec) {
+  const w = WO;
+  w.phase = 'rest'; w.restEnd = Date.now() + sec * 1000; w.restTotal = sec; w.said = false; w.lastSec = null;
+  setSheetBody(w.d, woBody());
+  woSay('休息 ' + fmtRest(sec));
+  clearInterval(w.tick);
+  w.tick = setInterval(woTick, 250);
+}
+function woTick() {
+  const w = WO; if (!w || w.phase !== 'rest') return;
+  const left = (w.restEnd - Date.now()) / 1000, sec = Math.max(0, Math.ceil(left));
+  const t = $('#woT', w.d), bar = $('#woBar', w.d);
+  if (t && sec !== w.lastSec) { t.textContent = fmtClock(sec); w.lastSec = sec; if (sec <= 3 && sec >= 1) beep(880, 110, 0.4); }
+  if (bar) bar.style.width = Math.min(100, (1 - left / w.restTotal) * 100).toFixed(1) + '%';
+  if (sec <= 10 && !w.said && w.restTotal > 15) {
+    w.said = true;
+    const nx = w.next, p = nx >= 0 ? w.plan[nx] : null;
+    woSay(nx === w.i ? '準備第 ' + (w.rec.ex[nx].sets.length + 1) + ' 組' : '準備下一個動作，' + hyVar(p.x, w.eq).n);
+  }
+  if (left <= 0) woGo(true);
+}
+function woGo(auto) {
+  const w = WO; if (!w) return;
+  clearInterval(w.tick);
+  if (auto) beep(1175, 320, 0.6);
+  if (w.next < 0) { w.phase = 'end'; wakeOff(); setSheetBody(w.d, woBody()); woSay('今天的組數都做完了，記得收操'); return; }
+  w.i = w.next; w.phase = 'set'; woPrep();
+  setSheetBody(w.d, woBody());
+  focusIn(w.d, '[data-act="woSet"]');
+  woAnnounce();
+}
+/* 這組做完：存檔，決定下一步，進入休息 */
+function woSetDone() {
+  const w = WO, p = w.plan[w.i], e = w.rec.ex[w.i];
+  let wt = 0;
+  if (w.eq !== 'none') {
+    const el = $('#wo-w', w.d), v = parseFloat(el ? el.value : '');
+    if (!isFinite(v) || v < 0) { toast('先填這組的重量'); if (el) el.focus(); return; }
+    wt = Math.min(500, Math.round(v * 2) / 2);
+  }
+  const ok = $('#wo-ok', w.d) ? $('#wo-ok', w.d).checked : true;
+  const set = { w: wt, r: clamp(w.r, 0, 100), rir: clamp(w.rir, 0, 4), ok };
+  e.sets.push(set); w.w = wt;
+  woSaveRec();
+  if (!hyEffective(set)) toast(set.rir >= 4 ? '還剩 4 下以上，這組不算有效組，下一組可以加重' : '這組先不算有效組，下一組守住動作就好');
+  const same = e.sets.length < p.sets;
+  w.next = same ? w.i : woFind(w);
+  if (w.next < 0) { woGo(false); return; }
+  woRest(same ? p.rest : Math.min(p.rest, 120));
+}
+function woLeave(flag) {
+  const w = WO, e = w.rec.ex[w.i];
+  e[flag] = true;
+  if (flag === 'pain') { woSaveRec(); toast('已記下。這個動作今天先停；同一個地方痛超過一週，請找醫師或物理治療師'); }
+  w.next = woFind(w);
+  woGo(false);
+}
+function woEndHTML() {
+  const w = WO, lg = sessLog(w.ds, HY_SID), cnt = hyCount([w.rec]);
+  const rows = HY_GROUP_ORDER.filter(g => cnt[g] > 0).map(g => '<tr><th scope="row">' + HY_GROUPS[g] + '</th><td>' + cnt[g] + '</td></tr>').join('');
+  let h = '<div class="stack"><h3 class="h-sub">今天的有效組</h3>' +
+    (rows ? TBL_WRAP + '<table class="tbl num-r"><thead><tr><th scope="col">肌群</th><th scope="col">有效組</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="muted">今天沒有記到有效組。</p>') +
+    '<ul class="wo-list">' + w.rec.ex.filter(e => e.sets.length || e.pain).map(e => '<li><b>' + esc(hyVar(e.x, w.eq).n) + '</b><span>' + (e.sets.length ? esc(hySetsText(e.sets, w.eq)) : '') + (e.pain ? '　會痛，先停' : '') + '</span></li>').join('') + '</ul>' +
+    '<p class="small muted">下次打開訓練模式，每個動作會照今天的次數告訴你要加重還是多做 1 下。</p></div>';
+  if (lg) return h + '<div class="note-box"><div><b>已寫入紀錄</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span></div></div><button class="btn block" type="button" data-act="close">關閉</button>';
+  const min = clamp(Math.round((Date.now() - w.t0) / 60000), 0, 600);
+  return h + '<div class="form"><div class="field"><label for="f-min">實際練了幾分鐘</label><input class="inp" id="f-min" type="number" inputmode="numeric" min="0" max="600" value="' + (min >= 10 ? min : MENUS[HY_SID].dur[0]) + '"></div>' +
+    rpeHTML(null) + '<div class="field"><label for="f-note">備註</label><textarea class="inp" id="f-note" placeholder="例：深蹲最後一組膝蓋有點緊"></textarea></div></div>' +
+    '<button class="btn block" type="button" data-act="woSave">完成訓練，寫入紀錄</button>';
+}
+function woSave(d) {
+  const w = WO; if (!w) return;
+  if (!sessLog(w.ds, HY_SID)) {
+    const min = clamp(parseInt($('#f-min', d).value, 10) || 0, 0, 600), rpe = clamp(parseInt($('#f-rpe', d).value, 10) || 0, 0, 10) || null;
+    S.logs.push({ id: uid(), date: w.ds, kind: 'off', title: MENUS[HY_SID].n, min, rpe, note: $('#f-note', d).value.trim().slice(0, 500), sid: HY_SID });
+    save();
+  }
+  closeSheet(d); toast('已寫入紀錄');
+}
+const WO_ACT = {
+  woStart: () => woStart(),
+  woWarm: () => {
+    if (!WO) return;
+    const b = MENUS[HY_SID].blocks[0], rec = dayRec(WO.ds, HY_SID);
+    itemsOf(b, S.set.level).forEach(i => { rec.ck['0-' + b.items.indexOf(i)] = 1; });
+    setDayRec(WO.ds, HY_SID, rec); save();
+    WO.phase = 'set'; wakeOn(); setSheetBody(WO.d, woBody()); woAnnounce();
+  },
+  woWarmSkip: () => { if (!WO) return; WO.phase = 'set'; setSheetBody(WO.d, woBody()); woAnnounce(); },
+  woStep: el => { if (!WO) return; WO.r = clamp(WO.r + (+el.getAttribute('data-d') || 0), 0, 100); const o = $('#wo-r', WO.d); if (o) o.innerHTML = WO.r + '<small>下</small>'; },
+  woRir: el => { if (!WO) return; WO.rir = clamp(+el.getAttribute('data-v') || 0, 0, 4); $$('[data-act="woRir"]', WO.d).forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
+  woSet: () => { if (WO && WO.phase === 'set') woSetDone(); },
+  woMore: () => { if (WO && WO.phase === 'rest') { WO.restEnd += 30000; WO.restTotal += 30; WO.said = false; } },
+  woGo: () => { if (WO && WO.phase === 'rest') woGo(false); },
+  woPain: () => { if (WO && WO.phase === 'set') woLeave('pain'); },
+  woSkip: () => { if (WO && WO.phase === 'set') woLeave('skip'); },
+  woSave: el => woSave(el.closest('dialog'))
+};
+
+/* ---------- 紀錄分頁：增肌週帳與最近的重量 ---------- */
+function hyLogHTML() {
+  if (!Object.keys(S.lift).length) return '';
+  const mon = mondayOf(now()), cur = hyWeek(S.lift, ymd(mon)), prev = hyWeek(S.lift, ymd(addDays(mon, -7)));
+  let h = '<section class="stack"><div><h2 class="h-sec">增肌週帳</h2><p class="small muted">每個肌群這週累積的有效組：主力算 1 組、輔助算半組，熱身組和還剩 4 下以上的組不算。新手每週 6–10 組，練幾個月後想加強的部位再往 10–16 組加。</p></div>' +
+    TBL_WRAP + '<table class="tbl num-r"><thead><tr><th scope="col">肌群</th><th scope="col">本週</th><th scope="col">上週</th><th scope="col">本週狀態</th></tr></thead><tbody>' +
+    HY_GROUP_ORDER.map(g => { const z = hyZone(cur[g]); return '<tr><th scope="row">' + HY_GROUPS[g] + '</th><td>' + cur[g] + '</td><td>' + prev[g] + '</td><td class="hy-z hy-' + z.k + '">' + z.n + '</td></tr>'; }).join('') +
+    '</tbody></table></div>';
+  if (HY_GROUP_ORDER.some(g => cur[g] > 20)) h += '<div class="note-box warn"><div><b>有肌群這週超過 20 組</b><span>組數再多，效果增加得很少，恢復卻變慢，還會拖累上場。下週把那個部位的組數減回來。</span></div></div>';
+  const eq = S.set.eq, ds = ymd(addDays(now(), 1));
+  const lines = HY_EX.map(e => { const hs = hyHistory(S.lift, e.x, eq, ds).slice(0, 3); return hs.length ? '<li><b>' + esc(hyVar(e.x, eq).n) + '</b><span>' + hs.map(x => fmtMD(parseYmd(x.ds)) + '　' + esc(hySetsText(x.sets, eq))).join('<br>') + '</span></li>' : ''; }).join('');
+  if (lines) h += '<h3 class="h-sub">最近三次（' + esc(hyEq(eq).n) + '）</h3><ul class="wo-list">' + lines + '</ul>';
+  return h + '</section>';
+}
+
+/* ============================================================
    面板內容、操作處理、啟動
    ============================================================ */
 const TABS = [['today', '今日'], ['plan', '計畫'], ['menu', '菜單'], ['learn', '知識'], ['log', '紀錄']];
@@ -4964,19 +5587,28 @@ function openTests(k) {
 }
 
 /* ---------- 設定 ---------- */
+/* 重訓日的隔天就上場：腿還痠就拚步法，容易受傷 */
+function liftWarn(days) {
+  const bad = [];
+  days.forEach((k, i) => { if (k === 'lift' && days[(i + 1) % 7] === 'court') bad.push('週' + WD[i]); });
+  return bad.length ? '<div class="note-box warn"><div><b>' + bad.join('、') + '重訓，隔天就上場</b><span>腿可能還痠，步法會慢、也比較容易受傷。可以的話，重訓日和上場日中間隔一天；同一天先打球、再重訓也可以。</span></div></div>' : '';
+}
 function settingsBody() {
-  const st = S.set, c = st.days.filter(k => k === 'court').length, o = st.days.filter(k => k === 'off').length;
+  const st = S.set, c = st.days.filter(k => k === 'court').length, o = st.days.filter(k => k === 'off').length, lf = st.days.filter(k => k === 'lift').length;
   return '<div class="form">' +
     '<div class="field"><span class="lbl">你的程度</span><div class="opt" role="group" aria-label="程度">' + LEVELS.map((l, i) =>
       '<button type="button" data-act="setLevel" data-v="' + i + '" aria-pressed="' + (st.level === i) + '"><b>' + l.n + '</b><span>' + l.d + '</span></button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">每週哪幾天可以練</span><div class="set-days">' + st.days.map((k, i) =>
       '<div class="set-day"><b>週' + WD[i] + '</b><div class="seg wide" role="group" aria-label="週' + WD[i] + '">' +
-      [['rest', '休息'], ['court', '場上'], ['off', '場外']].map(op => '<button type="button" data-act="setDay" data-i="' + i + '" data-v="' + op[0] + '" aria-pressed="' + (k === op[0]) + '">' + op[1] + '</button>').join('') + '</div></div>').join('') + '</div>' +
-      '<span class="small muted">目前每週場上 ' + c + ' 天、場外 ' + o + ' 天。場上是有球場和球友的日子；場外是在家或健身房練肌力、步法、球感。</span></div>' +
+      [['rest', '休息'], ['court', '場上'], ['off', '場外'], ['lift', '重訓']].map(op => '<button type="button" data-act="setDay" data-i="' + i + '" data-v="' + op[0] + '" aria-pressed="' + (k === op[0]) + '">' + op[1] + '</button>').join('') + '</div></div>').join('') + '</div>' +
+      '<span class="small muted">目前每週場上 ' + c + ' 天、場外 ' + o + ' 天' + (lf ? '、重訓 ' + lf + ' 天' : '') + '。場上是有球場和球友的日子；場外是在家或健身房練肌力、步法、球感；重訓日排增肌全身，建議一週兩天、中間隔兩天以上。</span>' + liftWarn(st.days) + '</div>' +
+    '<div class="field"><span class="lbl">重訓用的器材</span><div class="opt" role="group" aria-label="重訓用的器材">' + HY_EQ.map(e =>
+      '<button type="button" data-act="setEq" data-v="' + e.k + '" aria-pressed="' + (st.eq === e.k) + '"><b>' + e.n + '</b><span>' + e.d + '</span></button>').join('') + '</div>' +
+      '<span class="small muted">每個增肌動作都有沒有器材時的做法。重量一律用「做到還剩 1–2 下」來選，不用先猜公斤數。</span></div>' +
     '<div class="field"><label for="s-start">計畫從哪一週開始</label><input class="inp" id="s-start" type="date" value="' + st.start + '" data-chg="start"><span class="small muted">選任何一天，會自動對齊到那一週的週一。</span></div>' +
     '<div class="field"><span class="lbl">平常打的計分制</span><div class="seg wide" role="group" aria-label="計分制"><button type="button" data-act="setSys" data-v="21" aria-pressed="' + (st.sys === 21) + '">21 分制</button><button type="button" data-act="setSys" data-v="15" aria-pressed="' + (st.sys === 15) + '">15 分制</button></div></div>' +
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
-    '<label class="toggle" for="s-voice"><span>步法點位用語音喊</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
+    '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     installHTML() + shareHTML() + '</div>';
 }
 
@@ -5187,9 +5819,10 @@ const ACT = {
   setLevel: el => { S.set.level = clamp(parseInt(el.getAttribute('data-v'), 10) || 0, 0, 2); settingsChanged(el); },
   setDay: el => {
     const i = parseInt(el.getAttribute('data-i'), 10), v = el.getAttribute('data-v');
-    if (i >= 0 && i <= 6) S.set.days[i] = (v === 'court' || v === 'off') ? v : 'rest';
+    if (i >= 0 && i <= 6) S.set.days[i] = (v === 'court' || v === 'off' || v === 'lift') ? v : 'rest';
     settingsChanged(el);
   },
+  setEq: el => { const v = el.getAttribute('data-v'); S.set.eq = HY_EQ_K.indexOf(v) >= 0 ? v : 'none'; settingsChanged(el); },
   setSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; settingsChanged(el); },
   /* 計時器與步法點位 */
   step: el => { const f = el.getAttribute('data-f'), dd = +el.getAttribute('data-d'); if (el.closest('.caller') && CL) clStep(CL, f, dd); else if (TM) tmStep(TM, f, dd); },
@@ -5222,7 +5855,7 @@ const ACT = {
   sbReset: () => { SBG = null; sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
   sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbRenderSetup(); }
 };
-Object.assign(ACT, GAME_ACT);
+Object.assign(ACT, GAME_ACT, WO_ACT);
 
 document.addEventListener('click', e => {
   const tabEl = e.target.closest('[data-tab]');

@@ -249,9 +249,9 @@ const KEY = 'badminton-handbook-v1';
 
     /* ===== 菜單：預覽、動作搜尋、飲食試算 ===== */
     await p.click('#nav [data-tab="menu"]');
-    eq(await p.locator('.card').count(), 15);
+    eq(await p.locator('.card').count(), 16);
     await p.click('[data-act="menuWhere"][data-v="solo"]');
-    ok((await p.locator('.card').count()) < 15);
+    ok((await p.locator('.card').count()) < 16);
     await p.click('[data-act="menuSeg"][data-v="ex"]');
     await p.fill('#exQ', '高遠');
     ok((await p.locator('#exList .li').count()) >= 1 && (await p.locator('#exList .li').count()) < 10);

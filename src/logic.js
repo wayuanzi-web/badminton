@@ -45,6 +45,8 @@ function weekSchedule(days, w) {
     const sid = oIdx.length === 1 ? ph.off.M : ([ph.off.X, ph.off.Y, ph.off.Z][i] || 'rec');
     out[d] = { kind: 'off', sid };
   });
+  /* 重訓日：一律排增肌全身（場外的一種），不隨計畫週的負荷增減 */
+  days.forEach((k, i) => { if (k === 'lift') out[i] = { kind: 'off', sid: 'm_hyper', lift: true }; });
   return out;
 }
 function getSession(id) {
