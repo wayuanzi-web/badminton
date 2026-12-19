@@ -144,5 +144,11 @@ function validateAnat() {
     if (!a.p.length && !a.sys) errs.push('原理：' + id + ' 沒有主要部位也沒有說明訓練系統');
   });
   Object.keys(ANAT).forEach(id => { if (!EX[id]) errs.push('原理：' + id + ' 不在動作庫'); });
+  /* 圖上每個部位都要畫得出來，人形也不能畫到不存在的部位 */
+  if (typeof BODY_ART !== 'undefined') {
+    const drawn = {};
+    ['f', 'b'].forEach(v => BODY_ART[v].forEach(r => { drawn[r[0]] = 1; if (r[0] !== 'skin' && r[0] !== 'idle' && r[0] !== 'line' && !MUSCLES[r[0]]) errs.push('人形：部位代碼 ' + r[0] + ' 不存在'); }));
+    Object.keys(MUSCLES).forEach(m => { if (!drawn[m]) errs.push('人形：沒有畫出 ' + m); });
+  }
   return errs;
 }

@@ -406,7 +406,7 @@ dialog.sheet[open] { display: flex; }
 .sheet-in { display: flex; flex-direction: column; min-height: 0; width: 100%; }
 .sheet-h { display: flex; align-items: center; gap: 8px; padding: 12px 8px 10px 18px; border-bottom: 1px solid var(--line); }
 .sheet-h h2 { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; line-height: 1.3; }
-.sheet-b { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 18px 20px; display: grid; gap: 16px; align-content: start; }
+.sheet-b { flex: 1; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden; grid-template-columns: minmax(0, 1fr); -webkit-overflow-scrolling: touch; padding: 16px 18px 20px; display: grid; gap: 16px; align-content: start; }
 .sheet-f { padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); display: flex; gap: 10px; flex-wrap: wrap; }
 .sheet-f > .btn { flex: 1 1 130px; }
 dialog.sheet.full { height: 100%; max-height: 100%; border-radius: 0; margin: 0; }
@@ -583,17 +583,35 @@ dialog.sheet.full .sheet-h { padding-top: calc(12px + env(safe-area-inset-top, 0
 .anat { display: grid; gap: 8px; margin-top: 14px; }
 .anat p { line-height: 1.65; }
 .anat-fig { margin: 0; display: grid; gap: 6px; padding: 10px; border-radius: var(--r2); background: var(--surface); border: 1px solid var(--line); }
-.anat-fig svg { width: 100%; max-width: 340px; height: auto; margin: 0 auto; display: block; }
-.an-body { fill: var(--surface-2); }
-.an-body .an-limb { fill: none; stroke: var(--surface-2); stroke-linecap: round; }
-.an-m { fill: none; stroke: var(--line-2); stroke-width: .8; }
-.an-s { fill: var(--court); fill-opacity: .45; stroke: var(--court); stroke-width: .8; }
-.an-p { fill: var(--court); stroke: var(--court); stroke-width: .8; }
+.anat-fig svg { width: 100%; max-width: 360px; height: auto; margin: 0 auto; display: block; }
+.anat-fig {
+  --an-sil: #e2e5e7; --an-edge: #7f888e; --an-line: #8d969c; --an-fib: rgba(30, 20, 20, .16);
+  --an-m0: #f2f3f4; --an-m1: #c8cdd1; --an-m2: #949da4; --an-k0: #eceef0; --an-k1: #cfd4d7;
+  --an-s0: #ffd9a3; --an-s1: #f2a145; --an-s2: #b8640f; --an-p0: #ff9a7a; --an-p1: #e3432a; --an-p2: #9e1f0c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .anat-fig {
+    --an-sil: #2a3134; --an-edge: #0c1013; --an-line: #12171a; --an-fib: rgba(0, 0, 0, .34);
+    --an-m0: #78838a; --an-m1: #525c62; --an-m2: #30383d; --an-k0: #5a646a; --an-k1: #3c4549;
+    --an-s0: #ffcf8c; --an-s1: #e08a2c; --an-s2: #8f4a0a; --an-p0: #ff8f6e; --an-p1: #e0432b; --an-p2: #8a1a0a;
+  }
+}
+:root[data-theme="dark"] .anat-fig {
+  --an-sil: #2a3134; --an-edge: #0c1013; --an-line: #12171a; --an-fib: rgba(0, 0, 0, .34);
+  --an-m0: #78838a; --an-m1: #525c62; --an-m2: #30383d; --an-k0: #5a646a; --an-k1: #3c4549;
+  --an-s0: #ffcf8c; --an-s1: #e08a2c; --an-s2: #8f4a0a; --an-p0: #ff8f6e; --an-p1: #e0432b; --an-p2: #8a1a0a;
+}
+.an-sil { fill: var(--an-sil); stroke: var(--an-edge); stroke-width: .55; stroke-linejoin: round; }
+.an-mus { stroke: var(--an-edge); stroke-width: .45; stroke-linejoin: round; }
+.an-skin { stroke: var(--an-edge); stroke-width: .45; }
+.an-fo { pointer-events: none; }
+.an-fib { stroke: var(--an-fib); stroke-width: .35; fill: none; }
+.an-line { fill: none; stroke: var(--an-line); stroke-width: .6; stroke-linecap: round; }
 .an-cap { font-size: 11px; fill: var(--ink-2); font-weight: 600; }
 .anat-fig figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; justify-content: center; font-size: 12px; color: var(--ink-2); }
 .an-key { display: inline-flex; align-items: center; gap: 5px; }
-.an-key i { width: 12px; height: 12px; border-radius: 3px; background: var(--court); }
-.an-key i.k-s { opacity: .45; outline: 1px solid var(--court); }
+.an-key i { width: 12px; height: 12px; border-radius: 3px; background: var(--an-p1); }
+.an-key i.k-s { background: var(--an-s1); }
 .anat-list { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 14px; }
 .anat-list dt { font-weight: 800; color: var(--court-text); }
 .anat-list dd { margin: 0; color: var(--ink); line-height: 1.5; }
@@ -628,3 +646,5 @@ dialog.sheet.full .sheet-h { padding-top: calc(12px + env(safe-area-inset-top, 0
 .hy-hi, .hy-over { color: var(--warn); }
 .wk[data-kind="lift"] .wk-m::before { width: 13px; height: 5px; border-radius: 2px; background: currentColor; }
 .legend .k-lift { width: 12px; height: 5px; border-radius: 2px; background: currentColor; }
+.sheet-b > * { min-width: 0; }
+.vcard .v-m { min-width: 0; overflow-wrap: anywhere; }
