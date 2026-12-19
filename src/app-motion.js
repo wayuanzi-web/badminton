@@ -3,7 +3,6 @@
    每個肢段畫成粗細漸變的圓柱，橫切方向的漸層做出受光面和陰影面，遠側的手腳顏色較深，
    正在出力的部位上紅色。動作資料在 data-motion.js。
    ============================================================ */
-const MO_TOP = -24, MO_VH = MO_H - MO_TOP;
 /* 肢段：[名稱, 部位（對照 hi）, 遠近, 起點半徑, 終點半徑] */
 const MO_SEGS = [
   ['f_ua', 'ua', 'f', 5.6, 4.6], ['f_fa', 'fa', 'f', 4.6, 3.6], ['f_th', 'th', 'f', 8.6, 6.2], ['f_sh', 'sh', 'f', 6.2, 4.2], ['f_ft', 'sh', 'f', 4.6, 2.6],
@@ -21,7 +20,7 @@ function moPick(id, eq) {
 function motionHTML(id, opt) {
   opt = opt || {};
   const pk = moPick(id, opt.eq), m = pk.m; if (!m) return '';
-  const u = 'mo' + (++moSeq), hi = m.hi || [];
+  const u = 'mo' + (++moSeq), hi = m.hi || [], vb = moBox(m), fx0 = vb[0], fx1 = vb[0] + vb[2];
   const pal = (part, side) => (hi.indexOf(part) >= 0 ? (side === 'n' ? 'h' : 'g') : side);
   const stops = p => [0, 0.28, 0.62, 1].map((o, i) => '<stop offset="' + o + '" style="stop-color:var(--mo-' + p + i + ')"/>').join('');
   let defs = '<defs>' + MO_SEGS.map(s => '<linearGradient id="' + u + s[0] + '" gradientUnits="userSpaceOnUse">' + stops(pal(s[1], s[2])) + '</linearGradient>').join('') +
@@ -30,7 +29,7 @@ function motionHTML(id, opt) {
     '<radialGradient id="' + u + 'db" cx="0.35" cy="0.32" r="0.75"><stop offset="0" style="stop-color:var(--mo-db0)"/><stop offset="1" style="stop-color:var(--mo-db1)"/></radialGradient>' +
     '<radialGradient id="' + u + 'sd"><stop offset="0" style="stop-color:var(--mo-shadow);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--mo-shadow);stop-opacity:0"/></radialGradient>' +
     '<linearGradient id="' + u + 'bn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--mo-bench0)"/><stop offset="1" style="stop-color:var(--mo-bench1)"/></linearGradient></defs>';
-  let g = '<rect class="mo-floor" x="0" y="' + MO_FLOOR + '" width="' + MO_W + '" height="' + (MO_H - MO_FLOOR) + '"/><line class="mo-fl" x1="0" y1="' + MO_FLOOR + '" x2="' + MO_W + '" y2="' + MO_FLOOR + '"/>' +
+  let g = '<rect class="mo-floor" x="' + fx0 + '" y="' + MO_FLOOR + '" width="' + vb[2] + '" height="' + (vb[1] + vb[3] - MO_FLOOR) + '"/><line class="mo-fl" x1="' + fx0 + '" y1="' + MO_FLOOR + '" x2="' + fx1 + '" y2="' + MO_FLOOR + '"/>' +
     '<ellipse data-k="shadow" fill="url(#' + u + 'sd)" cx="120" cy="' + (MO_FLOOR + 1) + '" rx="40" ry="5"/>';
   if (m.bench) { const b = m.bench; g += '<rect fill="url(#' + u + 'bn)" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + (MO_FLOOR - b[1]) + '" rx="4"/><rect class="mo-pad" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="7" rx="3.5"/>'; }
   if (m.band && !pk.noEq) g += '<line class="mo-band" data-k="band" x1="0" y1="0" x2="' + m.band[0] + '" y2="' + m.band[1] + '"/><circle class="mo-anchor" cx="' + m.band[0] + '" cy="' + m.band[1] + '" r="3"/>';
@@ -44,11 +43,34 @@ function motionHTML(id, opt) {
   const name = typeof EX !== 'undefined' && EX[id] ? EX[id].n : '';
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h = '<figure class="mo' + (opt.small ? ' sm' : '') + '" data-mo="' + pk.id + '" data-u="' + u + '" data-play="' + (reduce ? '0' : '1') + '">' +
-    '<svg viewBox="0 ' + MO_TOP + ' ' + MO_W + ' ' + MO_VH + '" role="img" aria-label="' + esc('動作示範動畫' + (name ? '：' + name : '')) + '" xmlns="http://www.w3.org/2000/svg">' + defs + g + '</svg>' +
+    '<svg viewBox="' + vb.join(' ') + '" role="img" aria-label="' + esc('動作示範動畫' + (name ? '：' + name : '')) + '" xmlns="http://www.w3.org/2000/svg">' + defs + g + '</svg>' +
     '<figcaption><button type="button" class="mo-btn" data-act="moToggle" aria-label="' + (reduce ? '播放示範' : '暫停示範') + '">' + (reduce ? '▶' : 'Ⅱ') + '</button>' +
     '<span class="mo-cue" aria-hidden="true"></span><span class="mo-tempo">' + esc(m.cue || '') + '</span></figcaption></figure>';
   moKick();
   return h;
+}
+
+/* 畫框：把整個動作會用到的範圍框起來，人物才不會小小一個 */
+const moBoxes = {};
+function moBox(m) {
+  const key = Object.keys(MOTION).find(k => MOTION[k] === m) || '';
+  if (moBoxes[key]) return moBoxes[key];
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+  const add = (p, r) => { x0 = Math.min(x0, p[0] - r); x1 = Math.max(x1, p[0] + r); y0 = Math.min(y0, p[1] - r); };
+  const T = moTotal(m) * 1000;
+  for (let i = 0; i < 40; i++) {
+    const j = moSolve(moAt(m, T * i / 40).pose);
+    add(j.head, MO_L.hr + 2); add(j.hip, 15); add(j.sho, 15);
+    j.arms.forEach(a => { add(a.e, 6); add(a.h, m.eq ? 9 : 6); });
+    j.legs.forEach(l => { add(l.k, 9); add(l.toe, 4); add(l.heel, 5); });
+  }
+  if (m.bench) { add([m.bench[0], m.bench[1]], 0); add([m.bench[0] + m.bench[2], m.bench[1]], 0); }
+  if (m.band) add(m.band, 4);
+  const pad = 12, bottom = MO_FLOOR + 10;
+  let w = x1 - x0 + pad * 2, top = y0 - pad, h = bottom - top;
+  if (h < w * 0.5) { top = bottom - w * 0.5; h = w * 0.5; }                 // 太扁的動作（趴、躺）留一點上方空間
+  if (w < h * 1.05) { const c = (x0 + x1) / 2; w = h * 1.05; x0 = c - w / 2 + pad; }
+  return (moBoxes[key] = [moF(x0 - pad), moF(top), moF(w), moF(h)]);
 }
 
 /* 畫出某一刻的姿勢 */

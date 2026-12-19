@@ -696,8 +696,8 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
   --mo-g0: #f1a48f; --mo-g1: #d9674c; --mo-g2: #b13a23; --mo-g3: #6e1a0c;
   --mo-db0: #6b737b; --mo-db1: #1d2226; --mo-dbc: #9aa2aa; --mo-bench0: #b58a5c; --mo-bench1: #7c5634; --mo-pad: #3d4247; --mo-band: #1f9e6b;
 }
-.mo svg { width: 100%; max-width: 380px; height: auto; margin: 0 auto; display: block; }
-.mo.sm svg { max-width: 300px; }
+.mo svg { width: 100%; height: 280px; margin: 0 auto; display: block; }
+.mo.sm svg { height: 200px; }
 .mo .mo-floor { fill: var(--mo-floor); }
 .mo .mo-fl { stroke: var(--mo-fl); stroke-width: 1; }
 .mo .mo-pad { fill: var(--mo-pad); }
