@@ -174,13 +174,23 @@ function woWarmHTML() {
     '<p class="small muted">每個動作開始前，再用輕一點的重量做一組熱身，熱身組不用記。</p>' +
     '<div class="btn-row"><button class="btn" type="button" data-act="woWarm">暖身完成，開始</button><button class="btn quiet" type="button" data-act="woWarmSkip">已經暖過身了</button></div></div>';
 }
+/* 訓練模式的肌肉圖：目標肌群紅色，旁邊大字標組數和次數；只畫看得到主要肌群的那一面 */
+function woMapHTML(p) {
+  const a = ANAT[p.x]; if (!a || !a.p.length) return '';
+  const has = v => a.p.some(m => MUSCLES[m] && MUSCLES[m].v.indexOf(v) >= 0);
+  const views = has('f') && has('b') ? 'fb' : has('b') ? 'b' : 'f';
+  const label = '主要練到：' + a.p.map(m => MUSCLES[m].n).join('、');
+  return '<div class="wo-map' + (views.length > 1 ? ' two' : '') + '"><figure class="anat-fig">' + anatSVG(a.p, a.s, label, views) + '</figure>' +
+    '<div class="wo-big"><b>' + p.sets + '×' + p.lo + (p.hi !== p.lo ? '–' + p.hi : '') + '</b><span>' + p.sets + ' 組，每組 ' + p.lo + (p.hi !== p.lo ? '–' + p.hi : '') + ' 下</span>' +
+    '<span class="small">' + esc(a.p.map(m => MUSCLES[m].n.replace(/（.*$/, '')).join('、')) + '</span></div></div>';
+}
 const RIR_TXT = ['做不動', '還 1 下', '還 2 下', '還 3 下', '太輕'];
 function woSetHTML() {
   const w = WO, p = w.plan[w.i], e = w.rec.ex[w.i], def = HY_BY_X[p.x], v = hyVar(p.x, w.eq), sg = w.sug[p.x], s = e.sets.length;
   const editing = w.edit >= 0, no = editing ? w.edit + 1 : s + 1;
   let h = '<div class="wo-ex"><h3>' + esc(v.n) + '</h3><p class="small muted">練到：' + esc(hyGroupsText(def, w.eq)) + '</p>' +
     '<p class="wo-goal">' + (editing ? '修改第 ' + no + ' 組' : '第 ' + no + ' / ' + p.sets + ' 組') + '　目標 ' + p.lo + '–' + p.hi + ' 下，停在還剩 ' + p.rir + ' 下</p>' +
-    (v.tip ? '<p class="small">' + esc(v.tip) + '</p>' : '') + (v.uni ? '<p class="small"><b>左右兩邊都做完，才按完成。</b></p>' : '') + '</div>' + motionHTML(p.x, { eq: w.eq, small: 1 });
+    (v.tip ? '<p class="small">' + esc(v.tip) + '</p>' : '') + (v.uni ? '<p class="small"><b>左右兩邊都做完，才按完成。</b></p>' : '') + '</div>' + woMapHTML(p) + motionHTML(p.x, { eq: w.eq, small: 1 });
   if (s === 0) {
     const lines = [sg.msg];
     if (w.last[p.x]) lines.push('上次（' + fmtMD(parseYmd(w.last[p.x].ds)) + '）' + hySetsText(w.last[p.x].sets, w.eq) + '。');

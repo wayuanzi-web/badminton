@@ -588,28 +588,29 @@ dialog.sheet.full .sheet-h { padding-top: calc(12px + env(safe-area-inset-top, 0
 .anat-fig { margin: 0; display: grid; gap: 6px; padding: 10px; border-radius: var(--r2); background: var(--surface); border: 1px solid var(--line); }
 .anat-fig svg { width: 100%; max-width: 360px; height: auto; margin: 0 auto; display: block; }
 .anat-fig {
-  --an-sil: #e2e5e7; --an-edge: #7f888e; --an-line: #8d969c; --an-fib: rgba(30, 20, 20, .16);
-  --an-m0: #f2f3f4; --an-m1: #c8cdd1; --an-m2: #949da4; --an-k0: #eceef0; --an-k1: #cfd4d7;
-  --an-s0: #ffd9a3; --an-s1: #f2a145; --an-s2: #b8640f; --an-p0: #ff9a7a; --an-p1: #e3432a; --an-p2: #9e1f0c;
+  --an-sil: #8f989d; --an-edge: #59636a; --an-line: #7b858b; --an-fib: rgba(30, 36, 40, .24); --an-shade: #1c2428; --an-glow: #8a949a;
+  --an-m0: #ffffff; --an-m1: #d6dbde; --an-m2: #7f898f; --an-k0: #f7f8f9; --an-k1: #d8dde0; --an-k2: #aab2b7;
+  --an-s0: #ffd2c2; --an-s1: #f39a80; --an-s2: #c2563c; --an-p0: #ff7a5c; --an-p1: #e3220c; --an-p2: #8a0b00;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .anat-fig {
-    --an-sil: #2a3134; --an-edge: #0c1013; --an-line: #12171a; --an-fib: rgba(0, 0, 0, .34);
-    --an-m0: #78838a; --an-m1: #525c62; --an-m2: #30383d; --an-k0: #5a646a; --an-k1: #3c4549;
-    --an-s0: #ffcf8c; --an-s1: #e08a2c; --an-s2: #8f4a0a; --an-p0: #ff8f6e; --an-p1: #e0432b; --an-p2: #8a1a0a;
+    --an-sil: #3b4348; --an-edge: #262d31; --an-line: #4a5358; --an-fib: rgba(20, 26, 30, .22); --an-shade: #000000; --an-glow: #000000;
+    --an-m0: #eef0f1; --an-m1: #b9c0c4; --an-m2: #6c757b; --an-k0: #e2e5e7; --an-k1: #b3babe; --an-k2: #7e878c;
+    --an-s0: #ffc4b0; --an-s1: #ec8569; --an-s2: #a8432b; --an-p0: #ff7556; --an-p1: #ec2a12; --an-p2: #8f0d00;
   }
 }
 :root[data-theme="dark"] .anat-fig {
-  --an-sil: #2a3134; --an-edge: #0c1013; --an-line: #12171a; --an-fib: rgba(0, 0, 0, .34);
-  --an-m0: #78838a; --an-m1: #525c62; --an-m2: #30383d; --an-k0: #5a646a; --an-k1: #3c4549;
-  --an-s0: #ffcf8c; --an-s1: #e08a2c; --an-s2: #8f4a0a; --an-p0: #ff8f6e; --an-p1: #e0432b; --an-p2: #8a1a0a;
+  --an-sil: #3b4348; --an-edge: #262d31; --an-line: #4a5358; --an-fib: rgba(20, 26, 30, .22); --an-shade: #000000; --an-glow: #000000;
+  --an-m0: #eef0f1; --an-m1: #b9c0c4; --an-m2: #6c757b; --an-k0: #e2e5e7; --an-k1: #b3babe; --an-k2: #7e878c;
+  --an-s0: #ffc4b0; --an-s1: #ec8569; --an-s2: #a8432b; --an-p0: #ff7556; --an-p1: #ec2a12; --an-p2: #8f0d00;
 }
-.an-sil { fill: var(--an-sil); stroke: var(--an-edge); stroke-width: .55; stroke-linejoin: round; }
-.an-mus { stroke: var(--an-edge); stroke-width: .45; stroke-linejoin: round; }
-.an-skin { stroke: var(--an-edge); stroke-width: .45; }
+.an-sil { fill: var(--an-sil); stroke: var(--an-edge); stroke-width: .5; stroke-linejoin: round; }
+.an-lit { pointer-events: none; }
+.an-mus { stroke: var(--an-edge); stroke-width: .35; stroke-opacity: .8; stroke-linejoin: round; }
+.an-skin { stroke: var(--an-edge); stroke-width: .3; }
 .an-fo { pointer-events: none; }
-.an-fib { stroke: var(--an-fib); stroke-width: .35; fill: none; }
-.an-line { fill: none; stroke: var(--an-line); stroke-width: .6; stroke-linecap: round; }
+.an-fib { stroke: var(--an-fib); stroke-width: .28; fill: none; }
+.an-line { fill: none; stroke: var(--an-line); stroke-width: .45; stroke-linecap: round; }
 .an-cap { font-size: 11px; fill: var(--ink-2); font-weight: 600; }
 .anat-fig figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; justify-content: center; font-size: 12px; color: var(--ink-2); }
 .an-key { display: inline-flex; align-items: center; gap: 5px; }
@@ -763,3 +764,13 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .game-2 .stepper.big input { min-width: 0; }
 .t-tool { margin-top: 6px; }
 .t-tool .btn[data-d="1"] { min-width: 72px; }
+
+/* 訓練模式：肌肉圖加大字組數 */
+.wo-map { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 8px 0 4px; }
+.wo-map .anat-fig { padding: 6px; }
+.wo-map .anat-fig svg { max-width: 150px; }
+.wo-map.two .anat-fig svg { max-width: 240px; }
+.wo-big { display: grid; gap: 2px; text-align: center; min-width: 96px; }
+.wo-big b { font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.wo-big span { font-size: 13px; color: var(--ink-2); }
+.wo-big .small { color: var(--an-p1, #e3220c); font-weight: 700; }
