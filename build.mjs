@@ -20,10 +20,10 @@ const SHORT = '羽球手冊';              // 手機主畫面圖示下方的名�
 const DESC = '羽球 12 週訓練計畫、日常菜單、規則與技術知識、計時與計分工具。資料只存在你的裝置。';
 
 /* 1. 資料檢查 */
-const dataFiles = ['src/data-ex.js', 'src/data-anat3d.js', 'src/data-anat.js', 'src/data-video.js', 'src/data-plan.js', 'src/data-learn.js', 'src/logic.js', 'src/data-hyper.js', 'src/data-motion.js', 'src/game.js'];
+const dataFiles = ['src/data-ex.js', 'src/data-anat3d.js', 'src/data-anat.js', 'src/data-video.js', 'src/data-plan.js', 'src/data-learn.js', 'src/logic.js', 'src/data-hyper.js', 'src/data-motion.js', 'src/data-mo3d.js', 'src/game.js'];
 const ctx = vm.createContext({ console });
 dataFiles.forEach(f => vm.runInContext(rd(f), ctx, { filename: f }));
-const errs = vm.runInContext('validateData().concat(validateGame(), validateAnat(), validateVideo(), validateHyper(), validateMotion(), validateMotionEq())', ctx);
+const errs = vm.runInContext('validateData().concat(validateGame(), validateAnat(), validateVideo(), validateHyper(), validateMotion(), validateMotionEq(), validateMo3d())', ctx);
 if (errs.length) { console.error('資料檢查失敗：\n' + [...errs].join('\n')); process.exit(1); }
 
 /* 2. 字型（數字用的窄體，內嵌後離線也能用） */
@@ -45,7 +45,7 @@ fs.mkdirSync(path.join(root, 'out/artifact'), { recursive: true });
 fs.writeFileSync(path.join(root, 'out/artifact/badminton-handbook.html'), artifact);
 
 /* 5. 獨立版 */
-const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
 const OG_DESC = '12 週訓練計畫、每日課表、訓練菜單、計時與計分板。不用註冊，點開就能用。';
 const iconSvg = rd('src/icon.svg');
 const favicon = 'data:image/svg+xml,' + encodeURIComponent(iconSvg.replace(/\s+/g, ' '));

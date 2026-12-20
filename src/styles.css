@@ -701,6 +701,12 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
   --mo-db0: #6b737b; --mo-db1: #1d2226; --mo-dbc: #9aa2aa; --mo-bench0: #b58a5c; --mo-bench1: #7c5634; --mo-pad: #3d4247; --mo-band: #1f9e6b;
 }
 .mo svg { width: 100%; height: 280px; margin: 0 auto; display: block; }
+.mo3 { margin: 12px 0 0; display: grid; gap: 8px; }
+.mo3-box { width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 4 / 3; border-radius: var(--r2); overflow: hidden; background: #e6e9eb; }
+.mo3.sm .mo3-box { max-width: 300px; }
+.mo3-box video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.mo3 figcaption { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "b c" "b t"; align-items: center; column-gap: 10px; min-height: 44px; }
+.mo3-cr { margin: 0; font-size: 11px; color: var(--ink-3); text-align: right; }
 .mo.sm svg { height: 200px; }
 .mo .mo-floor { fill: var(--mo-floor); }
 .mo .mo-fl { stroke: var(--mo-fl); stroke-width: 1; }

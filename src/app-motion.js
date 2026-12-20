@@ -17,7 +17,49 @@ function moPick(id, eq) {
   const alt = (MOTION_EQ[id] && MOTION_EQ[id][eq]) || id;
   return { id: alt, m: MOTION[alt], noEq: eq === 'none' || eq === 'pack' };
 }
+/* 3D 示範影片：BodyParts3D 人體擺出每個姿勢後離線渲染成影片（產生工具在 build/mo3d），影片放在 mo3d/ 資料夾。
+   影片載不到（離線、舊瀏覽器）時改用下面的平面動畫 */
 function motionHTML(id, opt) {
+  opt = opt || {};
+  const alt = (MOTION_EQ[id] && MOTION_EQ[id][opt.eq]) || id, v = typeof MO3D !== 'undefined' ? MO3D[alt] : null;
+  if (v && !opt.flat) return mo3HTML(id, alt, v, opt);
+  return motion2HTML(id, opt);
+}
+const MO3_CR = '人體：BodyParts3D © DBCLS（CC BY 4.0）';
+function mo3HTML(id, alt, v, opt) {
+  const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const name = typeof EX !== 'undefined' && EX[id] ? EX[id].n : '', src = 'mo3d/' + alt;
+  return '<figure class="mo3' + (opt.small ? ' sm' : '') + '" data-mo3="' + alt + '" data-id="' + id + '" data-eq="' + esc(opt.eq || '') + '" data-play="' + (reduce ? '0' : '1') + '">' +
+    '<div class="mo3-box"><video muted playsinline loop preload="auto"' + (reduce ? '' : ' autoplay') + ' poster="' + src + '.jpg" aria-label="' + esc('3D 動作示範影片' + (name ? '：' + name : '')) + '">' +
+    '<source src="' + src + '.mp4" type="video/mp4"><source src="' + src + '.webm" type="video/webm"></video></div>' +
+    '<figcaption><button type="button" class="mo-btn" data-act="mo3Toggle" aria-label="' + (reduce ? '播放示範' : '暫停示範') + '">' + (reduce ? '▶' : 'Ⅱ') + '</button>' +
+    '<span class="mo-cue" aria-hidden="true">' + esc((v.q[0] && v.q[0][1]) || '') + '</span><span class="mo-tempo">' + esc(v.t || '') + '</span></figcaption>' +
+    '<p class="mo3-cr">' + MO3_CR + '</p></figure>';
+}
+/* 提示字跟著影片的時間走 */
+function mo3Cue(f, sec) {
+  const v = MO3D[f.getAttribute('data-mo3')]; if (!v) return;
+  const t = ((sec % v.d) + v.d) % v.d; let c = '';
+  for (const q of v.q) { if (q[0] <= t + 0.02) { if (q[1]) c = q[1]; } else break; }
+  if (!c) for (let i = v.q.length - 1; i >= 0 && !c; i--) if (v.q[i][0] <= t + 0.02 && v.q[i][1]) c = v.q[i][1];
+  const el = f.querySelector('.mo-cue'); if (el && c && el.textContent !== c) el.textContent = c;
+}
+/* 影片載不到：換成平面動畫；沒有平面動畫的動作就把示範收起來 */
+function mo3Fail(f) {
+  if (!f || !f.parentNode || f.getAttribute('data-fail')) return;
+  f.setAttribute('data-fail', '1');
+  const id = f.getAttribute('data-id'), h = motion2HTML(id, { eq: f.getAttribute('data-eq') || undefined, small: f.classList.contains('sm') });
+  if (h) f.outerHTML = h; else f.hidden = true;
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('timeupdate', e => { const f = e.target.closest && e.target.closest('.mo3'); if (f) mo3Cue(f, e.target.currentTime); }, true);
+  document.addEventListener('error', e => {
+    const t = e.target; if (!t || !t.closest) return; const f = t.closest('.mo3'); if (!f) return;
+    const vd = f.querySelector('video');
+    if (t.tagName === 'VIDEO' || (t.tagName === 'SOURCE' && !t.nextElementSibling) || (vd && vd.networkState === 3)) mo3Fail(f);
+  }, true);
+}
+function motion2HTML(id, opt) {
   opt = opt || {};
   const pk = moPick(id, opt.eq), m = pk.m; if (!m) return '';
   const u = 'mo' + (++moSeq), hi = m.hi || [], vb = moBox(m), fx0 = vb[0], fx1 = vb[0] + vb[2];
@@ -137,6 +179,12 @@ function moTick(ms) {
 }
 function moKick() { if (!moLive && typeof requestAnimationFrame === 'function') { moLive = true; requestAnimationFrame(moTick); } }
 const MO_ACT = {
+  mo3Toggle: el => {
+    const f = el.closest('.mo3'); if (!f) return; const vd = f.querySelector('video'); if (!vd) return;
+    const on = vd.paused;
+    if (on) { const p = vd.play && vd.play(); if (p && p.catch) p.catch(() => {}); } else if (vd.pause) vd.pause();
+    f.setAttribute('data-play', on ? '1' : '0'); el.textContent = on ? 'Ⅱ' : '▶'; el.setAttribute('aria-label', on ? '暫停示範' : '播放示範');
+  },
   moToggle: el => {
     const f = el.closest('.mo'); if (!f) return;
     const on = f.getAttribute('data-play') !== '1';
