@@ -1,6 +1,6 @@
 /* 羽球訓練手冊：離線快取 */
 const PREFIX = 'badminton-handbook-';
-const CACHE = PREFIX + '4d9a19c0d634';
+const CACHE = PREFIX + '02ed60f32d64';
 const SHELL = './';
 const FILES = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const scope = self.registration.scope;                 // 這個 App 所在的資料夾網址，結尾是 /

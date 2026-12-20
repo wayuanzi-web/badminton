@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-19 第二階段內容版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-20 第三階段計畫版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -69,7 +69,9 @@ function normalize(s) {
       sys: Number(st.sys) === 15 ? 15 : 21,
       sound: st.sound !== false, voice: st.voice !== false,
       kg: (isFinite(kg) && kg >= 30 && kg <= 200) ? kg : null,
-      eq: HY_EQ_K.indexOf(st.eq) >= 0 ? st.eq : 'none'
+      eq: HY_EQ_K.indexOf(st.eq) >= 0 ? st.eq : 'none',
+      focus: Array.isArray(st.focus) ? st.focus.filter((g, i, a) => HY_FOCUS_OK.indexOf(g) >= 0 && a.indexOf(g) === i).slice(0, 2) : [],
+      calf: st.calf === true
     },
     day: cleanDays(s.day), over: cleanOver(s.over), logs: cleanLogs(s.logs), tests: cleanTests(s.tests), arch: cleanArch(s.arch),
     sb: { names: cleanNames(sb.names), mode: sb.mode === 'S' ? 'S' : 'D', first: Number(sb.first) === 1 ? 1 : 0 },

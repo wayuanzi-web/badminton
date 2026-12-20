@@ -327,11 +327,11 @@ t('hyper: plan, set counting, suggestions, weekly tally, cleaning', () => {
   const H = vm.runInContext('({ HY_EX, HY_EQ_K, HY_SID, hyPlan, hyCount, hyWeek, hyZone, hyDone, hyHistory, hySuggest, hyRirHint, hyEffective, cleanLift, validateHyper, weekSchedule, getSession })', ctx);
   assert.equal(H.validateHyper().join('|'), '');
   /* 份量：前 4 次每個動作 2 組、餘力 3；之後大肌群 3 組、手臂 2 組、餘力 2；輕量版少一組 */
-  dq(H.hyPlan(0, null).map(p => p.sets), [2, 2, 2, 2, 2, 2]);
+  dq(H.hyPlan(0, null).map(p => p.sets), [2, 2, 2, 2, 2, 2, 2]);
   assert.equal(H.hyPlan(0, null)[0].rir, 3);
-  dq(H.hyPlan(4, null).map(p => p.sets), [3, 3, 3, 3, 2, 2]);
+  dq(H.hyPlan(4, null).map(p => p.sets), [3, 3, 3, 3, 2, 2, 2]);
   assert.equal(H.hyPlan(4, null)[0].rir, 2);
-  dq(H.hyPlan(4, 'easy').map(p => p.sets), [2, 2, 2, 2, 1, 1]);
+  dq(H.hyPlan(4, 'easy').map(p => p.sets), [2, 2, 2, 2, 1, 1, 1]);
   /* 有效組：餘力 0–3、動作有守住 */
   assert.ok(H.hyEffective({ r: 10, rir: 2, ok: true })); assert.ok(H.hyEffective({ r: 10, rir: 3 }));
   assert.ok(!H.hyEffective({ r: 10, rir: 4, ok: true })); assert.ok(!H.hyEffective({ r: 10, rir: 1, ok: false })); assert.ok(!H.hyEffective({ r: 0, rir: 1 }));
@@ -339,7 +339,7 @@ t('hyper: plan, set counting, suggestions, weekly tally, cleaning', () => {
   const S3 = [{ w: 20, r: 10, rir: 2, ok: true }, { w: 20, r: 9, rir: 2, ok: true }, { w: 20, r: 8, rir: 2, ok: true }], S2 = S3.slice(0, 2);
   const day = { eq: 'db', ex: [{ x: 'hy_squat', sets: S3 }, { x: 'hy_rdl', sets: S3 }, { x: 'hy_press', sets: S3 }, { x: 'hy_row', sets: S3 }, { x: 'hy_curl', sets: S2 }, { x: 'hy_tri', sets: S2 }] };
   const wk = H.hyCount([day, day]);
-  assert.equal(wk.quad, 6); assert.equal(wk.post, 6); assert.equal(wk.chest, 6); assert.equal(wk.back, 6); assert.equal(wk.bi, 7); assert.equal(wk.tri, 7); assert.equal(wk.delt, 3);
+  assert.equal(wk.quad, 6); assert.equal(wk.post, 6); assert.equal(wk.chest, 6); assert.equal(wk.back, 6); assert.equal(wk.bi, 7); assert.equal(wk.tri, 7); assert.equal(wk.rdelt, 0); assert.equal(wk.delt, undefined, '肩前已從週帳拿掉');
   const lift = { '2026-12-14': day, '2026-12-17': day, '2026-12-10': day };
   assert.equal(H.hyWeek(lift, '2026-12-14').quad, 6);
   assert.equal(H.hyWeek(lift, '2026-12-07').quad, 3);
@@ -387,10 +387,35 @@ t('hyper: plan, set counting, suggestions, weekly tally, cleaning', () => {
   assert.equal(wdb.back, 0); assert.equal(wdb.chest, 0);
   /* 課程時間照組數估：前 4 次約 40 分、之後約 50 分 */
   const M = vm.runInContext('({ hyMinutes, MOTION, MOTION_EQ, validateMotion, validateMotionEq, cleanLogs: typeof cleanLogs === "function" ? cleanLogs : null })', ctx);
-  assert.equal(M.hyMinutes(H.hyPlan(0, null)), 40); assert.equal(M.hyMinutes(H.hyPlan(4, null)), 50);
+  assert.equal(M.hyMinutes(H.hyPlan(0, null)), 40); assert.equal(M.hyMinutes(H.hyPlan(4, null)), 55);
   /* 示範依器材：地板臥推、桌下划船，每個都要找得到 */
   assert.equal(M.validateMotion().join('|'), ''); assert.equal(M.validateMotionEq().join('|'), '');
   assert.equal(M.MOTION_EQ.hy_press.db, 'hy_press_floor'); assert.equal(M.MOTION_EQ.hy_row.none, 'hy_row_table');
+  /* 第三階段：停練回來、減量週、加強部位、小腿、校準 */
+  const C = vm.runInContext('({ hyCtx, hyOffWeek, HY_FOCUS_AFTER })', ctx);
+  const mk = n => { const o = {}; for (let i = 0; i < n; i++) o[ymd2(i)] = day; return o; };
+  function ymd2(i) { const d = new Date(Date.UTC(2026, 8, 1) + i * 3.5 * 864e5); return d.toISOString().slice(0, 10); }
+  const l20 = mk(20), lastDs = Object.keys(l20).sort().pop();
+  const plus = (ds, n) => new Date(Date.parse(ds) + n * 864e5).toISOString().slice(0, 10);
+  let cx = C.hyCtx(l20, plus(lastDs, 3), { focus: ['chest', 'bogus', 'bi', 'quad'] }, 0);
+  assert.equal(cx.n, 20); assert.equal(cx.back, 0); assert.ok(cx.focusOk); dq(cx.focus, ['chest', 'bi'], '加強部位最多 2 個、只收能加強的肌群');
+  let pl = H.hyPlan(cx.n, null, cx);
+  assert.equal(pl.find(p => p.x === 'hy_press').sets, 5); assert.equal(pl.find(p => p.x === 'hy_curl').sets, 4); assert.equal(pl.find(p => p.x === 'hy_squat').sets, 3);
+  cx = C.hyCtx(l20, plus(lastDs, 20), {}, 0); assert.equal(cx.back, 1); assert.equal(cx.n, 20, '停 2–4 週不重算適應期');
+  pl = H.hyPlan(cx.n, null, cx); sg = H.hySuggest([{ ds: lastDs, sets: [{ w: 20, r: 12, rir: 2 }] }], pl[0], 'db');
+  assert.equal(sg.w, 18, '停 2 週以上：重量減 1 成，取到器材的級距'); assert.ok(sg.back);
+  cx = C.hyCtx(l20, plus(lastDs, 40), {}, 0); assert.equal(cx.back, 2); assert.equal(cx.n, 0, '停超過 4 週重走適應期');
+  assert.equal(H.hyPlan(cx.n, null, cx)[0].sets, 2);
+  cx = C.hyCtx(mk(3), '2026-09-20', {}, 3); assert.ok(cx.deload, '第 4 週是減量週'); assert.ok(!cx.focusOk);
+  pl = H.hyPlan(10, null, Object.assign(cx, { focus: [] })); assert.equal(pl[0].sets, 2); assert.equal(pl[0].rir, 3);
+  sg = H.hySuggest(top, pl[0], 'db'); assert.equal(sg.w, 20, '減量週不加重');
+  assert.equal(H.hyPlan(4, null, { calf: true }).pop().x, 'st_calf'); assert.ok(!H.hyPlan(4, null, {}).some(p => p.x === 'st_calf'));
+  assert.ok(H.hyPlan(8, null, { cal: true }).filter(p => p.cal).map(p => p.x).join() === 'hy_row,hy_curl', '校準只在划船和彎舉');
+  assert.ok(!H.hyPlan(2, null, { cal: true }).some(p => p.cal), '適應期不校準');
+  let calDays = 0; for (let n = 4; n < 24; n++) { const L = mk(n); if (C.hyCtx(L, plus(Object.keys(L).sort().pop(), 3), {}, -1).cal) calDays++; } assert.equal(calDays, 4, '大約每 5 次校準一次');
+  /* 場外課打勾的肌力動作算進週帳 */
+  const off = C.hyOffWeek({ '2026-12-15': { sA: { ck: {} } } }, '2026-12-14', 1); assert.equal(off.quad, 0);
+  assert.equal(H.cleanLift({ '2026-12-14': { eq: 'db', ex: [{ x: 'hy_curl', sets: [{ w: 8, r: 12, rir: 0, cs: 9 }, { w: 8, r: 12, rir: 0, cs: 99 }] }] } })['2026-12-14'].ex[0].sets[0].cs, 9);
   const cl = M.cleanLogs([{ id: 'a1', date: '2026-12-14', kind: 'lift', min: 50 }]); assert.equal(cl[0].kind, 'lift', '重訓紀錄要保留類型');
   assert.ok(H.getSession(sch[1].sid)); assert.ok(H.getSession(sch[4].sid)); assert.equal(sch[2].sid, null);
 });

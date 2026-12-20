@@ -464,7 +464,7 @@ const MENUS = {
     ]
   },
   m_hyper: {
-    n: '增肌全身', kind: 'lift', where: 'home', ppl: 1, dur: [50, 50, 50],
+    n: '增肌全身', kind: 'lift', where: 'home', ppl: 1, dur: [55, 55, 55],
     goal: '一週兩次的全身增肌。每組做到目標還剩 2 下就停（前 4 次還剩 3 下），記下重量和次數，下次多做 1 下或加重。用「訓練模式」跟著語音做。',
     blocks: [
       WU_OFF(),
@@ -474,7 +474,8 @@ const MENUS = {
         it('hy_press', S(3, '8–12 下')),
         it('hy_row', S(3, '8–12 下'), { note: '單手做時左右各一輪算 1 組' }),
         it('hy_curl', S(2, '8–12 下')),
-        it('hy_tri', S(2, '8–12 下'))
+        it('hy_tri', S(2, '8–12 下')),
+        it('st_ytw', S(2, '10–15 下'), { note: '肩膀保養，輕重量就好' })
       ] },
       CL_OFF()
     ]

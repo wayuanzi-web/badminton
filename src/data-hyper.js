@@ -23,9 +23,13 @@ const HY_GROUPS = {
   back: '背',
   bi: '二頭肌',
   tri: '三頭肌',
-  delt: '肩膀前側'
+  rdelt: '肩膀後側',
+  calf: '小腿'
 };
-const HY_GROUP_ORDER = ['quad', 'post', 'chest', 'back', 'bi', 'tri', 'delt'];
+const HY_GROUP_ORDER = ['quad', 'post', 'chest', 'back', 'bi', 'tri', 'rdelt', 'calf'];
+/* 可以選來加強的肌群（每個都有一個主力動作） */
+const HY_FOCUS_OK = ['quad', 'post', 'chest', 'back', 'bi', 'tri'];
+const HY_FOCUS_AFTER = 16;             // 練滿約 8 週（16 次）才開放加強部位
 
 /* 動作：x 動作庫代碼；big 大肌群動作（組間休息較長）；m 每做 1 組算到哪些肌群；v 各器材的做法（uni 單邊動作） */
 const HY_EX = [
@@ -50,7 +54,7 @@ const HY_EX = [
     }
   },
   {
-    x: 'hy_press', big: 1, m: { chest: 1, tri: 0.5, delt: 0.5 },
+    x: 'hy_press', big: 1, m: { chest: 1, tri: 0.5 },
     v: {
       none: { n: '伏地挺身', tip: '太輕鬆就把腳墊高，或下放數 3 秒。' },
       pack: { n: '背包負重伏地挺身', tip: '背包背在背上，背帶拉緊不要晃。' },
@@ -88,6 +92,26 @@ const HY_EX = [
       adj: { n: '啞鈴過頭三頭肌屈伸', tip: '雙手捧一顆啞鈴，從頭後放下再推直，手肘朝前。' },
       gym: { n: '啞鈴過頭三頭肌屈伸', tip: '坐著做，背靠穩。' }
     }
+  },
+  {
+    x: 'st_ytw', big: 0, m: { rdelt: 1 }, lo: 10, hi: 15,
+    v: {
+      none: { n: '趴姿 Y-T-W', tip: '趴著，手臂依序擺成 Y、T、W 抬離地面，拇指朝上，停 2 秒。Y、T、W 各一次算 1 下。' },
+      pack: { n: '趴姿 Y-T-W', tip: '趴著，手臂依序擺成 Y、T、W 抬離地面，拇指朝上，停 2 秒。Y、T、W 各一次算 1 下。' },
+      db: { n: '趴姿 Y-T-W', tip: '可以拿 1 公斤的小啞鈴或水瓶。肩膀保養用輕重量就好，不用拚重。' },
+      adj: { n: '趴姿 Y-T-W', tip: '可以拿 1 公斤的小啞鈴或水瓶。肩膀保養用輕重量就好，不用拚重。' },
+      gym: { n: '趴姿 Y-T-W', tip: '趴在斜板上做，拿 1–2 公斤的啞鈴。肩膀保養用輕重量就好。' }
+    }
+  },
+  {
+    x: 'st_calf', big: 0, m: { calf: 1 }, lo: 10, hi: 15, opt: 'calf',
+    v: {
+      none: { n: '單腳提踵', uni: 1, tip: '前腳掌站在階梯邊緣，扶牆。左右各做一輪算 1 組。' },
+      pack: { n: '背包提踵', tip: '背著背包，前腳掌站在階梯邊緣，扶牆。' },
+      db: { n: '啞鈴提踵', tip: '一手拿啞鈴、一手扶牆，前腳掌站在階梯邊緣。' },
+      adj: { n: '啞鈴提踵', tip: '一手拿啞鈴、一手扶牆，前腳掌站在階梯邊緣。' },
+      gym: { n: '提踵', tip: '用提踵機，或拿啞鈴站在階梯邊緣。' }
+    }
   }
 ];
 const HY_BY_X = {};
@@ -97,20 +121,46 @@ const HY_INTRO = 4;                    // 前 4 次（一週兩次約 2 週）�
 const HY_SID = 'm_hyper';
 const HY_PAIN_PART = ['膝蓋', '腰背', '肩膀', '手肘', '手腕', '髖部', '其他'];
 
-/* 這一次的份量。nDone：之前做過幾次；res：練前檢查結果 */
-function hyPlan(nDone, res) {
-  const intro = nDone < HY_INTRO;
-  return HY_EX.map(e => {
+/* 這一次的份量。nDone：適應期算起做過幾次；res：練前檢查結果；
+   o.deload 減量週、o.back 停練多久（1 超過 2 週、2 超過 4 週）、o.focus 想加強的肌群、o.calf 加做小腿、o.cal 校準餘力的日子 */
+function hyPlan(nDone, res, o) {
+  o = o || {};
+  const intro = nDone < HY_INTRO, focus = intro ? [] : (o.focus || []);
+  return HY_EX.filter(e => !e.opt || (e.opt === 'calf' && o.calf)).map(e => {
     let sets = intro ? 2 : (e.big ? 3 : 2), rir = intro ? 3 : 2;
+    const main = Object.keys(e.m).filter(g => e.m[g] >= 1);
+    if (main.some(g => focus.indexOf(g) >= 0)) sets += 2;              // 加強部位：主力動作每次多 2 組，一週約 10 組
+    if (o.deload) { sets = Math.max(1, sets - 1); rir = 3; }
     if (res === 'easy') { sets = Math.max(1, sets - 1); rir = 3; }
-    return { x: e.x, sets, lo: HY_LO, hi: HY_HI, rir, rest: e.big ? 150 : 90 };
+    const p = { x: e.x, sets, lo: e.lo || HY_LO, hi: e.hi || HY_HI, rir, rest: e.big ? 150 : 90 };
+    if (o.deload) p.deload = 1;
+    if (o.back === 1) p.back = 1;
+    if (o.cal && !intro && !o.deload && (e.x === 'hy_curl' || e.x === 'hy_row')) p.cal = 1;
+    return p;
   });
 }
-/* 照組數和休息時間估算要多久：每組約 45 秒，加上休息，再加暖身收操 10 分鐘 */
+/* 有練到的日子（有效組 ≥ 1），舊到新 */
+const hyDays = (lift, beforeDs) => Object.keys(lift).filter(ds => ds < beforeDs && (lift[ds].ex || []).some(e => (e.sets || []).some(hyEffective))).sort();
+const hyGap = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
+/* 今天的情況：適應期算起第幾次、停練多久、是不是減量週、要不要校準 */
+function hyCtx(lift, ds, set, w) {
+  const days = hyDays(lift, ds), lastDs = days[days.length - 1];
+  let n = 0;
+  days.forEach((d, i) => { n = i && hyGap(days[i - 1], d) > 28 ? 1 : n + 1; });   // 停超過 4 週，適應期重算
+  const gap = lastDs ? hyGap(lastDs, ds) : 0;
+  const back = gap > 28 ? 2 : gap > 14 ? 1 : 0;
+  if (back === 2) n = 0;
+  const pos = w >= 0 && typeof planPos === 'function' ? planPos(w) : null;
+  const deload = !!(pos && pos.wip === 3);
+  const total = days.length, focusOk = total >= HY_FOCUS_AFTER;
+  const focus = focusOk && set && Array.isArray(set.focus) ? set.focus.filter(g => HY_FOCUS_OK.indexOf(g) >= 0).slice(0, 2) : [];
+  const cal = n >= HY_INTRO && (n - HY_INTRO) % 5 === 4;                          // 一週兩次，大約每 2–3 週校準一次
+  return { n, back, gap, deload, focus, focusOk, total, cal, calf: !!(set && set.calf) };
+}
+/* 有效組：餘力 0–3 下/* 照組數和休息時間估算要多久：每組約 45 秒，加上休息，再加暖身收操 10 分鐘 */
 const hyMinutes = plan => Math.round((600 + plan.reduce((a, p) => a + p.sets * (45 + p.rest) - p.rest + 60, 0)) / 300) * 5;
 /* 這個動作在這種器材下算到哪些肌群：做法換了，練到的肌群也可能不同 */
 const hyM = (def, eq) => (def.v[eq] && def.v[eq].m) || def.m;
-/* 有效組：餘力 0–3 下、動作有守住、有做 */
 const hyEffective = s => !!s && s.r > 0 && s.rir <= 3 && s.ok !== false;
 /* 一次訓練（或多次）算到各肌群的有效組數 */
 function hyCount(recs) {
@@ -121,6 +171,23 @@ function hyCount(recs) {
     const n = (e.sets || []).filter(hyEffective).length;
     const m = hyM(def, rec.eq);
     Object.keys(m).forEach(g => { out[g] += n * m[g]; });
+  }));
+  HY_GROUP_ORDER.forEach(g => { out[g] = Math.round(out[g] * 10) / 10; });
+  return out;
+}
+/* 場外課也有練到的動作：打勾完成的組數算進週帳，避免和重訓日加起來練太多 */
+const HY_OFF_M = { st_squat: { quad: 1 }, st_split: { quad: 1 }, st_lunge: { quad: 1 }, st_rdl: { post: 1 }, st_bridge: { post: 1 }, st_calf: { calf: 1 }, st_pushup: { chest: 1, tri: 0.5 }, st_row: { back: 1, bi: 0.5 }, st_ytw: { rdelt: 1 } };
+function hyOffWeek(day, monStr, lv) {
+  const out = {}, end = ymd(addDays(parseYmd(monStr), 6));
+  HY_GROUP_ORDER.forEach(g => { out[g] = 0; });
+  Object.keys(day || {}).filter(ds => isYmd(ds) && ds >= monStr && ds <= end).forEach(ds => Object.keys(day[ds]).forEach(sid => {
+    if (sid === HY_SID) return;
+    const sess = getSession(sid), ck = day[ds][sid] && day[ds][sid].ck; if (!sess || !ck) return;
+    sess.blocks.forEach((b, bi) => itemsOf(b, lv).forEach(i => {
+      const m = HY_OFF_M[i.x]; if (!m || !ck[bi + '-' + b.items.indexOf(i)] || !i.rx || !i.rx.s) return;
+      const n = +i.rx.s[lv] || 0;
+      Object.keys(m).forEach(g => { out[g] += n * m[g]; });
+    }));
   }));
   HY_GROUP_ORDER.forEach(g => { out[g] = Math.round(out[g] * 10) / 10; });
   return out;
@@ -166,6 +233,13 @@ function hySuggest(hist, p, eq) {
   const last = hist[0].sets, w = hyTopW(last);
   const bad = last.some(s => s.ok === false), allTop = last.length >= 1 && last.every(s => s.r >= p.hi);
   let out;
+  if (p.back) {
+    const nw = step > 0 ? Math.max(0, Math.floor(w * 0.9 / step) * step) : w;
+    return step > 0 && w > 0
+      ? { w: nw, reps: last.map(() => p.lo), back: true, msg: '停了兩週以上，今天重量先減 1 成，用 ' + fmtKg(nw) + '，每組做到 ' + p.lo + ' 下以上就好。做順了再照原本的方式加。' }
+      : { w, reps: last.map(() => p.lo), back: true, msg: '停了兩週以上，今天每組少做 2 下、多留 1 下餘力，做順了再照原本的方式加。' };
+  }
+  if (p.deload) return { w, reps: last.map(s => Math.max(p.lo, Math.min(p.hi, s.r))), msg: '減量週：重量不加、每個動作少一組，讓身體恢復，下週再照原本的方式加。' };
   if (bad) {
     out = { w, reps: last.map(s => Math.max(p.lo, Math.min(p.hi, s.r))), msg: '上次有一組動作沒守住，今天維持' + (eq === 'none' ? '同樣的做法' : '重量') + '，先把每一下做完整。' };
   } else if (allTop) {
@@ -206,12 +280,15 @@ function cleanLift(v) {
     const ex = r.ex.slice(0, 12).filter(e => isObj(e) && own(HY_BY_X, e.x) && !seen[e.x] && (seen[e.x] = 1)).map(e => {
       const sets = (Array.isArray(e.sets) ? e.sets : []).slice(0, 10).filter(isObj).map(s => {
         const w = Number(s.w), rr = Math.round(Number(s.r)), rir = Math.round(Number(s.rir));
-        return {
+        const o = {
           w: isFinite(w) ? Math.min(500, Math.max(0, Math.round(w * 2) / 2)) : 0,
           r: isFinite(rr) ? Math.min(100, Math.max(0, rr)) : 0,
           rir: isFinite(rir) ? Math.min(4, Math.max(0, rir)) : 4,
           ok: s.ok !== false
         };
+        const cs = Math.round(Number(s.cs));
+        if (isFinite(cs) && cs >= 1 && cs <= 100) o.cs = cs;
+        return o;
       });
       const o = { x: e.x, sets, pain: !!e.pain, skip: !!e.skip && !e.pain };
       if (o.pain && HY_PAIN_PART.indexOf(e.pp) >= 0) o.pp = e.pp;
@@ -236,7 +313,7 @@ function validateHyper() {
   if (!MENUS[HY_SID]) errs.push('增肌：菜單缺少 ' + HY_SID);
   else {
     const xs = MENUS[HY_SID].blocks.reduce((a, b) => a.concat(b.items.map(i => i.x)), []);
-    HY_EX.forEach(e => { if (xs.indexOf(e.x) < 0) errs.push('增肌：菜單 ' + HY_SID + ' 少了 ' + e.x); });
+    HY_EX.forEach(e => { if (!e.opt && xs.indexOf(e.x) < 0) errs.push('增肌：菜單 ' + HY_SID + ' 少了 ' + e.x); });
   }
   return errs;
 }
