@@ -179,8 +179,11 @@ function woMapHTML(p) {
   const a = ANAT[p.x]; if (!a || !a.p.length) return '';
   const has = v => a.p.some(m => MUSCLES[m] && MUSCLES[m].v.indexOf(v) >= 0);
   const views = has('f') && has('b') ? 'fb' : has('b') ? 'b' : 'f';
+  const LOW = ['quad', 'hamstring', 'glute', 'gmed', 'calf', 'adductor', 'tib', 'hipflex'];
+  const low = a.p.every(m => LOW.indexOf(m) >= 0), up = a.p.every(m => LOW.indexOf(m) < 0);
+  const crop = views.length > 1 ? '' : low ? 'l' : up ? 'u' : '';      // 只畫一面時放大到要練的那一段身體
   const label = '主要練到：' + a.p.map(m => MUSCLES[m].n).join('、');
-  return '<div class="wo-map' + (views.length > 1 ? ' two' : '') + '"><figure class="anat-fig">' + anatSVG(a.p, a.s, label, views) + '</figure>' +
+  return '<div class="wo-map' + (views.length > 1 ? ' two' : '') + '"><figure class="anat-fig">' + anatSVG(a.p, a.s, label, views, crop) + '</figure>' +
     '<div class="wo-big"><b>' + p.sets + '×' + p.lo + (p.hi !== p.lo ? '–' + p.hi : '') + '</b><span>' + p.sets + ' 組，每組 ' + p.lo + (p.hi !== p.lo ? '–' + p.hi : '') + ' 下</span>' +
     '<span class="small">' + esc(a.p.map(m => MUSCLES[m].n.replace(/（.*$/, '')).join('、')) + '</span></div></div>';
 }

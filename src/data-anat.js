@@ -1,6 +1,6 @@
 /* ============================================================
    動作原理與肌肉對照
-   MUSCLES：肌肉部位（f 正面圖、b 背面圖），對照 anatSVG 的圖形
+   MUSCLES：肌肉部位（f 正面圖、b 背面圖），對照 data-anat3d.js 的區域
    ANAT[動作代碼] = { why: 原理, p: 主要部位, s: 協同部位, sys: 主要訓練的系統（選用） }
    ============================================================ */
 const MUSCLES = {
@@ -144,11 +144,13 @@ function validateAnat() {
     if (!a.p.length && !a.sys) errs.push('原理：' + id + ' 沒有主要部位也沒有說明訓練系統');
   });
   Object.keys(ANAT).forEach(id => { if (!EX[id]) errs.push('原理：' + id + ' 不在動作庫'); });
-  /* 圖上每個部位都要畫得出來，人形也不能畫到不存在的部位 */
-  if (typeof BODY_ART !== 'undefined') {
-    const drawn = {};
-    ['f', 'b'].forEach(v => BODY_ART[v].forEach(r => { drawn[r[0]] = 1; if (r[0] !== 'skin' && r[0] !== 'idle' && r[0] !== 'line' && !MUSCLES[r[0]]) errs.push('人形：部位代碼 ' + r[0] + ' 不存在'); }));
-    Object.keys(MUSCLES).forEach(m => { if (!drawn[m]) errs.push('人形：沒有畫出 ' + m); });
+  /* 圖上每個部位都要找得到對應的區域 */
+  if (typeof ANAT3D_MAP !== 'undefined') {
+    Object.keys(MUSCLES).forEach(m => {
+      const r = ANAT3D_MAP[m];
+      if (!r || !r.length) errs.push('人體圖：沒有 ' + m + ' 的區域');
+      else r.forEach(x => { if (ANAT3D.vis.indexOf(x) < 0 && ANAT3D.deep.indexOf(x) < 0) errs.push('人體圖：' + m + ' 的區域 ' + x + ' 不存在'); });
+    });
   }
   return errs;
 }
