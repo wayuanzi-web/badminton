@@ -32,6 +32,12 @@ function hyTodayHTML(ti) {
     '<button class="btn sm ghost" type="button" data-act="settings">換器材</button></div></div></div>';
 }
 
+/* 今日清單的增肌組數跟訓練模式一致：適應期、減量週、加強部位、輕量版都算進去 */
+function hyRows(ti) {
+  const res = ti.chk ? ti.chk.res : null, cx = hyCtx(S.lift, ti.ds, S.set, ti.w), out = {};
+  hyPlan(cx.n, res, cx).forEach(p => { out[p.x] = p; });
+  return out;
+}
 /* 臨時改練增肌前的提醒：明天要上場、或和另一次重訓連在一起 */
 function hyWarn(ti) {
   const out = [], days = S.set.days, tmr = (ti.d + 1) % 7, ytd = (ti.d + 6) % 7;
@@ -422,11 +428,12 @@ const WO_ACT = {
 
 /* ---------- 紀錄分頁：增肌週帳與最近的重量 ---------- */
 /* 加強部位：練滿約 8 週才開放，最多選 2 個 */
+const HY_SHORT = { quad: '大腿前側', post: '臀腿後側', chest: '胸', back: '背', bi: '二頭', tri: '三頭' };
 function hyFocusHTML(cx) {
   if (!cx.focusOk) return '<p class="small muted">練滿 ' + HY_FOCUS_AFTER + ' 次（約 8 週）之後，可以選 1–2 個想加強的部位。目前 ' + cx.total + ' 次。</p>';
   const f = S.set.focus || [];
   return '<div class="field"><span class="lbl" id="l-hyf">想加強的部位（最多 2 個）</span><div class="pick-q" role="group" aria-labelledby="l-hyf">' +
-    HY_FOCUS_OK.map(g => '<button type="button" data-act="hyFocus" data-g="' + g + '" aria-pressed="' + (f.indexOf(g) >= 0) + '">' + HY_GROUPS[g] + '</button>').join('') + '</div>' +
+    HY_FOCUS_OK.map(g => '<button type="button" data-act="hyFocus" data-g="' + g + '" aria-pressed="' + (f.indexOf(g) >= 0) + '" aria-label="' + HY_GROUPS[g] + '">' + HY_SHORT[g] + '</button>').join('') + '</div>' +
     '<span class="small muted">選了之後，那個部位的主力動作每次多做 2 組，一週約 10 組。連續 3 次沒有進步或很累，就先取消。</span></div>';
 }
 function hyLogHTML() {

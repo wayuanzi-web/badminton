@@ -17,7 +17,7 @@ function rowsHTML(sess, lv, f, opt) {
     const ff = b.fix ? 1 : f;
     const rows = items.map((i, n) => {
       const key = bi + '-' + b.items.indexOf(i), ex = EX[i.x], bump = n % 2 === 0;
-      const rx = fmtRx(i.rx, lv, ff, bump), spec = toolSpec(i.rx, lv, ff, bump), sj = spec ? esc(JSON.stringify(spec)) : '';
+      const hp = opt.hy && opt.hy[i.x], rx = hp ? hp.sets + ' 組 × ' + hp.lo + '–' + hp.hi + ' 下' : fmtRx(i.rx, lv, ff, bump), spec = hp ? null : toolSpec(i.rx, lv, ff, bump), sj = spec ? esc(JSON.stringify(spec)) : '';
       const done = !!(opt.ck && opt.ck[key]);
       return '<li class="row' + (opt.live ? '' : ' plain') + (done ? ' is-done' : '') + '" data-key="' + key + '">' +
         (opt.live ? '<label class="ck-wrap"><input class="ck" type="checkbox" id="ck-' + key + '" data-ck="' + key + '"' + (done ? ' checked' : '') + ' aria-label="完成：' + esc(ex.n) + '"></label>' : '') +
@@ -137,7 +137,7 @@ function viewToday() {
       html += '<p class="small muted">今天改做這份課表。<button class="link" type="button" data-act="unover">' + (planned ? '換回計畫的課表' : '取消') + '</button></p>';
     }
     html += hint + hyTodayHTML(ti) + hyPromoHTML(ti) + gameCardHTML() + alertsHTML() + readyHTML(ti);
-    html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2 });
+    html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2, hy: ti.sid === HY_SID ? hyRows(ti) : null });
     if (lg) {
       html += '<div class="note-box"><div><b>今天的訓練已完成</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span>' +
         '<div><button class="btn sm ghost" type="button" data-act="editLog" data-id="' + esc(lg.id) + '">修改紀錄</button></div></div></div>';
