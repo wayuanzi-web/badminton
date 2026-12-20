@@ -127,7 +127,8 @@ function finishSave(d) {
 /* ---------- 紀錄的新增與修改 ---------- */
 function openLog(id) {
   const l = id ? S.logs.find(x => x.id === id) : null;
-  const v = l || { date: todayStr(), kind: 'court', title: '', min: 90, rpe: null, note: '', result: 'W', score: '' };
+  const v = l || { date: todayStr(), kind: 'court', title: '', min: 90, rpe: null, note: '', result: '', score: '' };
+  const games = parseScore(v.score);
   const kind = own(LOG_KIND, v.kind) ? v.kind : 'court';
   const seg = (name, label, opts, cur) => '<div class="seg wide" role="group" aria-label="' + label + '">' + opts.map(o => '<button type="button" data-act="segPick" data-name="' + name + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + o[1] + '</button>').join('') + '</div><input type="hidden" id="f-' + name + '" value="' + esc(cur) + '">';
   openSheet({
@@ -137,12 +138,22 @@ function openLog(id) {
       '<div class="field"><label for="f-date">日期</label>' + datePickHTML('f-date', v.date) + '</div>' +
       '<div class="field"><label for="f-min">練了幾分鐘</label>' + numPickHTML('f-min', +v.min || 0, { step: 5, quick: [30, 45, 60, 90, 120] }) + '</div>' +
       '<div class="field"><label for="f-title">名稱</label><input class="inp" id="f-title" maxlength="40" placeholder="例：球隊零打、週末雙打賽" value="' + esc(v.title || '') + '"></div>' +
-      '<div id="f-match"' + (kind === 'match' ? '' : ' hidden') + '><div class="form"><div class="field"><span class="lbl">結果</span>' + seg('result', '結果', [['W', '勝'], ['L', '負']], v.result === 'L' ? 'L' : 'W') + '</div>' +
-      '<div class="field"><label for="f-score">比分</label><input class="inp" id="f-score" maxlength="40" placeholder="例：21-18、19-21、21-17" value="' + esc(v.score || '') + '"></div></div></div>' +
+      '<div id="f-match"' + (kind === 'match' ? '' : ' hidden') + '><div class="form"><div class="field"><span class="lbl">結果</span>' + seg('result', '結果', [['W', '勝'], ['L', '負']], v.result === 'L' || v.result === 'W' ? v.result : '') + '<span class="small muted">填了每局比分，可以不選，會自動判斷。</span></div>' +
+      [0, 1, 2].map(i => '<div class="field game-row"><span class="lbl">第 ' + (i + 1) + ' 局' + (i === 2 ? '（有打才填）' : '') + '</span><div class="game-2">' +
+        '<div><span class="small muted">我方</span>' + numPickHTML('f-g' + i + 'a', games[i] ? games[i][0] : '', { step: 1, max: 30 }) + '</div>' +
+        '<div><span class="small muted">對方</span>' + numPickHTML('f-g' + i + 'b', games[i] ? games[i][1] : '', { step: 1, max: 30 }) + '</div></div></div>').join('') +
+      (games.raw ? '<p class="small muted">原本的比分：' + esc(v.score) + '</p>' : '') + '</div></div>' +
       rpeHTML(v.rpe) +
       '<div class="field"><label for="f-note">備註</label><textarea class="inp" id="f-note">' + esc(v.note || '') + '</textarea></div></div>',
     foot: '<button class="btn" type="button" data-act="logSave" data-id="' + esc(id || '') + '">儲存</button>' + (l ? '<button class="btn ghost" type="button" data-act="logDel" data-id="' + esc(id) + '">刪除</button>' : '')
   });
+}
+/* 比分文字「21-18、19-21」拆成每局 */
+function parseScore(t) {
+  const out = []; t = String(t || '');
+  t.split(/[、,，\s]+/).forEach(p => { const m = /^(\d{1,2})\s*[-:：]\s*(\d{1,2})$/.exec(p); if (m && out.length < 3) out.push([+m[1], +m[2]]); });
+  if (t.trim() && !out.length) out.raw = 1;
+  return out;
 }
 function logSave(d, id) {
   const date = $('#f-date', d).value;
@@ -154,7 +165,14 @@ function logSave(d, id) {
   o.min = clamp(parseInt($('#f-min', d).value, 10) || 0, 0, 600);
   o.rpe = clamp(parseInt($('#f-rpe', d).value, 10) || 0, 0, 10) || null;
   o.note = $('#f-note', d).value.trim().slice(0, 500);
-  if (o.kind === 'match') { o.result = $('#f-result', d).value === 'L' ? 'L' : 'W'; o.score = $('#f-score', d).value.trim().slice(0, 40); }
+  if (o.kind === 'match') {
+    const gs = [0, 1, 2].map(i => [$('#f-g' + i + 'a', d).value, $('#f-g' + i + 'b', d).value]).filter(g => g[0] !== '' && g[1] !== '').map(g => [clamp(parseInt(g[0], 10) || 0, 0, 30), clamp(parseInt(g[1], 10) || 0, 0, 30)]);
+    let r = $('#f-result', d).value;
+    if (r !== 'W' && r !== 'L' && gs.length) { const won = gs.filter(g => g[0] > g[1]).length, lost = gs.filter(g => g[0] < g[1]).length; r = won > lost ? 'W' : lost > won ? 'L' : ''; }
+    if (r !== 'W' && r !== 'L') { toast('選一下這場是勝還是負'); return; }
+    o.result = r;
+    if (gs.length) o.score = gs.map(g => g[0] + '-' + g[1]).join('、'); else if (!cur || !cur.score) o.score = '';
+  }
   else { delete o.result; delete o.score; }
   if (!cur) S.logs.push(o);
   save(); closeSheet(d); render(true); toast('已儲存');
@@ -166,11 +184,26 @@ function testsBody(k) {
   const vals = own(S.tests, k) ? S.tests[k] : {};
   return '<div class="form"><div class="seg wide" role="group" aria-label="檢測時間點">' + TEST_POINTS.map(p => '<button type="button" data-act="testPt" data-k="' + p.k + '" aria-pressed="' + (p.k === k) + '">' + p.n + '</button>').join('') + '</div>' +
     '<p class="small muted">有測到的項目再填，數字會自動存起來。每次用同樣的方式測，才比得出進步。</p>' +
-    TESTS.map(t => '<div class="field"><label for="t-' + t.id + '">' + t.n + '（' + t.u + '）</label><input class="inp" id="t-' + t.id + '" type="number" inputmode="decimal" min="0" step="0.1" value="' + (own(vals, t.id) && vals[t.id] != null ? esc(vals[t.id]) : '') + '" data-inp="test" data-k="' + k + '" data-id="' + t.id + '"><span class="small muted">' + t.how + '</span></div>').join('') + '</div>';
+    TESTS.map(t => '<div class="field"><label for="t-' + t.id + '">' + t.n + '（' + t.u + '）</label><input class="inp" id="t-' + t.id + '" type="number" inputmode="decimal" min="0" step="0.1" value="' + (own(vals, t.id) && vals[t.id] != null ? esc(vals[t.id]) : '') + '" data-inp="test" data-k="' + k + '" data-id="' + t.id + '"><span class="small muted">' + t.how + '</span>' + testToolHTML(t.id) + '</div>').join('') + '</div>';
 }
+/* 檢測工具：計時的項目內建碼錶，限時的項目倒數加計數，數顆數的項目直接點 +1 */
+const TEST_TOOL = { six: 'sw', plank: 'sw', line: 30, wall: 30, rope: 60, serve: 'cnt', clear: 'cnt', juggle: 'cnt' };
+let TT = null;
+function testToolHTML(id) {
+  const k = TEST_TOOL[id]; if (!k) return '';
+  const tap = '<button class="btn sm ghost" type="button" data-act="tTap" data-id="' + id + '" data-d="-1" aria-label="減 1">−1</button><button class="btn sm" type="button" data-act="tTap" data-id="' + id + '" data-d="1" aria-label="加 1">＋1</button>';
+  if (k === 'sw') return '<div class="btn-row t-tool"><button class="btn sm" type="button" data-act="tSw" data-id="' + id + '">開始計時</button></div>';
+  if (k === 'cnt') return '<div class="btn-row t-tool">' + tap + '</div>';
+  return '<div class="btn-row t-tool"><button class="btn sm" type="button" data-act="tCd" data-id="' + id + '">開始倒數 ' + k + ' 秒</button>' + tap + '</div>';
+}
+function testSet(d, id, v) {
+  const i = $('#t-' + id, d); if (!i) return;
+  i.value = v === '' ? '' : String(v); i.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function testStop() { if (TT) { clearInterval(TT.iv); const b = TT.btn; if (b && b.isConnected) b.textContent = TT.label; TT = null; } }
 function openTests(k) {
   if (!k) { const w = todayInfo().w; k = w <= 1 ? 'w0' : w <= 5 ? 'w4' : w <= 9 ? 'w8' : 'w12'; }
-  openSheet({ title: '檢測', body: testsBody(k), foot: '<button class="btn" type="button" data-act="close">完成</button>', onClose: () => render(true) });
+  openSheet({ title: '檢測', body: testsBody(k), foot: '<button class="btn" type="button" data-act="close">完成</button>', onClose: () => { testStop(); render(true); } });
 }
 
 /* ---------- 設定 ---------- */
@@ -197,6 +230,8 @@ function settingsBody() {
     '<div class="field"><span class="lbl">平常打的計分制</span><div class="seg wide" role="group" aria-label="計分制"><button type="button" data-act="setSys" data-v="21" aria-pressed="' + (st.sys === 21) + '">21 分制</button><button type="button" data-act="setSys" data-v="15" aria-pressed="' + (st.sys === 15) + '">15 分制</button></div></div>' +
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
+    '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
+      [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
     installHTML() + shareHTML() + '<p class="small muted">版本 ' + APP_VER + '</p></div>';
 }
 
@@ -243,6 +278,7 @@ function bkFileOff() {                                      // 平台說這裡�
   $$('dialog [data-act="bkFile"]').forEach(b => b.remove());
   toast('這裡無法下載檔案，請改用複製備份文字');
 }
+function bkMark() { S.bak = todayStr(); save(); }
 function openBackup() {
   const text = JSON.stringify(S);
   openSheet({
@@ -378,6 +414,33 @@ const ACT = {
   learn: el => { UI.learn = el.getAttribute('data-id') || null; if (UI.learn === 'safety') markSafetyRead(); render(); },
   chartTable: () => { UI.chartTable = !UI.chartTable; render(true); },
   backup: () => openBackup(),
+  tSw: el => {
+    const id = el.getAttribute('data-id'), d = el.closest('dialog');
+    if (TT && TT.id === id && TT.k === 'sw') { const sec = Math.round((Date.now() - TT.t0) / 100) / 10; testStop(); testSet(d, id, sec); toast('記下 ' + sec + ' 秒'); return; }
+    testStop(); audioCtx();
+    TT = { id, k: 'sw', t0: Date.now(), btn: el, label: '開始計時' };
+    TT.iv = setInterval(() => { if (!el.isConnected) { testStop(); return; } el.textContent = '停止（' + ((Date.now() - TT.t0) / 1000).toFixed(1) + ' 秒）'; }, 100);
+    el.textContent = '停止（0.0 秒）';
+  },
+  tCd: el => {
+    const id = el.getAttribute('data-id'), d = el.closest('dialog'), n = TEST_TOOL[id];
+    if (TT && TT.id === id) { testStop(); return; }
+    testStop(); audioCtx(); testSet(d, id, 0);
+    TT = { id, k: 'cd', t0: Date.now(), btn: el, label: '開始倒數 ' + n + ' 秒' };
+    TT.iv = setInterval(() => {
+      if (!el.isConnected) { testStop(); return; }
+      const left = n - (Date.now() - TT.t0) / 1000;
+      if (left <= 0) { testStop(); beep(880, 400, 0.5); toast('時間到，數字已經記下'); return; }
+      el.textContent = '剩 ' + Math.ceil(left) + ' 秒（按這裡停止）';
+    }, 200);
+    el.textContent = '剩 ' + n + ' 秒（按這裡停止）'; beep(660, 150, 0.4);
+  },
+  tTap: el => {
+    const id = el.getAttribute('data-id'), d = el.closest('dialog'), i = $('#t-' + id, d); if (!i) return;
+    testSet(d, id, Math.max(0, (parseFloat(i.value) || 0) + (+el.getAttribute('data-d') || 0)));
+  },
+  reload: () => { saveFlush(); window.location.reload(); },
+  setTheme: el => { const v = el.getAttribute('data-v'); S.set.theme = v === 'light' || v === 'dark' ? v : 'auto'; save(); applyTheme(); settingsChanged(el); },
   restore: () => openRestore(),
   wipe: el => {
     if (!armed(el, '再按一次，清除全部')) return;
@@ -387,7 +450,7 @@ const ACT = {
     const ta = $('#bk-text', el.closest('dialog'));
     const fallback = () => { ta.focus(); ta.select(); toast('已選取文字，請按複製'); };
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText && allowed('clipboard-write')) navigator.clipboard.writeText(ta.value).then(() => toast('已複製到剪貼簿'), fallback);
+      if (navigator.clipboard && navigator.clipboard.writeText && allowed('clipboard-write')) navigator.clipboard.writeText(ta.value).then(() => { bkMark(); toast('已複製到剪貼簿'); }, fallback);
       else fallback();
     } catch (e) { fallback(); }
   },
@@ -398,7 +461,7 @@ const ACT = {
       const done = () => { if (el.isConnected) el.removeAttribute('aria-busy'); };
       let p;
       try { p = Promise.resolve(DL.save({ filename: bkName(), data: JSON.stringify(S) })); } catch (e) { p = Promise.reject(e); }
-      p.then(() => { done(); toast('已下載備份檔'); }, err => {
+      p.then(() => { done(); bkMark(); toast('已下載備份檔'); }, err => {
         done();
         const code = err && err.code;
         if (code === 'declined') toast('已取消，沒有下載');
@@ -414,7 +477,7 @@ const ACT = {
       a.download = bkName();
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast('已下載備份檔');
+      bkMark(); toast('已下載備份檔');
     } catch (e) { toast('無法下載，請改用複製備份文字'); }
   },
   rsApply: el => restoreApply(el),
@@ -509,18 +572,18 @@ document.addEventListener('input', e => {
   if (k === 'exQ') { UI.exQ = el.value; const l = $('#exList'); if (l) l.innerHTML = exListHTML(); }
   else if (k === 'kg') {
     const v = parseFloat(el.value);
-    S.set.kg = (v >= 30 && v <= 200) ? v : null; save();
-    const o = $('#calcOut'); if (o && S.set.kg) o.innerHTML = dietCalcHTML();
+    S.set.kg = (v >= 30 && v <= 200) ? v : null; saveSoon();
+    const o = $('#calcOut'); if (o) o.innerHTML = dietCalcHTML();
   } else if (k === 'sbName') {
     const side = +el.getAttribute('data-side'), p = +el.getAttribute('data-p');
     S.sb.names = cleanNames(S.sb.names);
-    if ((side === 0 || side === 1) && (p === 0 || p === 1)) { S.sb.names[side][p] = String(el.value).slice(0, 12); save(); }
+    if ((side === 0 || side === 1) && (p === 0 || p === 1)) { S.sb.names[side][p] = String(el.value).slice(0, 12); saveSoon(); }
   } else if (k === 'test') {
     const tk = el.getAttribute('data-k'), id = el.getAttribute('data-id'), v = parseFloat(el.value);
     if (!TEST_POINTS.some(x => x.k === tk) || !TESTS.some(x => x.id === id)) return;
     if (!own(S.tests, tk) || !isObj(S.tests[tk])) S.tests[tk] = {};
     if (!isFinite(v) || v < 0 || v > 100000) delete S.tests[tk][id]; else S.tests[tk][id] = Math.round(v * 10) / 10;
-    save();
+    saveSoon();
   }
 });
 
@@ -555,13 +618,18 @@ function init() {
   let h = '';
   try { h = (window.location.hash || '').replace('#', ''); } catch (e) { h = ''; }
   if (TABS.some(t => t[0] === h)) UI.tab = h;
+  applyTheme();
   gameTick(true);
   render();
   mirrorStart(() => { gameTick(true); UI.planWeek = null; render(); toast('這台裝置上的紀錄曾被清除，已自動還原'); });
   if (STANDALONE) {
     try {
       const secure = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      if (secure && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+      if (secure && 'serviceWorker' in navigator) {
+        const had = !!navigator.serviceWorker.controller;            // 第一次安裝不用提示，換新版才提示
+        navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('新版本已經下載好', { label: '重新載入', act: 'reload' }, 20000); });
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
     } catch (e) { /* 忽略 */ }
     /* 從主畫面開啟時，請瀏覽器把這個 App 的資料列為不要自動清除（紀錄只存在這台裝置上） */
     try { if (inApp() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* 忽略 */ }

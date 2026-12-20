@@ -757,3 +757,9 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .toast:has(.toast-btn) { display: flex; align-items: center; }
 
 .note-box .hy-warn { display: block; margin-top: 6px; color: var(--warn); font-weight: 600; }
+.bak-old { color: var(--warn); }
+.game-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.game-2 > div { display: grid; gap: 4px; }
+.game-2 .stepper.big input { min-width: 0; }
+.t-tool { margin-top: 6px; }
+.t-tool .btn[data-d="1"] { min-width: 72px; }

@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-20 第三階段計畫版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-20 第四階段體驗版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -71,11 +71,12 @@ function normalize(s) {
       kg: (isFinite(kg) && kg >= 30 && kg <= 200) ? kg : null,
       eq: HY_EQ_K.indexOf(st.eq) >= 0 ? st.eq : 'none',
       focus: Array.isArray(st.focus) ? st.focus.filter((g, i, a) => HY_FOCUS_OK.indexOf(g) >= 0 && a.indexOf(g) === i).slice(0, 2) : [],
-      calf: st.calf === true
+      calf: st.calf === true,
+      theme: st.theme === 'light' || st.theme === 'dark' ? st.theme : 'auto'
     },
     day: cleanDays(s.day), over: cleanOver(s.over), logs: cleanLogs(s.logs), tests: cleanTests(s.tests), arch: cleanArch(s.arch),
     sb: { names: cleanNames(sb.names), mode: sb.mode === 'S' ? 'S' : 'D', first: Number(sb.first) === 1 ? 1 : 0 },
-    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read), lift: cleanLift(s.lift)
+    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read), lift: cleanLift(s.lift), bak: isYmd(s.bak) ? s.bak : null
   };
 }
 const firstRead = store.read();
@@ -123,6 +124,15 @@ function save() {
   if (t - gameT > 400) { gameT = t; gameTick(); }
   else { clearTimeout(gameTimer); gameTimer = setTimeout(() => { gameT = Date.now(); gameTick(); }, 400); }
 }
+/* 打字時不用每個字都存：停 0.6 秒再存；離開頁面前一定存 */
+let saveSoonT = null;
+function saveSoon() { clearTimeout(saveSoonT); saveSoonT = setTimeout(() => { saveSoonT = null; save(); }, 600); }
+function saveFlush() { if (saveSoonT) { clearTimeout(saveSoonT); saveSoonT = null; save(); } }
+try {
+  window.addEventListener('pagehide', saveFlush);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveFlush(); });
+  document.addEventListener('focusout', saveFlush);
+} catch (e) { /* 忽略 */ }
 /* 第一次開啟就把預設值存下來，計畫開始日才不會隨著日子往後漂。有第二份備份可查時，先查過再存（mirrorStart） */
 if (startedEmpty && !mirror.on) save();
 /* 啟動時呼叫一次。onRestore：從第二份備份還原之後，讓畫面重畫 */
@@ -271,14 +281,33 @@ function openSheet(o) {
     '<button class="icon-btn" type="button" data-act="close" aria-label="關閉">' + icon('x') + '</button></header>' +
     '<div class="sheet-b">' + (o.body || '') + '</div>' + (o.foot ? '<footer class="sheet-f">' + o.foot + '</footer>' : '') + '</div>';
   document.body.appendChild(d);
-  d.addEventListener('close', () => { if (o.onClose) o.onClose(); d.remove(); lockScroll(); });
+  d.addEventListener('close', () => {
+    if (o.onClose) o.onClose(); d.remove(); lockScroll();
+    if (d._hist && !d._popped) { HIST_SKIP++; try { window.history.back(); } catch (e) { HIST_SKIP--; } }   // 用按鈕關掉：把多出來的那一步歷史退掉
+  });
   let downOutside = false;                         // 在面板外按下、也在面板外放開，才算點背景關閉
   d.addEventListener('pointerdown', e => { downOutside = e.target === d; });
   d.addEventListener('click', e => { if (e.target === d && downOutside) d.close(); downOutside = false; });
   try { d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+  try { d._hid = ++SHEET_ID; window.history.pushState({ bmtSheet: d._hid }, ''); d._hist = 1; d._hash = window.location.hash; } catch (e) { /* 預覽環境可能不允許 */ }
   lockScroll();
   if (o.onOpen) o.onOpen(d);
   return d;
+}
+/* 手機的返回手勢：先關掉最上面的面板，不要直接離開 App */
+let HIST_SKIP = 0, SHEET_ID = 0;
+try {
+  window.addEventListener('popstate', () => {
+    if (HIST_SKIP > 0) { HIST_SKIP--; return; }
+    const ds = $$('dialog.sheet[open]'), top = ds[ds.length - 1];
+    const st = window.history.state;
+    if (st && st.bmtSheet === (top && top._hid)) return;                 // 還停在最上面這個面板的那一步：不是返回
+    if (top && top._hist && window.location.hash === top._hash) { top._popped = 1; top.close(); }   // 網址的 # 變了是換分頁，不是返回
+  });
+} catch (e) { /* 忽略 */ }
+function applyTheme() {
+  const t = S.set.theme;
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
 }
 function closeSheet(el) { const d = el && el.closest ? el.closest('dialog') : el; if (d && d.open) d.close(); else if (d) d.remove(); }
 function closeAllSheets() { $$('dialog.sheet').forEach(d => { if (d.open) d.close(); else d.remove(); }); }
@@ -290,7 +319,7 @@ function setSheetBody(d, html) {
 }
 
 let toastTimer = null;
-function toast(msg, act) {
+function toast(msg, act, ms) {
   let t = $('#toast');
   if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); }
   const open = $$('dialog[open]');
@@ -302,7 +331,7 @@ function toast(msg, act) {
     t.appendChild(b);
   }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, act ? 6000 : 2600);
+  toastTimer = setTimeout(() => { t.hidden = true; }, ms || (act ? 6000 : 2600));
 }
 
 /* ---------- 聲音、語音、螢幕恆亮 ---------- */

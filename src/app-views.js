@@ -108,6 +108,9 @@ function viewToday() {
   }
 
   /* 第一次使用：程度和訓練日會改變整份課表，所以提示放在主畫面正下方、課表之前 */
+  /* 剛裝好、還沒設定也沒有任何紀錄：闖關卡先收起來，畫面只留設定提示、增肌介紹和今天的課 */
+  const fresh = !S.setup && !S.logs.length && !Object.keys(S.lift).length;
+  const extras = ti => hyPromoHTML(ti) + (fresh ? '' : gameCardHTML());
   let hint = '';
   if (!S.setup && !UI.hintOff) {
     if (onWeb() && !inApp() && !UI.instOff && inWebView()) {
@@ -136,7 +139,7 @@ function viewToday() {
       const planned = ti.w >= 0 && ti.sched[ti.d].sid;
       html += '<p class="small muted">今天改做這份課表。<button class="link" type="button" data-act="unover">' + (planned ? '換回計畫的課表' : '取消') + '</button></p>';
     }
-    html += hint + hyTodayHTML(ti) + hyPromoHTML(ti) + gameCardHTML() + alertsHTML() + readyHTML(ti);
+    html += hint + hyTodayHTML(ti) + extras(ti) + alertsHTML() + readyHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2, hy: ti.sid === HY_SID ? hyRows(ti) : null });
     if (lg) {
       html += '<div class="note-box"><div><b>今天的訓練已完成</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span>' +
@@ -160,7 +163,7 @@ function viewToday() {
         '<div class="hero-act"><button class="btn sm" type="button" data-act="do" data-sid="m_recover">做恢復伸展</button>' +
         (nx ? '<button class="btn sm ghost" type="button" data-act="do" data-sid="' + nx.sid + '">今天改練下一堂</button>' : '') + '</div>' + weekStrip(ti) + '</section>';
     }
-    html += hint + hyPromoHTML(ti) + gameCardHTML() + alertsHTML();
+    html += hint + extras(ti) + alertsHTML();
     if (nx) {
       const ns = getSession(nx.sid), nf = ctxFactor(nx.sid, nx.w);
       html += '<div class="head"><div><h2 class="h-sec">' + esc(ns.n) + '</h2>' +
@@ -270,6 +273,7 @@ function exListHTML() {
   CATS.forEach(c => {
     if (UI.exCat !== 'all' && UI.exCat !== c.k) return;
     const ids = Object.keys(EX).filter(id => EX[id].c === c.k && (!q || (EX[id].n + EX[id].d).toLowerCase().indexOf(q) >= 0));
+    if (q) ids.sort((a, b) => (EX[a].n.toLowerCase().indexOf(q) >= 0 ? 0 : 1) - (EX[b].n.toLowerCase().indexOf(q) >= 0 ? 0 : 1));      // 名稱有對到的排前面
     if (!ids.length) return;
     n += ids.length;
     out += '<section class="grp"><h2>' + c.n + '　' + ids.length + ' 個</h2><div class="list">' + ids.map(id => {
@@ -281,19 +285,28 @@ function exListHTML() {
   return n ? out : '<div class="empty"><p>找不到符合的動作。換個關鍵字，或把分類改回「全部」。</p></div>';
 }
 function dietCalcHTML() {
-  const kg = S.set.kg || 70, d = dietCalc(kg);
+  const kg = S.set.kg;
+  if (!kg) return '<p class="small muted">填上體重，就會算出每天和每餐的蛋白質、打球前後的碳水。</p>';
+  const d = dietCalc(kg), lift = S.set.days.indexOf('lift') >= 0 || Object.keys(S.lift).length > 0;
   return '<div class="calc-out">' +
-    '<div><b>' + d.proDay[0] + '–' + d.proDay[1] + ' 公克</b><span>每天的蛋白質</span></div>' +
+    (lift ? '<div><b>約 ' + Math.round(kg * 1.6) + ' 公克</b><span>有在練增肌：每天的蛋白質（每公斤 1.6 公克）</span></div>' : '<div><b>' + d.proDay[0] + '–' + d.proDay[1] + ' 公克</b><span>每天的蛋白質</span></div>') +
     '<div><b>' + d.proMeal[0] + '–' + d.proMeal[1] + ' 公克</b><span>每餐的蛋白質</span></div>' +
     '<div><b>' + d.carbPre[0] + '–' + d.carbPre[1] + ' 公克</b><span>打球前 1–2 小時的碳水</span></div>' +
     '<div><b>' + d.carbPost[0] + '–' + d.carbPost[1] + ' 公克</b><span>連續比賽時，打完那一餐的碳水</span></div></div>';
 }
 function dietHTML() {
   return '<section class="calc"><h2 class="h-sec">依體重試算</h2>' +
-    '<div class="field" style="max-width:220px"><label for="kg">體重（公斤）</label><input class="inp" id="kg" type="number" inputmode="decimal" min="30" max="200" step="0.5" value="' + (S.set.kg || 70) + '" data-inp="kg"></div>' +
+    '<div class="field" style="max-width:220px"><label for="kg">體重（公斤）</label><input class="inp" id="kg" type="number" inputmode="decimal" min="30" max="200" step="0.5" value="' + (S.set.kg || '') + '" placeholder="例如 70" data-inp="kg"></div>' +
     '<div id="calcOut">' + dietCalcHTML() + '</div>' +
-    '<p class="small muted">' + (S.set.kg ? '' : '先用 70 公斤示範，輸入你的體重就會換算。') + '數字是規律運動成人的一般參考範圍。平常打完球，照正常的一餐吃就夠了；一天打兩場或隔天還要比賽，才需要刻意把碳水補到最後一格的量。</p></section>' +
+    '<p class="small muted">' + '數字是規律運動成人的一般參考範圍。平常打完球，照正常的一餐吃就夠了；一天打兩場或隔天還要比賽，才需要刻意把碳水補到最後一格的量。</p></section>' +
     '<article class="kb">' + learnHTML(DIET_HTML) + '</article>';
+}
+
+function bakLine() {
+  if (!S.bak) return '<b class="bak-old">還沒有備份過。</b>';
+  const n = Math.round((parseYmd(todayStr()) - parseYmd(S.bak)) / 864e5);
+  const t = '上次備份：' + fmtMD(parseYmd(S.bak)) + (n > 0 ? '（' + n + ' 天前）' : '（今天）') + '。';
+  return n > 30 ? '<b class="bak-old">' + t + '超過一個月了，建議再備份一次。</b>' : t;
 }
 
 /* ---------- 知識 ---------- */
@@ -359,7 +372,7 @@ function viewLog() {
     '<button class="btn sm ghost" type="button" data-act="tests" data-k="">輸入檢測</button></div>' + testsTableHTML() + '</section>';
 
   html += '<section class="stack"><h2 class="h-sec">設定與備份</h2><div class="panel pad stack">' +
-    '<p class="small muted">所有資料只存在這台裝置的瀏覽器裡，不會上傳。換手機或清除瀏覽資料前，先備份。</p>' +
+    '<p class="small muted">所有資料只存在這台裝置的瀏覽器裡，不會上傳。換手機或清除瀏覽資料前，先備份。' + bakLine() + '</p>' +
     '<div class="btn-row"><button class="btn sm ghost" type="button" data-act="settings">程度與每週安排</button>' +
     '<button class="btn sm ghost" type="button" data-act="backup">備份</button>' +
     '<button class="btn sm ghost" type="button" data-act="restore">還原</button>' +
