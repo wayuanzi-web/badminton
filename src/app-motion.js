@@ -25,12 +25,12 @@ function motionHTML(id, opt) {
   if (v && !opt.flat) return mo3HTML(id, alt, v, opt);
   return motion2HTML(id, opt);
 }
-const MO3_CR = '人體：BodyParts3D © DBCLS（CC BY 4.0）';
+const MO3_CR = '人體：BodyParts3D © DBCLS（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>），本 App 改作成動畫';
 function mo3HTML(id, alt, v, opt) {
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const name = typeof EX !== 'undefined' && EX[id] ? EX[id].n : '', src = 'mo3d/' + alt;
   return '<figure class="mo3' + (opt.small ? ' sm' : '') + '" data-mo3="' + alt + '" data-id="' + id + '" data-eq="' + esc(opt.eq || '') + '" data-play="' + (reduce ? '0' : '1') + '">' +
-    '<div class="mo3-box"><video muted playsinline loop preload="auto"' + (reduce ? '' : ' autoplay') + ' poster="' + src + '.jpg" aria-label="' + esc('3D 動作示範影片' + (name ? '：' + name : '')) + '">' +
+    '<div class="mo3-box"><video muted playsinline loop preload="metadata"' + (reduce ? '' : ' autoplay') + ' poster="' + src + '.jpg" aria-label="' + esc('3D 動作示範影片' + (name ? '：' + name : '')) + '">' +
     '<source src="' + src + '.mp4" type="video/mp4"><source src="' + src + '.webm" type="video/webm"></video></div>' +
     '<figcaption><button type="button" class="mo-btn" data-act="mo3Toggle" aria-label="' + (reduce ? '播放示範' : '暫停示範') + '">' + (reduce ? '▶' : 'Ⅱ') + '</button>' +
     '<span class="mo-cue" aria-hidden="true">' + esc((v.q[0] && v.q[0][1]) || '') + '</span><span class="mo-tempo">' + esc(v.t || '') + '</span></figcaption>' +

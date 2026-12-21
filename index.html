@@ -7,7 +7,7 @@
 <meta name="description" content="羽球 12 週訓練計畫、日常菜單、規則與技術知識、計時與計分工具。資料只存在你的裝置。">
 <meta name="theme-color" content="#f2f5f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1411" media="(prefers-color-scheme: dark)">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://wayuanzi-web.github.io/badminton/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website">
@@ -818,6 +818,13 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .an3d-v canvas { width: 100%; height: auto; display: block; }
 .an-credit { flex-basis: 100%; text-align: center; font-size: 11px; color: var(--ink-3, var(--ink-2)); }
 .an-credit a { color: inherit; }
+
+/* 有新版本的常駐提示 */
+.upd-bar { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); z-index: 120; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 600; box-shadow: var(--shadow); }
+.upd-bar .btn { min-height: 36px; }
+.credits summary { cursor: pointer; }
+.credits ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--ink-2); }
+.mo3-cr a { color: inherit; }
 
 </style>
 </head>
@@ -2343,6 +2350,8 @@ const { LEVELS, SESS, PHASES, LOADS, PLAN_WEEKS, MENUS, MENU_ORDER, TESTS, TEST_
    {{court}}、{{svc}} 會換成球場圖；{{yt:搜尋字|顯示文字}} 會換成影片搜尋連結
    規則查核日期：2026-10-04
    ============================================================ */
+/* 2027/1/4（台灣時間）起 15 分制成為標準，表頭跟著日期換 */
+const SYS15_NOW = Date.now() >= Date.UTC(2027, 0, 3, 16);
 const LEARN = [
   {
     id: 'rules', n: '規則速查', sub: '計分、發球、站位、犯規',
@@ -2350,7 +2359,7 @@ const LEARN = [
 <h3>計分</h3>
 <p>比賽採三局兩勝、落地得分制：每一球不論誰發球，贏的一方得 1 分並取得發球權。</p>
 <div class="tbl-wrap"><table class="tbl">
-<thead><tr><td></td><th scope="col">21 分制（現行）</th><th scope="col">15 分制（2027/1/4 起）</th></tr></thead>
+<thead><tr><td></td><th scope="col">${SYS15_NOW ? '21 分制（替代制）' : '21 分制（現行）'}</th><th scope="col">${SYS15_NOW ? '15 分制（現行標準）' : '15 分制（2027/1/4 起）'}</th></tr></thead>
 <tbody>
 <tr><th scope="row">每局</th><td>先得 21 分</td><td>先得 15 分</td></tr>
 <tr><th scope="row">平分</th><td>20:20 起須領先 2 分</td><td>14:14 起須領先 2 分</td></tr>
@@ -2828,7 +2837,7 @@ const LEARN = [
 <tr><th scope="row">練前疼痛評分</th><td>參考阿基里斯腱病變復健研究的疼痛監測做法：練的時候痛在 5 分以內、隔天早上沒有更痛，可以繼續練；超過就減量。這個 App 對沒有醫師追蹤的一般球友取更保守的 3 分。</td></tr>
 <tr><th scope="row">發燒或胸悶就休息</th><td>運動醫學常用的「脖子原則」：只有流鼻水、鼻塞可以輕量活動；發燒、咳嗽、胸悶、全身痠痛就休息。</td></tr>
 <tr><th scope="row">睡不好就練輕量版</th><td>青少年運動員的研究發現，平均睡不到 8 小時，受傷風險約高 1.7 倍。</td></tr>
-<tr><th scope="row">開始前的健康自評</th><td>題目參考國際通用的運動前健康問卷 PAR-Q+；有任何一題答「是」，先請醫師評估。</td></tr>
+<tr><th scope="row">開始前的健康自評</th><td>題目由本 App 撰寫，涵蓋國際上運動前健康篩檢常問的面向（心血管、頭暈、慢性病、用藥、骨骼關節、懷孕）；有任何一題答「是」，先請醫師評估。</td></tr>
 <tr><th scope="row">一週練多少</th><td>世界衛生組織建議成人每週 150–300 分鐘中等強度活動，加上至少 2 天肌力訓練。這份計畫一般每週 3 堂，落在這個範圍內。</td></tr>
 </tbody></table></div>
 
@@ -4134,15 +4143,16 @@ const READY = {
   rest: { n: '今天休息', d: '發燒、喉嚨以下的感冒症狀、胸悶頭暈，或痛到 7 分以上，都不適合訓練。好好休息；胸痛、頭暈、腫脹變形或無法承重，請盡快就醫。症狀消失後，先從輕量版回來。' }
 };
 
-/* ---------- 健康自評（參考 PAR-Q+ 的一般健康問題） ---------- */
+/* ---------- 健康自評：本 App 自己撰寫的運動前健康問題（不是任何正式量表） ---------- */
 const SCREEN_Q = [
-  '醫師曾經說過你有心臟方面的問題或高血壓嗎？',
-  '休息、日常活動或運動的時候，會覺得胸口痛嗎？',
-  '過去 12 個月內，曾經因為頭暈失去平衡，或失去意識嗎？（運動時喘太急造成的頭暈不算）',
-  '醫師曾經診斷你有其他慢性病嗎？（心臟病、高血壓以外）',
-  '目前有在吃治療慢性病的處方藥嗎？',
-  '目前或過去 12 個月內，有骨骼、關節或肌腱的問題，運動之後會變嚴重嗎？',
-  '醫師曾經說過你只能在醫療監督下運動嗎？'
+  '醫師曾經告訴你，心臟有狀況或血壓偏高、需要追蹤嗎？',
+  '爬樓梯、快走或打球的時候，曾經胸悶、胸痛，或心跳突然亂跳嗎？',
+  '最近一年內，曾經突然頭暈到站不穩，或昏倒過嗎？（運動喘太急的頭暈不算）',
+  '有沒有糖尿病、氣喘、腎臟病這類需要長期看醫師的疾病？',
+  '目前固定在吃醫師開的藥嗎？',
+  '骨頭、關節、韌帶或肌腱有沒有舊傷，一運動就更痛或腫起來？',
+  '目前懷孕中，或生產後還不到 6 個月嗎？',
+  '醫師或治療師曾經提醒你，運動要限制強度或要有人在旁邊看著嗎？'
 ];
 
 /* ---------- 讀進來的資料一律先清洗 ---------- */
@@ -4163,7 +4173,7 @@ function cleanScreen(s) {
   const yes = Math.round(Number(s.yes));
   return { at: s.at, yes: isFinite(yes) ? Math.min(SCREEN_Q.length, Math.max(0, yes)) : 0 };
 }
-function cleanRead(r) { return { safety: !!(isObj(r) && r.safety) }; }
+function cleanRead(r) { return { safety: !!(isObj(r) && r.safety), hyOff: !!(isObj(r) && r.hyOff) }; }
 
 /* ---------- 訓練負荷：每次的分鐘數 × 自覺強度（session-RPE） ----------
    沒記強度的那一次用 5 分估算。這週和前四週的平均比，加得太快就提醒。 */
@@ -4371,7 +4381,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-20 3D 示範版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-21 第一批修正';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -4401,7 +4411,7 @@ function defaultStart() {
 function defaultState() {
   return {
     v: 2, setup: false,
-    set: { level: 1, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, kg: null, eq: 'none' },
+    set: { level: 0, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, kg: null, eq: 'none' },
     day: {},        // day[日期][課表代碼] = { ck: { '段落-項目': 1 } }
     over: {},       // over[日期] = 當天改做的課表代碼
     logs: [],       // { id, date, kind, title, min, rpe, note, result, score, sid }
@@ -4411,7 +4421,7 @@ function defaultState() {
     chk: {},        // chk[日期] = 練前自我檢查 { ill, pain, sleep, tired, res }
     screen: null,   // 健康自評 { at: 日期, yes: 答「是」的題數 }
     lift: {},       // lift[日期] = 增肌訓練每組的紀錄 { eq, ex: [{ x, sets: [{ w, r, rir, ok }], pain }] }
-    read: { safety: false }
+    read: { safety: false, hyOff: false }
   };
 }
 /* 不管來源是儲存空間還是貼上的備份，一律逐欄清洗，型別不對就用預設值 */
@@ -4436,7 +4446,7 @@ function normalize(s) {
     },
     day: cleanDays(s.day), over: cleanOver(s.over), logs: cleanLogs(s.logs), tests: cleanTests(s.tests), arch: cleanArch(s.arch),
     sb: { names: cleanNames(sb.names), mode: sb.mode === 'S' ? 'S' : 'D', first: Number(sb.first) === 1 ? 1 : 0 },
-    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read), lift: cleanLift(s.lift), bak: isYmd(s.bak) ? s.bak : null
+    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read), lift: cleanLift(s.lift), bak: isYmd(s.bak) ? s.bak : null, nag: isYmd(s.nag) ? s.nag : null
   };
 }
 const firstRead = store.read();
@@ -4716,15 +4726,21 @@ function beep(freq, ms, vol) {
 function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* 忽略 */ } }
 const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
 /* 有語音功能不代表有語音可用（有些瀏覽器沒有安裝任何語音） */
-function hasVoice() {
-  try { return canSpeak() && window.speechSynthesis.getVoices().length > 0; } catch (e) { return false; }
+/* 只用中文語音：只有英文語音的裝置會把中文唸成怪聲，這時改用提示音。台灣腔優先，其次香港、其他中文 */
+function zhVoice() {
+  try {
+    if (!canSpeak()) return null;
+    const vs = window.speechSynthesis.getVoices(), lg = v => String(v.lang || '').replace('_', '-').toLowerCase();
+    return vs.find(v => lg(v) === 'zh-tw') || vs.find(v => /^zh-(hant|hk|mo)/.test(lg(v))) || vs.find(v => /^(zh|cmn)\b/.test(lg(v))) || null;
+  } catch (e) { return null; }
 }
+function hasVoice() { return !!zhVoice(); }
 /* 回傳 false 表示沒有說出口，呼叫端要自己用提示音補上 */
 function speak(text, onFail) {
   if (!S.set.voice || !hasVoice()) return false;
   try {
-    const u = new window.SpeechSynthesisUtterance(text);
-    u.lang = 'zh-TW'; u.rate = 1.15;
+    const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
+    u.lang = v && v.lang ? v.lang : 'zh-TW'; if (v) u.voice = v; u.rate = 1.15;
     if (onFail) u.onerror = ev => { if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') onFail(); };
     window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     return true;
@@ -4934,12 +4950,12 @@ function motionHTML(id, opt) {
   if (v && !opt.flat) return mo3HTML(id, alt, v, opt);
   return motion2HTML(id, opt);
 }
-const MO3_CR = '人體：BodyParts3D © DBCLS（CC BY 4.0）';
+const MO3_CR = '人體：BodyParts3D © DBCLS（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>），本 App 改作成動畫';
 function mo3HTML(id, alt, v, opt) {
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const name = typeof EX !== 'undefined' && EX[id] ? EX[id].n : '', src = 'mo3d/' + alt;
   return '<figure class="mo3' + (opt.small ? ' sm' : '') + '" data-mo3="' + alt + '" data-id="' + id + '" data-eq="' + esc(opt.eq || '') + '" data-play="' + (reduce ? '0' : '1') + '">' +
-    '<div class="mo3-box"><video muted playsinline loop preload="auto"' + (reduce ? '' : ' autoplay') + ' poster="' + src + '.jpg" aria-label="' + esc('3D 動作示範影片' + (name ? '：' + name : '')) + '">' +
+    '<div class="mo3-box"><video muted playsinline loop preload="metadata"' + (reduce ? '' : ' autoplay') + ' poster="' + src + '.jpg" aria-label="' + esc('3D 動作示範影片' + (name ? '：' + name : '')) + '">' +
     '<source src="' + src + '.mp4" type="video/mp4"><source src="' + src + '.webm" type="video/webm"></video></div>' +
     '<figcaption><button type="button" class="mo-btn" data-act="mo3Toggle" aria-label="' + (reduce ? '播放示範' : '暫停示範') + '">' + (reduce ? '▶' : 'Ⅱ') + '</button>' +
     '<span class="mo-cue" aria-hidden="true">' + esc((v.q[0] && v.q[0][1]) || '') + '</span><span class="mo-tempo">' + esc(v.t || '') + '</span></figcaption>' +
@@ -5216,6 +5232,14 @@ function viewToday() {
   const fresh = !S.setup && !S.logs.length && !Object.keys(S.lift).length;
   const extras = ti => hyPromoHTML(ti) + (fresh ? '' : gameCardHTML());
   let hint = '';
+  /* 每週提醒一次備份：有紀錄、超過 7 天沒備份，而且這週還沒按過「這週先不用」 */
+  if (S.setup || S.logs.length) {
+    const ago = d => (d ? Math.round((parseYmd(todayStr()) - parseYmd(d)) / 864e5) : 999);
+    if (S.logs.length + Object.keys(S.lift).length > 0 && ago(S.bak) >= 7 && ago(S.nag) >= 7) {
+      hint = '<div class="note-box"><div><b>備份一下紀錄</b><span>紀錄只存在這台裝置上，' + (S.bak ? '上次備份是 ' + ago(S.bak) + ' 天前' : '還沒有備份過') + '。存一份到雲端硬碟或傳給自己，換手機也拿得回來。</span>' +
+        '<div class="btn-row"><button class="btn sm" type="button" data-act="backup">備份</button><button class="btn sm ghost" type="button" data-act="nagOff">這週先不用</button></div></div></div>';
+    }
+  }
   if (!S.setup && !UI.hintOff) {
     if (onWeb() && !inApp() && !UI.instOff && inWebView()) {
       /* 從 LINE 等 App 點連結進來：這裡裝不了，資料也和手機瀏覽器的分開，先請使用者換到瀏覽器 */
@@ -5302,7 +5326,8 @@ function viewPlan() {
   const c = S.set.days.filter(k => k === 'court').length, o = S.set.days.filter(k => k === 'off').length, lf = S.set.days.filter(k => k === 'lift').length;
   let html = '<div class="head"><div><h1 class="h-page">12 週計畫</h1>' +
     '<p class="muted small">' + LEVELS[lv].n + '，每週場上 ' + c + ' 天、場外 ' + o + ' 天' + (lf ? '、重訓 ' + lf + ' 天' : '') + '。' + fmtMD(start) + ' 開始，' + fmtMD(addDays(start, PLAN_WEEKS * 7 - 1)) + ' 結束。</p></div>' +
-    '<button class="btn sm ghost" type="button" data-act="settings">調整</button></div>';
+    '<div class="btn-row"><button class="btn sm ghost" type="button" data-act="settings">調整</button>' +
+    (STANDALONE ? '<button class="btn sm ghost" type="button" data-act="ics">加到行事曆</button>' : '') + '</div></div>';
 
   html += '<div class="phases">' + PHASES.map((ph, pi) => {
     const cells = [0, 1, 2, 3].map(k => {
@@ -5436,19 +5461,19 @@ function viewLog() {
   html += gameCardHTML() + alertsHTML();
   html += '<div class="tiles">' +
     '<div class="tile"><span>本週訓練</span><b>' + cur.count + '<small>次</small></b></div>' +
-    '<div class="tile"><span>本週時間</span><b>' + (cur.court + cur.off) + '<small>分鐘</small></b></div>' +
+    '<div class="tile"><span>本週時間</span><b>' + (cur.court + cur.off + cur.lift) + '<small>分鐘</small></b></div>' +
     '<div class="tile"><span>連續有練的週數</span><b>' + streak + '<small>週</small></b></div>' +
     '<div class="tile"><span>累計時間</span><b>' + (hrs >= 10 ? Math.round(hrs) : Math.round(hrs * 10) / 10) + '<small>小時</small></b></div></div>';
 
   if (S.logs.length) {
-    const any = ser.some(s => s.court + s.off > 0);
+    const any = ser.some(s => s.court + s.off + s.lift > 0);
     html += '<section class="chart" id="chart"><div class="chart-h"><b>近 8 週的訓練時間（分鐘）</b>' +
       (any ? '<button class="btn sm quiet" type="button" data-act="chartTable">' + (UI.chartTable ? '看圖表' : '看表格') + '</button>' : '') + '</div>';
     if (!any) {
       html += '<div class="empty"><p>最近 8 週沒有紀錄。</p></div>';
     } else if (UI.chartTable) {
-      html += TBL_WRAP + '<table class="tbl num-r"><thead><tr><th scope="col">週（週一起）</th><th scope="col">場上</th><th scope="col">場外</th><th scope="col">合計</th></tr></thead><tbody>' +
-        ser.map(s => '<tr><th scope="row">' + fmtMD(parseYmd(s.mon)) + '</th><td>' + s.court + '</td><td>' + s.off + '</td><td>' + (s.court + s.off) + '</td></tr>').join('') + '</tbody></table></div>';
+      html += TBL_WRAP + '<table class="tbl num-r"><thead><tr><th scope="col">週（週一起）</th><th scope="col">場上</th><th scope="col">場外</th><th scope="col">重訓</th><th scope="col">合計</th></tr></thead><tbody>' +
+        ser.map(s => '<tr><th scope="row">' + fmtMD(parseYmd(s.mon)) + '</th><td>' + s.court + '</td><td>' + s.off + '</td><td>' + s.lift + '</td><td>' + (s.court + s.off + s.lift) + '</td></tr>').join('') + '</tbody></table></div>';
     } else {
       html += '<div class="chart-legend"><span><i class="lg-court"></i>場上（含比賽）</span><span><i class="lg-off"></i>場外</span><span><i class="lg-lift"></i>重訓</span></div><div id="chartPlot"></div>';
     }
@@ -5662,7 +5687,7 @@ function chkSave(d) {
 /* ---------- 健康自評 ---------- */
 function openScreen() {
   const ans = SCREEN_Q.map(() => null);
-  const body = '<div class="form"><p class="small muted">運動前的一般健康問題，參考國際通用的 PAR-Q+ 問卷。答案只存在這台裝置，只記錄答「是」的題數。</p>' +
+  const body = '<div class="form"><p class="small muted">開始訓練前的一般健康問題，由本 App 撰寫，不是醫療診斷。答案只存在這台裝置，只記錄答「是」的題數。</p>' +
     SCREEN_Q.map((q, i) => '<div class="field"><span class="lbl" id="l-sq' + i + '">' + (i + 1) + '. ' + esc(q) + '</span><div class="seg wide" role="group" aria-labelledby="l-sq' + i + '">' +
       ['否', '是'].map((o, v) => '<button type="button" data-act="sqPick" data-i="' + i + '" data-v="' + v + '" aria-pressed="false">' + o + '</button>').join('') + '</div></div>').join('') + '</div>';
   const d = openSheet({ title: '健康自評', body, foot: '<button class="btn" type="button" data-act="sqSave">完成</button>' });
@@ -5677,7 +5702,7 @@ function sqSave(d) {
   save();
   setSheetBody(d, yes
     ? '<div class="ready-res warn"><b>有 ' + yes + ' 題答「是」</b><p>開始高強度訓練前，先請醫師（或醫師轉介的物理治療師）評估，告訴他你要做的訓練。評估之前用入門程度，自覺強度保持在 5 分以下，暖身做足。</p></div>'
-    : '<div class="ready-res"><b>7 題都是「否」</b><p>可以放心從計畫開始。一樣從暖身做起、運動量慢慢加；身體狀況有變化，再回來重做一次。</p></div>');
+    : '<div class="ready-res"><b>' + SCREEN_Q.length + ' 題都是「否」</b><p>可以放心從計畫開始。一樣從暖身做起、運動量慢慢加；身體狀況有變化，再回來重做一次。</p></div>');
   const f = $('.sheet-f', d); if (f) f.innerHTML = '<button class="btn" type="button" data-act="close">好</button>';
   focusIn(d, '.sheet-f .btn');
   render(true);
@@ -5946,7 +5971,7 @@ function clStart(st) {
     if (s < c.sets) seq.push({ ph: 'setrest', dur: c.setRest, set: s });
   }
   audioCtx(); wakeOn();
-  if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置目前沒有可用的語音，改用提示音');
+  if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置沒有中文語音，改用提示音');
   speak('準備');                                  // 在按下按鈕的當下先說一次，之後的語音才不會被手機擋掉
   setSheetBody(st.d, '<div class="caller"><div class="caller-court" id="clCourt"></div>' +
     '<div class="caller-now" aria-live="off"><b id="clNow"></b><span id="clCnt"></span></div>' +
@@ -6153,6 +6178,8 @@ function hyPromoHTML(ti) {
   if (ti.sid === HY_SID) return '';
   const lift = [];
   S.set.days.forEach((k, i) => { if (k === 'lift') lift.push(i); });
+  /* 沒排重訓日的人：剛開始用（練不到 3 次）或按過「不用了」就不推，先把基本課練起來 */
+  if (!lift.length && !Object.keys(S.lift).length && (S.read.hyOff || S.logs.length < 3)) return '';
   const res = ti.chk ? ti.chk.res : null, blocked = res === 'recover' || res === 'rest';
   let txt;
   if (!lift.length) txt = '一週兩次全身增肌。訓練模式用語音帶你一組一組做，記重量、次數和餘力，下次自動建議加重或多做 1 下。到設定把兩天設成「重訓」，或今天先試一次。';
@@ -6164,6 +6191,7 @@ function hyPromoHTML(ti) {
   return '<div class="note-box hy"><div><b>增肌訓練</b><span>' + esc(txt) + '</span>' + (warn.length ? '<span class="hy-warn">' + warn.map(esc).join('<br>') + '</span>' : '') + '<div class="btn-row">' +
     (blocked ? '' : '<button class="btn sm" type="button" data-act="do" data-sid="' + HY_SID + '">今天改練增肌</button>') +
     (lift.length ? '<button class="btn sm ghost" type="button" data-act="preview" data-sid="' + HY_SID + '">看增肌課表</button>' : '<button class="btn sm ghost" type="button" data-act="settings">排重訓日與器材</button>') +
+    (lift.length || Object.keys(S.lift).length ? '' : '<button class="btn sm quiet" type="button" data-act="hyOff">不用了</button>') +
     '</div></div></div>';
 }
 
@@ -6480,6 +6508,7 @@ function woSetR(n) {
   $$('[data-act="woRep"]', WO.d).forEach(b => b.setAttribute('aria-pressed', String(+b.getAttribute('data-v') === WO.r)));
 }
 const WO_ACT = {
+  hyOff: () => { S.read.hyOff = true; save(); render(true); toast('增肌介紹收起來了，之後在「工具」的「增肌訓練」或設定排重訓日都還找得到。'); },
   woStart: () => woStart(),
   woWarm: () => {
     if (!WO) return;
@@ -6803,7 +6832,7 @@ function settingsBody() {
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
-    installHTML() + shareHTML() + '<p class="small muted">版本 ' + APP_VER + '</p></div>';
+    installHTML() + shareHTML() + creditsHTML() + '<p class="small muted">版本 ' + APP_VER + '</p></div>';
 }
 
 /* 裝到主畫面：Android 和桌機的 Chrome、Edge 會給一個事件，按鈕可以直接跳出安裝視窗；其他瀏覽器只能用文字說明 */
@@ -6825,6 +6854,19 @@ function shareHTML() {
     '<span class="small muted">對方不用註冊，點開連結就能用。每個人的紀錄只存在自己的手機裡，互相看不到。</span>' +
     '<input class="inp" id="s-share" type="text" readonly value="' + esc(shareUrl()) + '">' +
     '<div><button class="btn sm ghost" type="button" data-act="share">分享連結</button></div></div>';
+}
+/* 授權與來源：所有外部素材集中列在這裡 */
+const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.zh-hant';
+function creditsHTML() {
+  const a = (u, t) => '<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>';
+  return '<details class="field credits"><summary class="lbl">授權與來源</summary><ul class="small">' +
+    '<li>3D 人體、肌肉圖與動作示範：BodyParts3D, © The Database Center for Life Science（DBCLS），' + a(CC_BY, 'CC BY 4.0') + ' 授權（' + a('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', '原始授權說明') + '）。本 App 加上骨架、姿勢、上色並算繪成圖片與影片，是改作的版本，與 DBCLS 無關。</li>' +
+    '<li>數字字型：Barlow Condensed，SIL Open Font License 1.1。</li>' +
+    '<li>動作說明裡的「示範影片」連到 YouTube，影片屬於各頻道作者，本 App 沒有收錄或轉載。</li>' +
+    '<li>訓練與安全建議的研究出處，列在「知識」的「安全訓練的依據」。</li>' +
+    '<li>健康自評的題目由本 App 撰寫，不是醫療診斷，也不是任何正式量表。</li>' +
+    '<li>App 裡的建議僅供一般運動參考，不能取代醫師、物理治療師或合格教練的評估。</li>' +
+    '</ul></details>';
 }
 function refreshInstall() {                                  // 設定面板開著時，安裝狀態一變就重畫
   const el = document.querySelector('dialog[open] #s-start'), d = el && el.closest('dialog');
@@ -6850,14 +6892,77 @@ function bkFileOff() {                                      // 平台說這裡�
   toast('這裡無法下載檔案，請改用複製備份文字');
 }
 function bkMark() { S.bak = todayStr(); save(); }
+/* 手機的分享選單可以直接把備份檔存到 iCloud、Google 雲端硬碟，或用 LINE、郵件傳給自己 */
+const bkShareFile = () => { try { return new File([JSON.stringify(S)], bkName(), { type: 'application/json' }); } catch (e) { return null; } };
+function bkCanShare() {
+  try { const f = STANDALONE && navigator.share && navigator.canShare && bkShareFile(); return !!(f && navigator.canShare({ files: [f] })); } catch (e) { return false; }
+}
 function openBackup() {
   const text = JSON.stringify(S);
   openSheet({
     title: '備份',
     body: '<div class="form"><p class="muted">把下面這段文字複製起來，貼到記事本或傳給自己。之後在「還原」貼回來，設定和紀錄就會回來。</p>' +
       '<div class="field"><label for="bk-text">備份文字</label><textarea class="inp" id="bk-text" readonly rows="6">' + esc(text) + '</textarea></div></div>',
-    foot: '<button class="btn" type="button" data-act="bkCopy">複製備份文字</button>' + (STANDALONE || DL ? BK_FILE_BTN : '')
+    foot: (bkCanShare() ? '<button class="btn" type="button" data-act="bkShare">存到雲端或傳給自己</button>' : '') +
+      '<button class="btn' + (bkCanShare() ? ' ghost' : '') + '" type="button" data-act="bkCopy">複製備份文字</button>' + (STANDALONE || DL ? BK_FILE_BTN : '')
   });
+}
+/* ---------- 匯出行事曆：把剩下的計畫日排進手機行事曆，當天早上 8 點提醒 ---------- */
+function icsText() {
+  const lv = S.set.level, start = parseYmd(S.set.start), end = addDays(start, PLAN_WEEKS * 7 - 1);
+  const t0 = now(), from = dayDiff(start, t0) > 0 ? t0 : start;
+  const esc2 = v => String(v).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const fold = line => {                                   // 每行不超過 75 位元組（中文一字 3 位元組）
+    const out = []; let cur = '', n = 0;
+    for (const ch of line) {
+      const c = ch.codePointAt(0), b = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+      if (n + b > 73) { out.push(cur); cur = ' '; n = 1; }
+      cur += ch; n += b;
+    }
+    out.push(cur); return out.join('\r\n');
+  };
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), url = shareUrl();
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//badminton-handbook//zh-TW', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:羽球訓練計畫'];
+  let n = 0;
+  for (let dt = new Date(from.getFullYear(), from.getMonth(), from.getDate()); dayDiff(dt, end) >= 0; dt = addDays(dt, 1)) {
+    const ds = ymd(dt), w = weekIndex(ds, S.set.start), e = weekSchedule(S.set.days, w)[dow(dt)];
+    const sess = e.sid ? getSession(e.sid) : null;
+    if (!sess) continue;
+    const min = sessionMinutes(sess, lv, ctxFactor(e.sid, w)), d2 = ymd(addDays(dt, 1)).replace(/-/g, '');
+    L.push('BEGIN:VEVENT', 'UID:' + ds + '-' + e.sid + '@badminton-handbook', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + ds.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + d2,
+      fold('SUMMARY:' + esc2('羽球 ' + kindLabel(e.kind) + '：' + sess.n)),
+      fold('DESCRIPTION:' + esc2('第 ' + (w + 1) + ' 週，約 ' + min + ' 分鐘。' + (sess.goal || '') + (url ? '\n打開 App：' + url : ''))),
+      'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2('今天練：' + sess.n), 'TRIGGER:PT8H', 'END:VALARM', 'END:VEVENT');
+    n++;
+  }
+  L.push('END:VCALENDAR');
+  return { text: L.join('\r\n') + '\r\n', n };
+}
+function icsExport() {
+  const r = icsText();
+  if (!r.n) { toast('計畫裡已經沒有接下來的訓練日'); return; }
+  const name = 'badminton-plan.ics';
+  let f = null;
+  try { f = new File([r.text], name, { type: 'text/calendar' }); } catch (e) { f = null; }
+  /* 手機：交給分享選單，選「行事曆」或存到檔案；電腦：直接下載，點兩下就會匯入 */
+  try {
+    if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      navigator.share({ files: [f], title: '羽球訓練計畫' }).then(() => toast('已匯出 ' + r.n + ' 天的訓練'), e => { if (!e || e.name !== 'AbortError') icsDownload(r, name); });
+      return;
+    }
+  } catch (e) { /* 改用下載 */ }
+  icsDownload(r, name);
+}
+function icsDownload(r, name) {
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([r.text], { type: 'text/calendar' }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('已下載 ' + r.n + ' 天的訓練，打開檔案就會加進行事曆');
+  } catch (e) { toast('無法匯出行事曆'); }
 }
 const RESCUE = {};
 function rescueHTML() {
@@ -7017,6 +7122,13 @@ const ACT = {
     if (!armed(el, '再按一次，清除全部')) return;
     S = defaultState(); GS = null; save(); UI.planWeek = null; SBG = null; render(); toast('資料已清除');
   },
+  ics: () => icsExport(),
+  nagOff: () => { S.nag = todayStr(); save(); render(true); },
+  bkShare: () => {
+    const f = bkShareFile();
+    if (!f) return;
+    navigator.share({ files: [f], title: '羽球訓練手冊備份' }).then(() => { bkMark(); toast('備份已存好'); render(true); }, e => { if (!e || e.name !== 'AbortError') toast('沒辦法分享，請改用下載或複製'); });
+  },
   bkCopy: el => {
     const ta = $('#bk-text', el.closest('dialog'));
     const fallback = () => { ta.focus(); ta.select(); toast('已選取文字，請按複製'); };
@@ -7175,6 +7287,27 @@ document.addEventListener('focusout', e => {
 window.addEventListener('pagehide', () => mirror.flush());
 let rsT = null;
 window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (UI.tab === 'log') drawChart(); }, 150); });
+/* ---------- 新版本：回到前景時檢查；下載好了就在畫面上方常駐提示，不在訓練中、沒開面板時直接換新 ---------- */
+const UPD = { reg: null, at: 0, ready: false };
+function updCheck(force) {
+  if (!UPD.reg || (!force && Date.now() - UPD.at < 10 * 60 * 1000)) return;
+  UPD.at = Date.now();
+  try { UPD.reg.update().catch(() => {}); } catch (e) { /* 忽略 */ }
+}
+const updBusy = () => !!(WO || document.querySelector('dialog[open]'));
+function updBar() {
+  if (!UPD.ready || $('#updBar')) return;
+  const b = document.createElement('div');
+  b.id = 'updBar'; b.className = 'upd-bar'; b.setAttribute('role', 'status');
+  b.innerHTML = '<span>有新版本</span><button class="btn sm" type="button" data-act="reload">更新</button>';
+  document.body.appendChild(b);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (UPD.ready && !updBusy()) { ACT.reload(); return; }       // 新版已經下載好、又沒在用：回到前景時直接換新
+    updCheck(false);
+  }
+});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { mirror.flush(); return; }     // 切到背景前，把還沒寫的第二份備份寫完
   if (wakeWant) wakeReq();                               // 切回來時螢幕恆亮已經被系統收回，計時中就再要一次
@@ -7198,8 +7331,10 @@ function init() {
       const secure = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
       if (secure && 'serviceWorker' in navigator) {
         const had = !!navigator.serviceWorker.controller;            // 第一次安裝不用提示，換新版才提示
-        navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('新版本已經下載好', { label: '重新載入', act: 'reload' }, 20000); });
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { UPD.ready = true; updBar(); } });
+        navigator.serviceWorker.register('sw.js').then(r => { UPD.reg = r; UPD.at = Date.now(); }).catch(() => {});
+        /* 主畫面 App 從背景切回來不會重新檢查新版，所以自己每 30 分鐘問一次 */
+        setInterval(() => updCheck(true), 30 * 60 * 1000);
       }
     } catch (e) { /* 忽略 */ }
     /* 從主畫面開啟時，請瀏覽器把這個 App 的資料列為不要自動清除（紀錄只存在這台裝置上） */

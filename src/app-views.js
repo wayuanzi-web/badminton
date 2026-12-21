@@ -112,6 +112,14 @@ function viewToday() {
   const fresh = !S.setup && !S.logs.length && !Object.keys(S.lift).length;
   const extras = ti => hyPromoHTML(ti) + (fresh ? '' : gameCardHTML());
   let hint = '';
+  /* 每週提醒一次備份：有紀錄、超過 7 天沒備份，而且這週還沒按過「這週先不用」 */
+  if (S.setup || S.logs.length) {
+    const ago = d => (d ? Math.round((parseYmd(todayStr()) - parseYmd(d)) / 864e5) : 999);
+    if (S.logs.length + Object.keys(S.lift).length > 0 && ago(S.bak) >= 7 && ago(S.nag) >= 7) {
+      hint = '<div class="note-box"><div><b>備份一下紀錄</b><span>紀錄只存在這台裝置上，' + (S.bak ? '上次備份是 ' + ago(S.bak) + ' 天前' : '還沒有備份過') + '。存一份到雲端硬碟或傳給自己，換手機也拿得回來。</span>' +
+        '<div class="btn-row"><button class="btn sm" type="button" data-act="backup">備份</button><button class="btn sm ghost" type="button" data-act="nagOff">這週先不用</button></div></div></div>';
+    }
+  }
   if (!S.setup && !UI.hintOff) {
     if (onWeb() && !inApp() && !UI.instOff && inWebView()) {
       /* 從 LINE 等 App 點連結進來：這裡裝不了，資料也和手機瀏覽器的分開，先請使用者換到瀏覽器 */
@@ -198,7 +206,8 @@ function viewPlan() {
   const c = S.set.days.filter(k => k === 'court').length, o = S.set.days.filter(k => k === 'off').length, lf = S.set.days.filter(k => k === 'lift').length;
   let html = '<div class="head"><div><h1 class="h-page">12 週計畫</h1>' +
     '<p class="muted small">' + LEVELS[lv].n + '，每週場上 ' + c + ' 天、場外 ' + o + ' 天' + (lf ? '、重訓 ' + lf + ' 天' : '') + '。' + fmtMD(start) + ' 開始，' + fmtMD(addDays(start, PLAN_WEEKS * 7 - 1)) + ' 結束。</p></div>' +
-    '<button class="btn sm ghost" type="button" data-act="settings">調整</button></div>';
+    '<div class="btn-row"><button class="btn sm ghost" type="button" data-act="settings">調整</button>' +
+    (STANDALONE ? '<button class="btn sm ghost" type="button" data-act="ics">加到行事曆</button>' : '') + '</div></div>';
 
   html += '<div class="phases">' + PHASES.map((ph, pi) => {
     const cells = [0, 1, 2, 3].map(k => {
@@ -332,19 +341,19 @@ function viewLog() {
   html += gameCardHTML() + alertsHTML();
   html += '<div class="tiles">' +
     '<div class="tile"><span>本週訓練</span><b>' + cur.count + '<small>次</small></b></div>' +
-    '<div class="tile"><span>本週時間</span><b>' + (cur.court + cur.off) + '<small>分鐘</small></b></div>' +
+    '<div class="tile"><span>本週時間</span><b>' + (cur.court + cur.off + cur.lift) + '<small>分鐘</small></b></div>' +
     '<div class="tile"><span>連續有練的週數</span><b>' + streak + '<small>週</small></b></div>' +
     '<div class="tile"><span>累計時間</span><b>' + (hrs >= 10 ? Math.round(hrs) : Math.round(hrs * 10) / 10) + '<small>小時</small></b></div></div>';
 
   if (S.logs.length) {
-    const any = ser.some(s => s.court + s.off > 0);
+    const any = ser.some(s => s.court + s.off + s.lift > 0);
     html += '<section class="chart" id="chart"><div class="chart-h"><b>近 8 週的訓練時間（分鐘）</b>' +
       (any ? '<button class="btn sm quiet" type="button" data-act="chartTable">' + (UI.chartTable ? '看圖表' : '看表格') + '</button>' : '') + '</div>';
     if (!any) {
       html += '<div class="empty"><p>最近 8 週沒有紀錄。</p></div>';
     } else if (UI.chartTable) {
-      html += TBL_WRAP + '<table class="tbl num-r"><thead><tr><th scope="col">週（週一起）</th><th scope="col">場上</th><th scope="col">場外</th><th scope="col">合計</th></tr></thead><tbody>' +
-        ser.map(s => '<tr><th scope="row">' + fmtMD(parseYmd(s.mon)) + '</th><td>' + s.court + '</td><td>' + s.off + '</td><td>' + (s.court + s.off) + '</td></tr>').join('') + '</tbody></table></div>';
+      html += TBL_WRAP + '<table class="tbl num-r"><thead><tr><th scope="col">週（週一起）</th><th scope="col">場上</th><th scope="col">場外</th><th scope="col">重訓</th><th scope="col">合計</th></tr></thead><tbody>' +
+        ser.map(s => '<tr><th scope="row">' + fmtMD(parseYmd(s.mon)) + '</th><td>' + s.court + '</td><td>' + s.off + '</td><td>' + s.lift + '</td><td>' + (s.court + s.off + s.lift) + '</td></tr>').join('') + '</tbody></table></div>';
     } else {
       html += '<div class="chart-legend"><span><i class="lg-court"></i>場上（含比賽）</span><span><i class="lg-off"></i>場外</span><span><i class="lg-lift"></i>重訓</span></div><div id="chartPlot"></div>';
     }

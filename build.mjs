@@ -54,7 +54,7 @@ const site = '<!doctype html>\n<html lang="zh-Hant-TW">\n<head>\n<meta charset="
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
   '<title>' + TITLE + '</title>\n<meta name="description" content="' + DESC + '">\n' +
   '<meta name="theme-color" content="#f2f5f1" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#0d1411" media="(prefers-color-scheme: dark)">\n' +
-  '<meta name="robots" content="noindex">\n' +                    // 自己用的工具，不需要被搜尋引擎收錄
+  (BASE ? '<link rel="canonical" href="' + BASE + '">\n' : '') +   // 開放搜尋引擎收錄
   /* 頁面只能載入和連線到自己的網址（GitHub Pages 不能設定標頭，所以寫在頁面裡）；連出去的連結不帶來源網址 */
   '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">\n<meta name="referrer" content="no-referrer">\n' +
   '<meta property="og:type" content="website">\n<meta property="og:title" content="' + TITLE + '">\n<meta property="og:description" content="' + OG_DESC + '">\n' +
@@ -109,6 +109,29 @@ self.addEventListener('install', e => {
     .then(() => self.skipWaiting()));
 });
 
+/* 3D 示範影片和封面：看過就存起來，下次和離線都從這裡播（不跟著版本清掉）。
+   影片播放會送分段請求（Range），從快取回應時要自己切出那一段，iPhone 才播得出來 */
+const MEDIA = 'badminton-media-v1', MEDIA_MAX = 220;
+const isMedia = f => /^mo3d\\/[a-z0-9_]+\\.(mp4|webm|jpg)$/.test(f);
+const ranged = (req, res) => {
+  const m = /^bytes=(\\d+)-(\\d*)$/.exec(req.headers.get('range') || '');
+  if (!m) return Promise.resolve(res);
+  return res.blob().then(b => {
+    const a = +m[1], z = m[2] ? Math.min(+m[2], b.size - 1) : b.size - 1;
+    if (a >= b.size || a > z) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + b.size } });
+    return new Response(b.slice(a, z + 1, res.headers.get('content-type') || ''), { status: 206, statusText: 'Partial Content', headers: {
+      'Content-Type': res.headers.get('content-type') || '', 'Content-Range': 'bytes ' + a + '-' + z + '/' + b.size, 'Content-Length': String(z - a + 1), 'Accept-Ranges': 'bytes' } });
+  });
+};
+const trim = c => c.keys().then(ks => (ks.length > MEDIA_MAX ? Promise.all(ks.slice(0, ks.length - MEDIA_MAX).map(k => c.delete(k))) : null));
+const media = (req, file) => caches.open(MEDIA).then(c => c.match(file).then(hit => {
+  if (hit) return ranged(req, hit);
+  return fetch(new Request(req.url, { credentials: 'same-origin' })).then(res => {
+    if (!res.ok || res.status !== 200) return res;
+    return c.put(file, res.clone()).then(() => trim(c)).catch(() => {}).then(() => ranged(req, res));
+  });
+}));
+
 self.addEventListener('activate', e => {
   /* 只清這個 App 自己的舊快取；同一個網域上如果還有別的 App，它們的快取不能動 */
   e.waitUntil(caches.keys()
@@ -120,6 +143,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(scope)) return;
   const file = req.url.slice(scope.length).split(/[?#]/)[0];
+  if (isMedia(file)) { e.respondWith(media(req, file).catch(() => fetch(req))); return; }
   const shell = file === '' || file === 'index.html';
   if (!shell && !FILES.includes(file)) return;         // 不是這個 App 的檔案：交還給瀏覽器
   const key = shell ? SHELL : file;

@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-20 3D 示範版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-21 第一批修正';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -41,7 +41,7 @@ function defaultStart() {
 function defaultState() {
   return {
     v: 2, setup: false,
-    set: { level: 1, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, kg: null, eq: 'none' },
+    set: { level: 0, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, kg: null, eq: 'none' },
     day: {},        // day[日期][課表代碼] = { ck: { '段落-項目': 1 } }
     over: {},       // over[日期] = 當天改做的課表代碼
     logs: [],       // { id, date, kind, title, min, rpe, note, result, score, sid }
@@ -51,7 +51,7 @@ function defaultState() {
     chk: {},        // chk[日期] = 練前自我檢查 { ill, pain, sleep, tired, res }
     screen: null,   // 健康自評 { at: 日期, yes: 答「是」的題數 }
     lift: {},       // lift[日期] = 增肌訓練每組的紀錄 { eq, ex: [{ x, sets: [{ w, r, rir, ok }], pain }] }
-    read: { safety: false }
+    read: { safety: false, hyOff: false }
   };
 }
 /* 不管來源是儲存空間還是貼上的備份，一律逐欄清洗，型別不對就用預設值 */
@@ -76,7 +76,7 @@ function normalize(s) {
     },
     day: cleanDays(s.day), over: cleanOver(s.over), logs: cleanLogs(s.logs), tests: cleanTests(s.tests), arch: cleanArch(s.arch),
     sb: { names: cleanNames(sb.names), mode: sb.mode === 'S' ? 'S' : 'D', first: Number(sb.first) === 1 ? 1 : 0 },
-    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read), lift: cleanLift(s.lift), bak: isYmd(s.bak) ? s.bak : null
+    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read), lift: cleanLift(s.lift), bak: isYmd(s.bak) ? s.bak : null, nag: isYmd(s.nag) ? s.nag : null
   };
 }
 const firstRead = store.read();
@@ -356,15 +356,21 @@ function beep(freq, ms, vol) {
 function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* 忽略 */ } }
 const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
 /* 有語音功能不代表有語音可用（有些瀏覽器沒有安裝任何語音） */
-function hasVoice() {
-  try { return canSpeak() && window.speechSynthesis.getVoices().length > 0; } catch (e) { return false; }
+/* 只用中文語音：只有英文語音的裝置會把中文唸成怪聲，這時改用提示音。台灣腔優先，其次香港、其他中文 */
+function zhVoice() {
+  try {
+    if (!canSpeak()) return null;
+    const vs = window.speechSynthesis.getVoices(), lg = v => String(v.lang || '').replace('_', '-').toLowerCase();
+    return vs.find(v => lg(v) === 'zh-tw') || vs.find(v => /^zh-(hant|hk|mo)/.test(lg(v))) || vs.find(v => /^(zh|cmn)\b/.test(lg(v))) || null;
+  } catch (e) { return null; }
 }
+function hasVoice() { return !!zhVoice(); }
 /* 回傳 false 表示沒有說出口，呼叫端要自己用提示音補上 */
 function speak(text, onFail) {
   if (!S.set.voice || !hasVoice()) return false;
   try {
-    const u = new window.SpeechSynthesisUtterance(text);
-    u.lang = 'zh-TW'; u.rate = 1.15;
+    const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
+    u.lang = v && v.lang ? v.lang : 'zh-TW'; if (v) u.voice = v; u.rate = 1.15;
     if (onFail) u.onerror = ev => { if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') onFail(); };
     window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     return true;

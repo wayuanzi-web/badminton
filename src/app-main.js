@@ -232,7 +232,7 @@ function settingsBody() {
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
-    installHTML() + shareHTML() + '<p class="small muted">版本 ' + APP_VER + '</p></div>';
+    installHTML() + shareHTML() + creditsHTML() + '<p class="small muted">版本 ' + APP_VER + '</p></div>';
 }
 
 /* 裝到主畫面：Android 和桌機的 Chrome、Edge 會給一個事件，按鈕可以直接跳出安裝視窗；其他瀏覽器只能用文字說明 */
@@ -254,6 +254,19 @@ function shareHTML() {
     '<span class="small muted">對方不用註冊，點開連結就能用。每個人的紀錄只存在自己的手機裡，互相看不到。</span>' +
     '<input class="inp" id="s-share" type="text" readonly value="' + esc(shareUrl()) + '">' +
     '<div><button class="btn sm ghost" type="button" data-act="share">分享連結</button></div></div>';
+}
+/* 授權與來源：所有外部素材集中列在這裡 */
+const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.zh-hant';
+function creditsHTML() {
+  const a = (u, t) => '<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>';
+  return '<details class="field credits"><summary class="lbl">授權與來源</summary><ul class="small">' +
+    '<li>3D 人體、肌肉圖與動作示範：BodyParts3D, © The Database Center for Life Science（DBCLS），' + a(CC_BY, 'CC BY 4.0') + ' 授權（' + a('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', '原始授權說明') + '）。本 App 加上骨架、姿勢、上色並算繪成圖片與影片，是改作的版本，與 DBCLS 無關。</li>' +
+    '<li>數字字型：Barlow Condensed，SIL Open Font License 1.1。</li>' +
+    '<li>動作說明裡的「示範影片」連到 YouTube，影片屬於各頻道作者，本 App 沒有收錄或轉載。</li>' +
+    '<li>訓練與安全建議的研究出處，列在「知識」的「安全訓練的依據」。</li>' +
+    '<li>健康自評的題目由本 App 撰寫，不是醫療診斷，也不是任何正式量表。</li>' +
+    '<li>App 裡的建議僅供一般運動參考，不能取代醫師、物理治療師或合格教練的評估。</li>' +
+    '</ul></details>';
 }
 function refreshInstall() {                                  // 設定面板開著時，安裝狀態一變就重畫
   const el = document.querySelector('dialog[open] #s-start'), d = el && el.closest('dialog');
@@ -279,14 +292,77 @@ function bkFileOff() {                                      // 平台說這裡�
   toast('這裡無法下載檔案，請改用複製備份文字');
 }
 function bkMark() { S.bak = todayStr(); save(); }
+/* 手機的分享選單可以直接把備份檔存到 iCloud、Google 雲端硬碟，或用 LINE、郵件傳給自己 */
+const bkShareFile = () => { try { return new File([JSON.stringify(S)], bkName(), { type: 'application/json' }); } catch (e) { return null; } };
+function bkCanShare() {
+  try { const f = STANDALONE && navigator.share && navigator.canShare && bkShareFile(); return !!(f && navigator.canShare({ files: [f] })); } catch (e) { return false; }
+}
 function openBackup() {
   const text = JSON.stringify(S);
   openSheet({
     title: '備份',
     body: '<div class="form"><p class="muted">把下面這段文字複製起來，貼到記事本或傳給自己。之後在「還原」貼回來，設定和紀錄就會回來。</p>' +
       '<div class="field"><label for="bk-text">備份文字</label><textarea class="inp" id="bk-text" readonly rows="6">' + esc(text) + '</textarea></div></div>',
-    foot: '<button class="btn" type="button" data-act="bkCopy">複製備份文字</button>' + (STANDALONE || DL ? BK_FILE_BTN : '')
+    foot: (bkCanShare() ? '<button class="btn" type="button" data-act="bkShare">存到雲端或傳給自己</button>' : '') +
+      '<button class="btn' + (bkCanShare() ? ' ghost' : '') + '" type="button" data-act="bkCopy">複製備份文字</button>' + (STANDALONE || DL ? BK_FILE_BTN : '')
   });
+}
+/* ---------- 匯出行事曆：把剩下的計畫日排進手機行事曆，當天早上 8 點提醒 ---------- */
+function icsText() {
+  const lv = S.set.level, start = parseYmd(S.set.start), end = addDays(start, PLAN_WEEKS * 7 - 1);
+  const t0 = now(), from = dayDiff(start, t0) > 0 ? t0 : start;
+  const esc2 = v => String(v).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const fold = line => {                                   // 每行不超過 75 位元組（中文一字 3 位元組）
+    const out = []; let cur = '', n = 0;
+    for (const ch of line) {
+      const c = ch.codePointAt(0), b = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+      if (n + b > 73) { out.push(cur); cur = ' '; n = 1; }
+      cur += ch; n += b;
+    }
+    out.push(cur); return out.join('\r\n');
+  };
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'), url = shareUrl();
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//badminton-handbook//zh-TW', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:羽球訓練計畫'];
+  let n = 0;
+  for (let dt = new Date(from.getFullYear(), from.getMonth(), from.getDate()); dayDiff(dt, end) >= 0; dt = addDays(dt, 1)) {
+    const ds = ymd(dt), w = weekIndex(ds, S.set.start), e = weekSchedule(S.set.days, w)[dow(dt)];
+    const sess = e.sid ? getSession(e.sid) : null;
+    if (!sess) continue;
+    const min = sessionMinutes(sess, lv, ctxFactor(e.sid, w)), d2 = ymd(addDays(dt, 1)).replace(/-/g, '');
+    L.push('BEGIN:VEVENT', 'UID:' + ds + '-' + e.sid + '@badminton-handbook', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + ds.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + d2,
+      fold('SUMMARY:' + esc2('羽球 ' + kindLabel(e.kind) + '：' + sess.n)),
+      fold('DESCRIPTION:' + esc2('第 ' + (w + 1) + ' 週，約 ' + min + ' 分鐘。' + (sess.goal || '') + (url ? '\n打開 App：' + url : ''))),
+      'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2('今天練：' + sess.n), 'TRIGGER:PT8H', 'END:VALARM', 'END:VEVENT');
+    n++;
+  }
+  L.push('END:VCALENDAR');
+  return { text: L.join('\r\n') + '\r\n', n };
+}
+function icsExport() {
+  const r = icsText();
+  if (!r.n) { toast('計畫裡已經沒有接下來的訓練日'); return; }
+  const name = 'badminton-plan.ics';
+  let f = null;
+  try { f = new File([r.text], name, { type: 'text/calendar' }); } catch (e) { f = null; }
+  /* 手機：交給分享選單，選「行事曆」或存到檔案；電腦：直接下載，點兩下就會匯入 */
+  try {
+    if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      navigator.share({ files: [f], title: '羽球訓練計畫' }).then(() => toast('已匯出 ' + r.n + ' 天的訓練'), e => { if (!e || e.name !== 'AbortError') icsDownload(r, name); });
+      return;
+    }
+  } catch (e) { /* 改用下載 */ }
+  icsDownload(r, name);
+}
+function icsDownload(r, name) {
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([r.text], { type: 'text/calendar' }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('已下載 ' + r.n + ' 天的訓練，打開檔案就會加進行事曆');
+  } catch (e) { toast('無法匯出行事曆'); }
 }
 const RESCUE = {};
 function rescueHTML() {
@@ -446,6 +522,13 @@ const ACT = {
     if (!armed(el, '再按一次，清除全部')) return;
     S = defaultState(); GS = null; save(); UI.planWeek = null; SBG = null; render(); toast('資料已清除');
   },
+  ics: () => icsExport(),
+  nagOff: () => { S.nag = todayStr(); save(); render(true); },
+  bkShare: () => {
+    const f = bkShareFile();
+    if (!f) return;
+    navigator.share({ files: [f], title: '羽球訓練手冊備份' }).then(() => { bkMark(); toast('備份已存好'); render(true); }, e => { if (!e || e.name !== 'AbortError') toast('沒辦法分享，請改用下載或複製'); });
+  },
   bkCopy: el => {
     const ta = $('#bk-text', el.closest('dialog'));
     const fallback = () => { ta.focus(); ta.select(); toast('已選取文字，請按複製'); };
@@ -604,6 +687,27 @@ document.addEventListener('focusout', e => {
 window.addEventListener('pagehide', () => mirror.flush());
 let rsT = null;
 window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (UI.tab === 'log') drawChart(); }, 150); });
+/* ---------- 新版本：回到前景時檢查；下載好了就在畫面上方常駐提示，不在訓練中、沒開面板時直接換新 ---------- */
+const UPD = { reg: null, at: 0, ready: false };
+function updCheck(force) {
+  if (!UPD.reg || (!force && Date.now() - UPD.at < 10 * 60 * 1000)) return;
+  UPD.at = Date.now();
+  try { UPD.reg.update().catch(() => {}); } catch (e) { /* 忽略 */ }
+}
+const updBusy = () => !!(WO || document.querySelector('dialog[open]'));
+function updBar() {
+  if (!UPD.ready || $('#updBar')) return;
+  const b = document.createElement('div');
+  b.id = 'updBar'; b.className = 'upd-bar'; b.setAttribute('role', 'status');
+  b.innerHTML = '<span>有新版本</span><button class="btn sm" type="button" data-act="reload">更新</button>';
+  document.body.appendChild(b);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (UPD.ready && !updBusy()) { ACT.reload(); return; }       // 新版已經下載好、又沒在用：回到前景時直接換新
+    updCheck(false);
+  }
+});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { mirror.flush(); return; }     // 切到背景前，把還沒寫的第二份備份寫完
   if (wakeWant) wakeReq();                               // 切回來時螢幕恆亮已經被系統收回，計時中就再要一次
@@ -627,8 +731,10 @@ function init() {
       const secure = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
       if (secure && 'serviceWorker' in navigator) {
         const had = !!navigator.serviceWorker.controller;            // 第一次安裝不用提示，換新版才提示
-        navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('新版本已經下載好', { label: '重新載入', act: 'reload' }, 20000); });
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { UPD.ready = true; updBar(); } });
+        navigator.serviceWorker.register('sw.js').then(r => { UPD.reg = r; UPD.at = Date.now(); }).catch(() => {});
+        /* 主畫面 App 從背景切回來不會重新檢查新版，所以自己每 30 分鐘問一次 */
+        setInterval(() => updCheck(true), 30 * 60 * 1000);
       }
     } catch (e) { /* 忽略 */ }
     /* 從主畫面開啟時，請瀏覽器把這個 App 的資料列為不要自動清除（紀錄只存在這台裝置上） */

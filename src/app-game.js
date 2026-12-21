@@ -106,7 +106,7 @@ function chkSave(d) {
 /* ---------- 健康自評 ---------- */
 function openScreen() {
   const ans = SCREEN_Q.map(() => null);
-  const body = '<div class="form"><p class="small muted">運動前的一般健康問題，參考國際通用的 PAR-Q+ 問卷。答案只存在這台裝置，只記錄答「是」的題數。</p>' +
+  const body = '<div class="form"><p class="small muted">開始訓練前的一般健康問題，由本 App 撰寫，不是醫療診斷。答案只存在這台裝置，只記錄答「是」的題數。</p>' +
     SCREEN_Q.map((q, i) => '<div class="field"><span class="lbl" id="l-sq' + i + '">' + (i + 1) + '. ' + esc(q) + '</span><div class="seg wide" role="group" aria-labelledby="l-sq' + i + '">' +
       ['否', '是'].map((o, v) => '<button type="button" data-act="sqPick" data-i="' + i + '" data-v="' + v + '" aria-pressed="false">' + o + '</button>').join('') + '</div></div>').join('') + '</div>';
   const d = openSheet({ title: '健康自評', body, foot: '<button class="btn" type="button" data-act="sqSave">完成</button>' });
@@ -121,7 +121,7 @@ function sqSave(d) {
   save();
   setSheetBody(d, yes
     ? '<div class="ready-res warn"><b>有 ' + yes + ' 題答「是」</b><p>開始高強度訓練前，先請醫師（或醫師轉介的物理治療師）評估，告訴他你要做的訓練。評估之前用入門程度，自覺強度保持在 5 分以下，暖身做足。</p></div>'
-    : '<div class="ready-res"><b>7 題都是「否」</b><p>可以放心從計畫開始。一樣從暖身做起、運動量慢慢加；身體狀況有變化，再回來重做一次。</p></div>');
+    : '<div class="ready-res"><b>' + SCREEN_Q.length + ' 題都是「否」</b><p>可以放心從計畫開始。一樣從暖身做起、運動量慢慢加；身體狀況有變化，再回來重做一次。</p></div>');
   const f = $('.sheet-f', d); if (f) f.innerHTML = '<button class="btn" type="button" data-act="close">好</button>';
   focusIn(d, '.sheet-f .btn');
   render(true);

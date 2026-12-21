@@ -207,7 +207,7 @@ function clStart(st) {
     if (s < c.sets) seq.push({ ph: 'setrest', dur: c.setRest, set: s });
   }
   audioCtx(); wakeOn();
-  if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置目前沒有可用的語音，改用提示音');
+  if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置沒有中文語音，改用提示音');
   speak('準備');                                  // 在按下按鈕的當下先說一次，之後的語音才不會被手機擋掉
   setSheetBody(st.d, '<div class="caller"><div class="caller-court" id="clCourt"></div>' +
     '<div class="caller-now" aria-live="off"><b id="clNow"></b><span id="clCnt"></span></div>' +
