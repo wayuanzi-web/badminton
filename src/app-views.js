@@ -59,6 +59,7 @@ function setDayRec(ds, sid, rec) {
   S.day[ds][sid] = rec;
 }
 /* 「完成」以紀錄為準：那一天有這堂課的紀錄就是完成了 */
+const lgDone = ti => !!sessLog(ti.ds, ti.sid);
 const sessLog = (ds, sid) => S.logs.find(l => l.date === ds && l.sid === sid) || null;
 const isDayDone = ds => S.logs.some(l => l.date === ds);
 function nextPlanned(from) {
@@ -131,8 +132,8 @@ function viewToday() {
         '<div class="btn-row"><button class="btn sm ghost" type="button" data-act="instOff">先在瀏覽器裡用</button></div></div></div>';
     } else {
       const c = S.set.days.filter(k => k === 'court').length, o = S.set.days.filter(k => k === 'off').length;
-      hint = '<div class="note-box"><div><b>計畫目前照預設值安排</b><span>' + LEVELS[lv].n + '，每週場上 ' + c + ' 天、場外 ' + o + ' 天。改成你的程度和可以練的日子，課表會重新排。</span>' +
-        '<div class="btn-row"><button class="btn sm" type="button" data-act="settings">調整設定</button><button class="btn sm ghost" type="button" data-act="hintOff">先這樣</button></div></div></div>';
+      hint = '<div class="note-box ob-card"><div><b>先花 30 秒，排一份你的計畫</b><span>回答 3 個問題：打多久了、一週能練幾天、最想進步什麼。答完直接給你今天就能做的第一堂。（現在是預設值：' + LEVELS[lv].n + '，每週場上 ' + c + ' 天、場外 ' + o + ' 天。）</span>' +
+        '<div class="btn-row"><button class="btn sm" type="button" data-act="obStart">開始</button><button class="btn sm ghost" type="button" data-act="hintOff">先看看</button></div></div></div>';
     }
   }
 
@@ -146,6 +147,9 @@ function viewToday() {
     if (ti.src === 'over') {
       const planned = ti.w >= 0 && ti.sched[ti.d].sid;
       html += '<p class="small muted">今天改做這份課表。<button class="link" type="button" data-act="unover">' + (planned ? '換回計畫的課表' : '取消') + '</button></p>';
+    } else if (ti.sess.kind === 'court' && ti.sid !== 'm_play' && !lgDone(ti)) {
+      /* 多數球友是去球團打球、找不到人陪練：一鍵換成打球日 */
+      html += '<p class="small muted">今天只是去球團打球、沒人陪你練？<button class="link" type="button" data-act="do" data-sid="m_play">換成打球日</button></p>';
     }
     html += hint + hyTodayHTML(ti) + extras(ti) + alertsHTML() + readyHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2, hy: ti.sid === HY_SID ? hyRows(ti) : null });
@@ -169,7 +173,8 @@ function viewToday() {
       html += '<section class="hero" data-kind="rest">' + top +
         '<h1 class="hero-title">休息日</h1><p class="hero-goal">今天不排課，身體是在休息的時候變強的。想動一下，就做恢復伸展。</p>' +
         '<div class="hero-act"><button class="btn sm" type="button" data-act="do" data-sid="m_recover">做恢復伸展</button>' +
-        (nx ? '<button class="btn sm ghost" type="button" data-act="do" data-sid="' + nx.sid + '">今天改練下一堂</button>' : '') + '</div>' + weekStrip(ti) + '</section>';
+        (nx ? '<button class="btn sm ghost" type="button" data-act="do" data-sid="' + nx.sid + '">今天改練下一堂</button>' : '') +
+        '<button class="btn sm ghost" type="button" data-act="do" data-sid="m_play">臨時去打球</button></div>' + weekStrip(ti) + '</section>';
     }
     html += hint + extras(ti) + alertsHTML();
     if (nx) {
@@ -337,7 +342,9 @@ function viewLog() {
   const ts = todayStr(), ser = weeklySeries(S.logs, ts, 8), cur = ser[ser.length - 1];
   const totalMin = S.logs.reduce((n, l) => n + (+l.min || 0), 0), streak = streakWeeks(S.logs, ts);
   const hrs = totalMin / 60;
-  let html = '<div class="head"><div><h1 class="h-page">紀錄</h1></div><button class="btn sm" type="button" data-act="addLog">' + icon('plus') + '新增紀錄</button></div>';
+  let html = '<div class="head"><div><h1 class="h-page">紀錄</h1></div><div class="btn-row">' +
+    (STANDALONE && S.logs.length ? '<button class="btn sm ghost" type="button" data-act="shareCard">分享成績卡</button>' : '') +
+    '<button class="btn sm" type="button" data-act="addLog">' + icon('plus') + '新增紀錄</button></div></div>';
   html += gameCardHTML() + alertsHTML();
   html += '<div class="tiles">' +
     '<div class="tile"><span>本週訓練</span><b>' + cur.count + '<small>次</small></b></div>' +

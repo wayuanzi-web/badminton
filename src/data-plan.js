@@ -424,6 +424,33 @@ const MENUS = {
     goal: '打球前一定要做的 15 分鐘。前四項不用球場，排隊等場時就能先做。',
     blocks: [WU_COURT()]
   },
+  m_first: {
+    n: '第一堂 15 分', kind: 'off', where: 'home', ppl: 1, dur: [15, 15, 15],
+    goal: '第一次用先做這堂：熟悉握拍、準備姿勢和最基本的上網步，客廳就能做，不需要球。',
+    blocks: [
+      { t: '暖身', fix: 1, items: [it('wu_joint', T('各 8–10 圈')), it('wu_pulse', M(2))] },
+      { t: '基本功', fix: 1, items: [
+        it('so_grip', S(2, '正手、反手各換 10 次')),
+        it('fw_ready', S(2, '10 次'), { note: '腳跟微微離地，聽到口令就小跳一下' }),
+        it('fw_front', S(2, '左右各 5 趟')),
+        it('wu_shadow', T('正手、反手各 10 下'), { note: '沒有球拍就空手揮' })
+      ] },
+      { t: '收操', fix: 1, items: [it('cl_lower', T('每個部位 30 秒'))] }
+    ]
+  },
+  m_play: {
+    n: '今天只是去打球', kind: 'court', where: 'court', ppl: 2, dur: [90, 90, 90],
+    goal: '去球團或零打、沒有人陪你練的日子：暖身做足，每局只專心一件事，用計分板記比分，打完收操。',
+    blocks: [
+      { t: '上場前暖身', fix: 1, items: [
+        it('wu_pulse', M(3)), it('wu_dynamic', T('每個動作 8–10 下')), it('wu_activate', T('各 10 秒 × 2')), it('wu_rally', M(5))
+      ] },
+      { t: '打球', fix: 1, items: [
+        it('gm_match', T('照球團的安排輪流上場'), { note: '每一局只專心一件事：發球壓低、打完回中心、拍子舉高，挑一個就好。用計分板記比分，打完一局就能存到紀錄' })
+      ] },
+      CL_COURT()
+    ]
+  },
   m_cool: {
     n: '打完球收操', kind: 'off', where: 'any', ppl: 1, dur: [10, 10, 10],
     goal: '趁身體還熱的時候伸展，維持活動度，也讓心跳慢慢降下來。',
@@ -624,7 +651,7 @@ const MENUS = {
     ] }]
   }
 };
-const MENU_ORDER = ['m_warm', 'm_cool', 'm_home_skill', 'm_home_str', 'm_hyper', 'm_foot', 'm_cardio',
+const MENU_ORDER = ['m_first', 'm_play', 'm_warm', 'm_cool', 'm_home_skill', 'm_home_str', 'm_hyper', 'm_foot', 'm_cardio',
   'm_solo_court', 'm_pair', 'm_three', 'm_four', 'm_multi', 'm_match_wu', 'm_leg', 'm_arm', 'm_recover'];
 
 /* ---------------- 檢測 ---------------- */

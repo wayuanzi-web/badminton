@@ -332,7 +332,8 @@ function sbRender() {
   else if (g.note === 'game') {
     const r = g.results[g.results.length - 1];
     msg = '<div class="sb-msg"><span>第 ' + g.gameNo + ' 局結束 ' + r[0] + ':' + r[1] + '。休息 120 秒，換邊。</span>' +
-      '<span class="btn-row"><button class="btn sm" type="button" data-act="sbRest" data-s="120">計時 120 秒</button><button class="btn sm" type="button" data-act="sbNext">開始下一局</button></span></div>';
+      '<span class="btn-row"><button class="btn sm" type="button" data-act="sbRest" data-s="120">計時 120 秒</button><button class="btn sm" type="button" data-act="sbNext">開始下一局</button>' +
+      '<button class="btn sm ghost" type="button" data-act="sbSaveGame">只打這局，存到紀錄</button></span></div>';
   } else if (g.note === 'match') {
     msg = '<div class="sb-msg"><span>比賽結束，' + esc(sbSideName(g, g.winner)) + ' 以 ' + g.games[g.winner] + ':' + g.games[1 - g.winner] + ' 獲勝（' + sbScoreText(g) + '）</span>' +
       '<span class="btn-row"><button class="btn sm" type="button" data-act="sbSave"' + (g.saved ? ' disabled' : '') + '>' + (g.saved ? '已存到紀錄' : '存到紀錄') + '</button><button class="btn sm" type="button" data-act="sbReset">再來一場</button></span></div>';

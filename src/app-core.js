@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-21 第一批修正';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-21 第二批修正';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -72,7 +72,9 @@ function normalize(s) {
       eq: HY_EQ_K.indexOf(st.eq) >= 0 ? st.eq : 'none',
       focus: Array.isArray(st.focus) ? st.focus.filter((g, i, a) => HY_FOCUS_OK.indexOf(g) >= 0 && a.indexOf(g) === i).slice(0, 2) : [],
       calf: st.calf === true,
-      theme: st.theme === 'light' || st.theme === 'dark' ? st.theme : 'auto'
+      theme: st.theme === 'light' || st.theme === 'dark' ? st.theme : 'auto',
+      goal: ['foot', 'skill', 'muscle', 'safe'].indexOf(st.goal) >= 0 ? st.goal : null,
+      fs: [1, 1.15, 1.3].indexOf(Number(st.fs)) >= 0 ? Number(st.fs) : 1
     },
     day: cleanDays(s.day), over: cleanOver(s.over), logs: cleanLogs(s.logs), tests: cleanTests(s.tests), arch: cleanArch(s.arch),
     sb: { names: cleanNames(sb.names), mode: sb.mode === 'S' ? 'S' : 'D', first: Number(sb.first) === 1 ? 1 : 0 },
@@ -305,8 +307,10 @@ try {
     if (top && top._hist && window.location.hash === top._hash) { top._popped = 1; top.close(); }   // 網址的 # 變了是換分頁，不是返回
   });
 } catch (e) { /* 忽略 */ }
+const FS_OK = [1, 1.15, 1.3];
 function applyTheme() {
   const t = S.set.theme;
+  try { document.documentElement.style.setProperty('--fs', String(S.set.fs || 1)); } catch (e) { /* 忽略 */ }
   if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
 }
 function closeSheet(el) { const d = el && el.closest ? el.closest('dialog') : el; if (d && d.open) d.close(); else if (d) d.remove(); }

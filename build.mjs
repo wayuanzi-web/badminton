@@ -32,7 +32,7 @@ const face = w => '@font-face{font-family:"Barlow Condensed";font-style:normal;f
 const css = '/* 數字字型：Barlow Condensed（子集），© The Barlow Project Authors，SIL Open Font License 1.1 */\n' + face(600) + '\n' + face(700) + '\n' + rd('src/styles.css');
 
 /* 3. 程式 */
-const jsFiles = [...dataFiles, 'src/app-core.js', 'src/app-anat.js', 'src/app-motion.js', 'src/app-views.js', 'src/app-game.js', 'src/app-tools.js', 'src/app-hyper.js', 'src/app-main.js'];
+const jsFiles = [...dataFiles, 'src/app-core.js', 'src/app-anat.js', 'src/app-motion.js', 'src/app-views.js', 'src/app-game.js', 'src/app-tools.js', 'src/app-hyper.js', 'src/app-onboard.js', 'src/app-share.js', 'src/app-main.js'];
 const js = standalone => '(function(){\n"use strict";\nconst STANDALONE = ' + standalone + ';\n' + jsFiles.map(f => rd(f)).join('\n') + '\n})();';
 for (const bad of ['</script', '<!--']) if (js(false).includes(bad)) { console.error('程式中不可出現 ' + bad); process.exit(1); }
 try { new vm.Script(js(false), { filename: 'bundle.js' }); new vm.Script(js(true), { filename: 'bundle.js' }); }

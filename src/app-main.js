@@ -216,6 +216,7 @@ function liftWarn(days) {
 function settingsBody() {
   const st = S.set, c = st.days.filter(k => k === 'court').length, o = st.days.filter(k => k === 'off').length, lf = st.days.filter(k => k === 'lift').length;
   return '<div class="form">' +
+    '<div class="field"><button class="btn sm ghost" type="button" data-act="obStart">用 3 個問題重新排計畫</button></div>' +
     '<div class="field"><span class="lbl">你的程度</span><div class="opt" role="group" aria-label="程度">' + LEVELS.map((l, i) =>
       '<button type="button" data-act="setLevel" data-v="' + i + '" aria-pressed="' + (st.level === i) + '"><b>' + l.n + '</b><span>' + l.d + '</span></button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">每週哪幾天可以練</span><div class="set-days">' + st.days.map((k, i) =>
@@ -232,6 +233,8 @@ function settingsBody() {
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
+    '<div class="field"><span class="lbl">文字大小</span><div class="seg wide" role="group" aria-label="文字大小">' +
+      [[1, '標準'], [1.15, '大'], [1.3, '特大']].map(o => '<button type="button" data-act="setFs" data-v="' + o[0] + '" aria-pressed="' + ((st.fs || 1) === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
     installHTML() + shareHTML() + creditsHTML() + '<p class="small muted">版本 ' + APP_VER + '</p></div>';
 }
 
@@ -518,6 +521,7 @@ const ACT = {
     testSet(d, id, Math.max(0, (parseFloat(i.value) || 0) + (+el.getAttribute('data-d') || 0)));
   },
   reload: () => { saveFlush(); window.location.reload(); },
+  setFs: el => { const v = +el.getAttribute('data-v'); S.set.fs = FS_OK.indexOf(v) >= 0 ? v : 1; save(); applyTheme(); settingsChanged(el); },
   setTheme: el => { const v = el.getAttribute('data-v'); S.set.theme = v === 'light' || v === 'dark' ? v : 'auto'; save(); applyTheme(); settingsChanged(el); },
   restore: () => openRestore(),
   wipe: el => {
@@ -603,10 +607,18 @@ const ACT = {
   sbNext: () => { if (SBG) { sbNextGame(SBG); sbRender(); focusIn(SBD, '[data-act="sbPt"]'); } },
   sbRest: el => openTimer({ work: el.getAttribute('data-s') === '120' ? 120 : 60, rest: 0, rounds: 1, sets: 1, prep: 0 }, '休息', true),
   sbSave: () => { sbSaveLog(); sbRender(); },
+  /* 球團多半只打一局：打完這局就結束並存到紀錄 */
+  sbSaveGame: () => {
+    const g = SBG; if (!g || g.saved || g.over || !g.results.length) return;
+    const r = g.results[g.results.length - 1];
+    g.winner = g.games[0] !== g.games[1] ? (g.games[0] > g.games[1] ? 0 : 1) : (r[0] > r[1] ? 0 : 1);
+    g.over = true; g.note = 'match'; g.endedAt = Date.now();
+    sbSaveLog(); sbRender();
+  },
   sbReset: () => { SBG = null; sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
   sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbRenderSetup(); }
 };
-Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT);
+Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT);
 
 document.addEventListener('click', e => {
   const tabEl = e.target.closest('[data-tab]');
