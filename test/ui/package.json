@@ -1,0 +1,8 @@
+{
+  "name": "badminton-ui-tests",
+  "private": true,
+  "description": "介面流程測試（jsdom）。用法：npm ci --prefix test/ui，再 node test/ui/run.cjs",
+  "dependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

@@ -830,6 +830,25 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .share-prev { display: grid; place-items: center; }
 .share-prev img { width: 100%; max-width: 360px; border-radius: 12px; box-shadow: var(--shadow); }
 
+/* 第三批：本週完成圓環、檢測小折線、勝率折線、術語說明 */
+.wk-ring { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--h-soft); font-size: calc(13px * var(--fs)); color: var(--h-dim); }
+.wk-ring b { color: var(--h-fg); font-weight: 700; }
+.wk-ring + .week { border-top: 0; padding-top: 6px; }
+.wk-ring circle { fill: none; stroke-width: 3.5; }
+.wr-bg { stroke: var(--h-soft); }
+.wr-fg { stroke: var(--mark); stroke-linecap: round; }
+.hero[data-kind="rest"] .wr-fg { stroke: var(--viz-court); }
+.spark { display: block; margin: 0 0 2px auto; overflow: visible; }
+.spark polyline { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--ink-2); }
+.spark.good polyline { stroke: var(--viz-court); }
+.spark.good circle { fill: var(--viz-court); }
+.wr-line { fill: none; stroke: var(--viz-court); stroke-width: 2.5; stroke-linejoin: round; }
+.wr-dot { fill: var(--viz-court); stroke: var(--surface); stroke-width: 2; }
+.term { all: unset; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.term:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; border-radius: 2px; }
+.legal-links a { color: var(--court-text); font-weight: 600; }
+
 </style>
 </head>
 <body>
@@ -4413,7 +4432,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-21 第二批修正';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-22 第三批修正';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -5242,8 +5261,16 @@ function weekStrip(ti) {
     return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + (e.lift ? 'lift' : e.kind) + '" aria-label="週' + WD[i] + ' ' + (e.lift ? '重訓' : kindLabel(e.kind)) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
       '<span>' + WD[i] + '</span><span class="wk-m">' + (done ? icon('check') : '') + '</span></li>';
   }).join('');
-  return '<ol class="week">' + cells + '</ol>' +
+  const wd = ti.w >= 0 ? weekDone(w) : null;
+  return (wd && wd.planned ? weekRing(wd.done, wd.planned) : '') + '<ol class="week">' + cells + '</ol>' +
     '<p class="legend"><span><i class="k-court"></i>場上</span><span><i class="k-off"></i>場外</span>' + (sched.some(e => e.lift) ? '<span><i class="k-lift"></i>重訓</span>' : '') + '<span><i class="k-rest"></i>休息</span></p>';
+}
+/* 本週完成幾堂：小圓環＋文字 */
+function weekRing(done, planned) {
+  const r = 9, c = 2 * Math.PI * r, p = Math.min(1, done / planned);
+  return '<div class="wk-ring"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="' + r + '" class="wr-bg"/>' +
+    (p > 0 ? '<circle cx="12" cy="12" r="' + r + '" class="wr-fg" stroke-dasharray="' + (c * p).toFixed(2) + ' ' + c.toFixed(2) + '" transform="rotate(-90 12 12)"/>' : '') + '</svg>' +
+    '<span>本週完成 <b>' + Math.min(done, planned) + '／' + planned + '</b> 堂' + (done >= planned ? '，這週達標了' : '') + '</span></div>';
 }
 function progOf(sess, lv, rec) {
   let total = 0, done = 0;
@@ -5304,8 +5331,8 @@ function viewToday() {
       const planned = ti.w >= 0 && ti.sched[ti.d].sid;
       html += '<p class="small muted">今天改做這份課表。<button class="link" type="button" data-act="unover">' + (planned ? '換回計畫的課表' : '取消') + '</button></p>';
     } else if (ti.sess.kind === 'court' && ti.sid !== 'm_play' && !lgDone(ti)) {
-      /* 多數球友是去球團打球、找不到人陪練：一鍵換成打球日 */
-      html += '<p class="small muted">今天只是去球團打球、沒人陪你練？<button class="link" type="button" data-act="do" data-sid="m_play">換成打球日</button></p>';
+      /* 多數球友是去球團打球、找不到人陪練：去球團就換成打球日，一個人到球場就換成單人版 */
+      html += '<p class="small muted">今天找不到人陪你練？去球團打球就<button class="link" type="button" data-act="do" data-sid="m_play">換成打球日</button>，一個人到球場就<button class="link" type="button" data-act="do" data-sid="m_solo_court">改成一個人練</button>。</p>';
     }
     html += hint + hyTodayHTML(ti) + extras(ti) + alertsHTML() + readyHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2, hy: ti.sid === HY_SID ? hyRows(ti) : null });
@@ -5523,6 +5550,7 @@ function viewLog() {
     html += '</section>';
   }
 
+  html += winRateHTML();
   html += '<section class="stack"><h2 class="h-sec">訓練紀錄</h2>';
   if (!S.logs.length) {
     html += '<div class="empty"><p>還沒有紀錄。在「今日」完成一堂課會自動寫進來，球隊打球或比賽也可以手動新增。有了紀錄，這裡會畫出每週場上和場外各練了多久。</p><button class="btn sm" type="button" data-act="addLog">新增第一筆</button></div>';
@@ -5544,12 +5572,42 @@ function viewLog() {
     '<button class="btn sm ghost" type="button" data-act="tests" data-k="">輸入檢測</button></div>' + testsTableHTML() + '</section>';
 
   html += '<section class="stack"><h2 class="h-sec">設定與備份</h2><div class="panel pad stack">' +
-    '<p class="small muted">' + (ANALYTICS ? '訓練紀錄和設定只存在這台裝置的瀏覽器裡，不會上傳；網站只用 Cloudflare 匿名計算瀏覽次數，不用 cookie，也不含任何訓練資料。' : '所有資料只存在這台裝置的瀏覽器裡，不會上傳。') + '換手機或清除瀏覽資料前，先備份。' + bakLine() + '</p>' +
+    '<p class="small muted">' + (ANALYTICS ? '訓練紀錄和設定只存在這台裝置的瀏覽器裡，不會上傳；網站只用 Cloudflare 匿名計算瀏覽次數，不用 cookie，也不含任何訓練資料。' : '所有資料只存在這台裝置的瀏覽器裡，不會上傳。') + '換手機或清除瀏覽資料前，先備份。' + bakLine() + (STANDALONE ? ' <a href="legal.html#privacy" target="_blank" rel="noopener">隱私政策</a>' : '') + '</p>' +
     '<div class="btn-row"><button class="btn sm ghost" type="button" data-act="settings">程度與每週安排</button>' +
     '<button class="btn sm ghost" type="button" data-act="backup">備份</button>' +
     '<button class="btn sm ghost" type="button" data-act="restore">還原</button>' +
     '<button class="btn sm ghost" type="button" data-act="wipe">清除全部資料</button></div></div></section>';
   return html;
+}
+/* 檢測數字的小折線（只看走向，數字在表格裡） */
+function sparkLine(vals, good) {
+  const W = 46, H = 16, lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = hi - lo || 1;
+  const pts = vals.map((v, i) => (2 + i * (W - 4) / (vals.length - 1)).toFixed(1) + ',' + (H - 2 - (v - lo) / span * (H - 4)).toFixed(1));
+  return '<svg class="spark' + (good ? ' good' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><polyline points="' + pts.join(' ') + '"/>' +
+    '<circle cx="' + pts[pts.length - 1].split(',')[0] + '" cy="' + pts[pts.length - 1].split(',')[1] + '" r="2"/></svg>';
+}
+/* 比賽勝率：近 6 個月，每月一個點 */
+function winRateHTML() {
+  const ms = S.logs.filter(l => l.kind === 'match' && (l.result === 'W' || l.result === 'L'));
+  if (ms.length < 3) return '';
+  const t = now(), months = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(t.getFullYear(), t.getMonth() - i, 1); months.push({ y: d.getFullYear(), m: d.getMonth(), w: 0, n: 0 }); }
+  ms.forEach(l => { const d = parseYmd(l.date), mo = months.find(x => x.y === d.getFullYear() && x.m === d.getMonth()); if (mo) { mo.n++; if (l.result === 'W') mo.w++; } });
+  const tw = months.reduce((a, x) => a + x.w, 0), tn = months.reduce((a, x) => a + x.n, 0);
+  if (!tn) return '';
+  const W = 320, H = 130, pL = 34, pR = 10, pT = 14, pB = 22, iw = W - pL - pR, ih = H - pT - pB;
+  const X = i => pL + i * iw / 5, Y = v => pT + ih - v * ih;
+  let g = [0, 0.5, 1].map(v => '<line class="' + (v ? 'cg' : 'cx') + '" x1="' + pL + '" x2="' + (W - pR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ct" x="' + (pL - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (v * 100) + '%</text>').join('');
+  const pts = [];
+  months.forEach((x, i) => {
+    g += '<text class="ct" x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + (x.m + 1) + '月</text>';
+    if (x.n) pts.push([X(i), Y(x.w / x.n), x]);
+  });
+  if (pts.length > 1) g += '<polyline class="wr-line" points="' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"/>';
+  pts.forEach(p => { g += '<circle class="wr-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5"/>'; });
+  const desc = months.filter(x => x.n).map(x => (x.m + 1) + ' 月 ' + x.w + ' 勝 ' + (x.n - x.w) + ' 負').join('，');
+  return '<section class="chart"><div class="chart-h"><b>比賽勝率（近 6 個月）</b><span class="small muted">' + tw + ' 勝 ' + (tn - tw) + ' 負，' + Math.round(tw / tn * 100) + '%</span></div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="每月比賽勝率：' + desc + '">' + g + '</svg></section>';
 }
 function testsTableHTML() {
   const pts = TEST_POINTS, any = pts.some(p => S.tests[p.k] && Object.keys(S.tests[p.k]).length);
@@ -5561,7 +5619,7 @@ function testsTableHTML() {
       let delta = '';
       if (have.length >= 2) {
         const diff = Math.round((have[have.length - 1] - have[0]) * 10) / 10, good = t.better === 'low' ? diff < 0 : diff > 0;
-        delta = diff === 0 ? '持平' : '<span class="' + (good ? 'delta-up' : '') + '">' + (diff > 0 ? '+' : '−') + Math.abs(diff) + (good ? '<small>進步</small>' : '') + '</span>';
+        delta = sparkLine(have, good) + (diff === 0 ? '持平' : '<span class="' + (good ? 'delta-up' : '') + '">' + (diff > 0 ? '+' : '−') + Math.abs(diff) + (good ? '<small>進步</small>' : '') + '</span>');
       }
       return '<tr><th scope="row">' + t.n + '<small>' + t.u + (t.better === 'low' ? '，越少越好' : '') + '</small></th>' + vals.map(v => '<td>' + (v == null ? '' : esc(v)) + '</td>').join('') + '<td>' + delta + '</td></tr>';
     }).join('') + '</tbody></table></div>';
@@ -6855,6 +6913,53 @@ function shareCardDl(b, name) {
 }
 const SHARE_ACT = { shareCard: () => shareCard(), shareGo: () => shareGo() };
 
+/* ---------- 術語說明：畫面上第一次出現的術語加虛線，點一下看解釋 ---------- */
+const TERMS = {
+  '場外': '不在球場、一個人就能做的訓練，例如步法、肌力、球感，在家或公園都可以。',
+  '基準週': '每 4 週一輪的第 1 週，照表上的份量練。',
+  '加量週': '每 4 週一輪的第 2 週，計時的項目多一成，算組數的項目有一半多做一組。',
+  '高峰週': '每 4 週一輪的第 3 週，這一期最重的一週。',
+  '減量週': '每 4 週一輪的第 4 週，時間和組數減少約四成、強度不變，讓身體恢復，並安排檢測。',
+  '基礎期': '12 週計畫的第 1–4 週：把動作做對，建立體能的底。',
+  '強化期': '12 週計畫的第 5–8 週：提高速度和力量，把球路串成進攻組合。',
+  '實戰期': '12 週計畫的第 9–12 週：把練到的東西變成比賽裡用得出來的能力。',
+  '維持期': '12 週計畫走完之後，用實戰期的課表四週一輪繼續練，直到你重新開始下一輪。',
+  '餘力': '一組做完後，覺得還能再做幾下。「餘力 2」就是再做 2 下才會做不動。增肌的組大多停在餘力 1–3。',
+  '有效組': '夠重、做到接近力竭（餘力 0–3 下）的組才算，熱身組不算。增肌看的是每個肌群每週累積幾個有效組。',
+  '自覺強度': '用 1–10 分記這堂課有多累：3–4 輕鬆可以聊天，5–6 有點喘但能持續，7–8 只能講短句，9–10 接近極限。',
+  '多球': '一個人連續餵球、另一個人連續打，用來大量重複同一種球路。',
+  '啟動步': '對手擊球的瞬間做一個小跳步，讓兩腳先準備好，往任何方向都能馬上出發。'
+};
+const TERM_RE = new RegExp('(' + Object.keys(TERMS).join('|') + ')');
+const TERM_SKIP = 'button, a, input, textarea, select, label, svg, h1, .term, .tbl thead, [contenteditable]';
+function markTerms(root) {
+  const seen = {}, walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (n.nodeValue && TERM_RE.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest(TERM_SKIP)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)
+  });
+  const hits = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) hits.push(n);
+  hits.forEach(n => {
+    let node = n;
+    for (;;) {
+      const m = Object.keys(TERMS).map(k => [k, node.nodeValue.indexOf(k)]).filter(x => x[1] >= 0 && !seen[x[0]]).sort((a, b) => a[1] - b[1])[0];
+      if (!m) break;
+      seen[m[0]] = 1;
+      const after = node.splitText(m[1]), rest = after.splitText(m[0].length), b = document.createElement('button');
+      b.type = 'button'; b.className = 'term'; b.setAttribute('data-act', 'term'); b.setAttribute('data-k', m[0]);
+      b.setAttribute('aria-label', m[0] + '，點一下看說明'); b.textContent = m[0];
+      after.parentNode.replaceChild(b, after);
+      node = rest;
+    }
+  });
+}
+const TERM_ACT = {
+  term: el => {
+    const k = el.getAttribute('data-k');
+    if (!own(TERMS, k)) return;
+    openSheet({ title: k, cls: 'sm', body: '<p>' + esc(TERMS[k]) + '</p>', foot: '<button class="btn block" type="button" data-act="close">知道了</button>' });
+  }
+};
+
 /* ============================================================
    面板內容、操作處理、啟動
    ============================================================ */
@@ -6877,6 +6982,7 @@ function render(keep) {
   $$('#nav button').forEach(b => { if (b.getAttribute('data-tab') === UI.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   renderedDay = todayStr();
   if (UI.tab === 'log') { try { drawChart(); } catch (e) { /* 圖表畫不出來不影響其他內容 */ } }
+  try { markTerms(view); } catch (e) { /* 術語標示失敗不影響內容 */ }
   refocus(view, key);
   /* 原本聚焦的按鈕被重繪掉了（例如按下「完成訓練」之後）：把焦點放回內容區，鍵盤使用者不用從頁首重新走 */
   if (keep && (!document.activeElement || document.activeElement === document.body) && !document.querySelector('dialog[open]')) {
@@ -7126,7 +7232,8 @@ function creditsHTML() {
     '<li>訓練與安全建議的研究出處，列在「知識」的「安全訓練的依據」。</li>' +
     '<li>健康自評的題目由本 App 撰寫，不是醫療診斷，也不是任何正式量表。</li>' +
     '<li>App 裡的建議僅供一般運動參考，不能取代醫師、物理治療師或合格教練的評估。</li>' +
-    '</ul></details>';
+    '</ul></details>' +
+    (STANDALONE ? '<p class="small legal-links"><a href="legal.html#privacy" target="_blank" rel="noopener">隱私政策</a>　<a href="legal.html#terms" target="_blank" rel="noopener">使用條款</a>　<a href="legal.html#disclaimer" target="_blank" rel="noopener">免責聲明</a></p>' : '');
 }
 function refreshInstall() {                                  // 設定面板開著時，安裝狀態一變就重畫
   const el = document.querySelector('dialog[open] #s-start'), d = el && el.closest('dialog');
@@ -7475,7 +7582,7 @@ const ACT = {
   sbReset: () => { SBG = null; sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
   sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbRenderSetup(); }
 };
-Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT);
+Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT, TERM_ACT);
 
 document.addEventListener('click', e => {
   const tabEl = e.target.closest('[data-tab]');

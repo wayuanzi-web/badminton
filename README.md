@@ -58,6 +58,9 @@
 | `src/app-hyper.js` | 增肌的畫面：今日的入口、訓練模式、紀錄分頁的週帳 |
 | `src/app-onboard.js` | 新手引導：3 個問題排計畫、第一堂 |
 | `src/app-share.js` | 成績分享卡（畫成圖片，預覽後分享或下載） |
+| `src/app-terms.js` | 術語說明：畫面上第一次出現的術語加虛線，點一下看解釋 |
+| `src/legal.html` | 隱私政策、使用條款、免責聲明（建置成 `legal.html`） |
+| `.github/workflows/test.yml` | 每次推送自動重新建置並跑測試 |
 | `src/app-*.js` `src/styles.css` `src/body.html` | 畫面、工具、操作處理、樣式 |
 | `build.mjs` | 建置腳本 |
 | `build/` | 內嵌的數字字型（Barlow Condensed 子集，授權見 `build/fonts/OFL.txt`）、圖示與預覽圖的產生腳本 |
@@ -100,6 +103,7 @@ GitHub Pages 從 `main` 分支根目錄發布，推上去約一分鐘後生效�
 ```
 node test/logic.test.mjs                      # 排課、份量、計分引擎、資料清洗
 node test/contrast.mjs                        # 文字與控制項對比
+npm ci --prefix test/ui && node test/ui/run.cjs   # 介面流程（jsdom，14 支），CI 也跑這組
 NODE_PATH=<含 playwright 的 node_modules> node test/flows.cjs       # 主要操作流程
 NODE_PATH=... node test/hardening.cjs         # 惡意備份、錯誤資料、鍵盤、窄螢幕
 NODE_PATH=... node test/site.cjs              # 獨立版：離線、manifest、下載備份（先在 out/site 開 http.server 8765）

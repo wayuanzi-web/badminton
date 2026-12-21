@@ -32,7 +32,7 @@ const face = w => '@font-face{font-family:"Barlow Condensed";font-style:normal;f
 const css = '/* 數字字型：Barlow Condensed（子集），© The Barlow Project Authors，SIL Open Font License 1.1 */\n' + face(600) + '\n' + face(700) + '\n' + rd('src/styles.css');
 
 /* 3. 程式 */
-const jsFiles = [...dataFiles, 'src/app-core.js', 'src/app-anat.js', 'src/app-motion.js', 'src/app-views.js', 'src/app-game.js', 'src/app-tools.js', 'src/app-hyper.js', 'src/app-onboard.js', 'src/app-share.js', 'src/app-main.js'];
+const jsFiles = [...dataFiles, 'src/app-core.js', 'src/app-anat.js', 'src/app-motion.js', 'src/app-views.js', 'src/app-game.js', 'src/app-tools.js', 'src/app-hyper.js', 'src/app-onboard.js', 'src/app-share.js', 'src/app-terms.js', 'src/app-main.js'];
 /* 匿名瀏覽統計（Cloudflare Web Analytics）：analytics.json 有 cfToken 才開，只在獨立版網站 */
 let CF_TOKEN = '';
 try { CF_TOKEN = String(JSON.parse(rd('analytics.json')).cfToken || ''); } catch (e) { CF_TOKEN = ''; }
@@ -71,6 +71,20 @@ const site = '<!doctype html>\n<html lang="zh-Hant-TW">\n<head>\n<meta charset="
 const siteDir = path.join(root, 'out/site');
 fs.mkdirSync(siteDir, { recursive: true });
 fs.writeFileSync(path.join(siteDir, 'index.html'), site);
+
+/* 隱私政策、使用條款、免責聲明：一頁靜態網頁，不跑任何程式 */
+const legalCss = 'body{margin:0;font:16px/1.75 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#17211c;background:#f2f5f1}' +
+  'main,header{max-width:720px;margin:0 auto;padding:0 20px}header{padding-top:16px}main{padding-bottom:48px}a{color:#0b6b51}h1{font-size:26px;line-height:1.3;margin:12px 0 4px}' +
+  'h2{font-size:21px;margin:36px 0 8px;padding-top:12px;border-top:1px solid #d5ddd7}h3{font-size:17px;margin:20px 0 4px}.meta{color:#56625b;margin:0}' +
+  '.toc{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.toc a{font-weight:600}li{margin:6px 0}' +
+  '@media (prefers-color-scheme:dark){body{color:#e6ece8;background:#0d1411}a{color:#6fd3ae}.meta{color:#9aa8a0}h2{border-color:#2a3a32}}';
+const legal = '<!doctype html>\n<html lang="zh-Hant-TW">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+  '<title>隱私政策與使用條款｜' + TITLE + '</title>\n<meta name="description" content="羽球訓練手冊的隱私政策、使用條款與免責聲明。訓練資料只存在你的裝置。">\n' +
+  (BASE ? '<link rel="canonical" href="' + BASE + 'legal.html">\n' : '') +
+  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'">\n<meta name="referrer" content="no-referrer">\n' +
+  '<link rel="icon" href="' + favicon + '">\n' +
+  '<style>' + legalCss + '</style>\n</head>\n<body>\n' + rd('src/legal.html') + '</body>\n</html>\n';
+fs.writeFileSync(path.join(siteDir, 'legal.html'), legal);
 
 const manifest = {
   name: TITLE, short_name: SHORT, description: DESC, lang: 'zh-Hant-TW',
@@ -183,7 +197,7 @@ fs.writeFileSync(path.join(siteDir, '_headers'), headers);
    所以平常是 node build.mjs --site .（圖示是固定檔案，不會動；_headers 只有 Cloudflare 會讀，留在 out/site） */
 if (dest) {
   fs.mkdirSync(dest, { recursive: true });
-  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(siteDir, f), path.join(dest, f));
+  for (const f of ['index.html', 'legal.html', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(siteDir, f), path.join(dest, f));
   console.log('已複製到', dest);
 }
 

@@ -798,3 +798,22 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .mo3-cr a { color: inherit; }
 .share-prev { display: grid; place-items: center; }
 .share-prev img { width: 100%; max-width: 360px; border-radius: 12px; box-shadow: var(--shadow); }
+
+/* 第三批：本週完成圓環、檢測小折線、勝率折線、術語說明 */
+.wk-ring { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--h-soft); font-size: calc(13px * var(--fs)); color: var(--h-dim); }
+.wk-ring b { color: var(--h-fg); font-weight: 700; }
+.wk-ring + .week { border-top: 0; padding-top: 6px; }
+.wk-ring circle { fill: none; stroke-width: 3.5; }
+.wr-bg { stroke: var(--h-soft); }
+.wr-fg { stroke: var(--mark); stroke-linecap: round; }
+.hero[data-kind="rest"] .wr-fg { stroke: var(--viz-court); }
+.spark { display: block; margin: 0 0 2px auto; overflow: visible; }
+.spark polyline { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--ink-2); }
+.spark.good polyline { stroke: var(--viz-court); }
+.spark.good circle { fill: var(--viz-court); }
+.wr-line { fill: none; stroke: var(--viz-court); stroke-width: 2.5; stroke-linejoin: round; }
+.wr-dot { fill: var(--viz-court); stroke: var(--surface); stroke-width: 2; }
+.term { all: unset; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.term:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; border-radius: 2px; }
+.legal-links a { color: var(--court-text); font-weight: 600; }

@@ -20,6 +20,7 @@ function render(keep) {
   $$('#nav button').forEach(b => { if (b.getAttribute('data-tab') === UI.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   renderedDay = todayStr();
   if (UI.tab === 'log') { try { drawChart(); } catch (e) { /* 圖表畫不出來不影響其他內容 */ } }
+  try { markTerms(view); } catch (e) { /* 術語標示失敗不影響內容 */ }
   refocus(view, key);
   /* 原本聚焦的按鈕被重繪掉了（例如按下「完成訓練」之後）：把焦點放回內容區，鍵盤使用者不用從頁首重新走 */
   if (keep && (!document.activeElement || document.activeElement === document.body) && !document.querySelector('dialog[open]')) {
@@ -269,7 +270,8 @@ function creditsHTML() {
     '<li>訓練與安全建議的研究出處，列在「知識」的「安全訓練的依據」。</li>' +
     '<li>健康自評的題目由本 App 撰寫，不是醫療診斷，也不是任何正式量表。</li>' +
     '<li>App 裡的建議僅供一般運動參考，不能取代醫師、物理治療師或合格教練的評估。</li>' +
-    '</ul></details>';
+    '</ul></details>' +
+    (STANDALONE ? '<p class="small legal-links"><a href="legal.html#privacy" target="_blank" rel="noopener">隱私政策</a>　<a href="legal.html#terms" target="_blank" rel="noopener">使用條款</a>　<a href="legal.html#disclaimer" target="_blank" rel="noopener">免責聲明</a></p>' : '');
 }
 function refreshInstall() {                                  // 設定面板開著時，安裝狀態一變就重畫
   const el = document.querySelector('dialog[open] #s-start'), d = el && el.closest('dialog');
@@ -618,7 +620,7 @@ const ACT = {
   sbReset: () => { SBG = null; sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
   sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbRenderSetup(); }
 };
-Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT);
+Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT, TERM_ACT);
 
 document.addEventListener('click', e => {
   const tabEl = e.target.closest('[data-tab]');

@@ -86,8 +86,16 @@ function weekStrip(ti) {
     return '<li class="wk' + (today ? ' is-today' : '') + (done ? ' is-done' : '') + '" data-kind="' + (e.lift ? 'lift' : e.kind) + '" aria-label="週' + WD[i] + ' ' + (e.lift ? '重訓' : kindLabel(e.kind)) + (done ? '，已完成' : '') + (today ? '，今天' : '') + '">' +
       '<span>' + WD[i] + '</span><span class="wk-m">' + (done ? icon('check') : '') + '</span></li>';
   }).join('');
-  return '<ol class="week">' + cells + '</ol>' +
+  const wd = ti.w >= 0 ? weekDone(w) : null;
+  return (wd && wd.planned ? weekRing(wd.done, wd.planned) : '') + '<ol class="week">' + cells + '</ol>' +
     '<p class="legend"><span><i class="k-court"></i>場上</span><span><i class="k-off"></i>場外</span>' + (sched.some(e => e.lift) ? '<span><i class="k-lift"></i>重訓</span>' : '') + '<span><i class="k-rest"></i>休息</span></p>';
+}
+/* 本週完成幾堂：小圓環＋文字 */
+function weekRing(done, planned) {
+  const r = 9, c = 2 * Math.PI * r, p = Math.min(1, done / planned);
+  return '<div class="wk-ring"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="' + r + '" class="wr-bg"/>' +
+    (p > 0 ? '<circle cx="12" cy="12" r="' + r + '" class="wr-fg" stroke-dasharray="' + (c * p).toFixed(2) + ' ' + c.toFixed(2) + '" transform="rotate(-90 12 12)"/>' : '') + '</svg>' +
+    '<span>本週完成 <b>' + Math.min(done, planned) + '／' + planned + '</b> 堂' + (done >= planned ? '，這週達標了' : '') + '</span></div>';
 }
 function progOf(sess, lv, rec) {
   let total = 0, done = 0;
@@ -148,8 +156,8 @@ function viewToday() {
       const planned = ti.w >= 0 && ti.sched[ti.d].sid;
       html += '<p class="small muted">今天改做這份課表。<button class="link" type="button" data-act="unover">' + (planned ? '換回計畫的課表' : '取消') + '</button></p>';
     } else if (ti.sess.kind === 'court' && ti.sid !== 'm_play' && !lgDone(ti)) {
-      /* 多數球友是去球團打球、找不到人陪練：一鍵換成打球日 */
-      html += '<p class="small muted">今天只是去球團打球、沒人陪你練？<button class="link" type="button" data-act="do" data-sid="m_play">換成打球日</button></p>';
+      /* 多數球友是去球團打球、找不到人陪練：去球團就換成打球日，一個人到球場就換成單人版 */
+      html += '<p class="small muted">今天找不到人陪你練？去球團打球就<button class="link" type="button" data-act="do" data-sid="m_play">換成打球日</button>，一個人到球場就<button class="link" type="button" data-act="do" data-sid="m_solo_court">改成一個人練</button>。</p>';
     }
     html += hint + hyTodayHTML(ti) + extras(ti) + alertsHTML() + readyHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2, hy: ti.sid === HY_SID ? hyRows(ti) : null });
@@ -367,6 +375,7 @@ function viewLog() {
     html += '</section>';
   }
 
+  html += winRateHTML();
   html += '<section class="stack"><h2 class="h-sec">訓練紀錄</h2>';
   if (!S.logs.length) {
     html += '<div class="empty"><p>還沒有紀錄。在「今日」完成一堂課會自動寫進來，球隊打球或比賽也可以手動新增。有了紀錄，這裡會畫出每週場上和場外各練了多久。</p><button class="btn sm" type="button" data-act="addLog">新增第一筆</button></div>';
@@ -388,12 +397,42 @@ function viewLog() {
     '<button class="btn sm ghost" type="button" data-act="tests" data-k="">輸入檢測</button></div>' + testsTableHTML() + '</section>';
 
   html += '<section class="stack"><h2 class="h-sec">設定與備份</h2><div class="panel pad stack">' +
-    '<p class="small muted">' + (ANALYTICS ? '訓練紀錄和設定只存在這台裝置的瀏覽器裡，不會上傳；網站只用 Cloudflare 匿名計算瀏覽次數，不用 cookie，也不含任何訓練資料。' : '所有資料只存在這台裝置的瀏覽器裡，不會上傳。') + '換手機或清除瀏覽資料前，先備份。' + bakLine() + '</p>' +
+    '<p class="small muted">' + (ANALYTICS ? '訓練紀錄和設定只存在這台裝置的瀏覽器裡，不會上傳；網站只用 Cloudflare 匿名計算瀏覽次數，不用 cookie，也不含任何訓練資料。' : '所有資料只存在這台裝置的瀏覽器裡，不會上傳。') + '換手機或清除瀏覽資料前，先備份。' + bakLine() + (STANDALONE ? ' <a href="legal.html#privacy" target="_blank" rel="noopener">隱私政策</a>' : '') + '</p>' +
     '<div class="btn-row"><button class="btn sm ghost" type="button" data-act="settings">程度與每週安排</button>' +
     '<button class="btn sm ghost" type="button" data-act="backup">備份</button>' +
     '<button class="btn sm ghost" type="button" data-act="restore">還原</button>' +
     '<button class="btn sm ghost" type="button" data-act="wipe">清除全部資料</button></div></div></section>';
   return html;
+}
+/* 檢測數字的小折線（只看走向，數字在表格裡） */
+function sparkLine(vals, good) {
+  const W = 46, H = 16, lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = hi - lo || 1;
+  const pts = vals.map((v, i) => (2 + i * (W - 4) / (vals.length - 1)).toFixed(1) + ',' + (H - 2 - (v - lo) / span * (H - 4)).toFixed(1));
+  return '<svg class="spark' + (good ? ' good' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><polyline points="' + pts.join(' ') + '"/>' +
+    '<circle cx="' + pts[pts.length - 1].split(',')[0] + '" cy="' + pts[pts.length - 1].split(',')[1] + '" r="2"/></svg>';
+}
+/* 比賽勝率：近 6 個月，每月一個點 */
+function winRateHTML() {
+  const ms = S.logs.filter(l => l.kind === 'match' && (l.result === 'W' || l.result === 'L'));
+  if (ms.length < 3) return '';
+  const t = now(), months = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(t.getFullYear(), t.getMonth() - i, 1); months.push({ y: d.getFullYear(), m: d.getMonth(), w: 0, n: 0 }); }
+  ms.forEach(l => { const d = parseYmd(l.date), mo = months.find(x => x.y === d.getFullYear() && x.m === d.getMonth()); if (mo) { mo.n++; if (l.result === 'W') mo.w++; } });
+  const tw = months.reduce((a, x) => a + x.w, 0), tn = months.reduce((a, x) => a + x.n, 0);
+  if (!tn) return '';
+  const W = 320, H = 130, pL = 34, pR = 10, pT = 14, pB = 22, iw = W - pL - pR, ih = H - pT - pB;
+  const X = i => pL + i * iw / 5, Y = v => pT + ih - v * ih;
+  let g = [0, 0.5, 1].map(v => '<line class="' + (v ? 'cg' : 'cx') + '" x1="' + pL + '" x2="' + (W - pR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ct" x="' + (pL - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (v * 100) + '%</text>').join('');
+  const pts = [];
+  months.forEach((x, i) => {
+    g += '<text class="ct" x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + (x.m + 1) + '月</text>';
+    if (x.n) pts.push([X(i), Y(x.w / x.n), x]);
+  });
+  if (pts.length > 1) g += '<polyline class="wr-line" points="' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"/>';
+  pts.forEach(p => { g += '<circle class="wr-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5"/>'; });
+  const desc = months.filter(x => x.n).map(x => (x.m + 1) + ' 月 ' + x.w + ' 勝 ' + (x.n - x.w) + ' 負').join('，');
+  return '<section class="chart"><div class="chart-h"><b>比賽勝率（近 6 個月）</b><span class="small muted">' + tw + ' 勝 ' + (tn - tw) + ' 負，' + Math.round(tw / tn * 100) + '%</span></div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="每月比賽勝率：' + desc + '">' + g + '</svg></section>';
 }
 function testsTableHTML() {
   const pts = TEST_POINTS, any = pts.some(p => S.tests[p.k] && Object.keys(S.tests[p.k]).length);
@@ -405,7 +444,7 @@ function testsTableHTML() {
       let delta = '';
       if (have.length >= 2) {
         const diff = Math.round((have[have.length - 1] - have[0]) * 10) / 10, good = t.better === 'low' ? diff < 0 : diff > 0;
-        delta = diff === 0 ? '持平' : '<span class="' + (good ? 'delta-up' : '') + '">' + (diff > 0 ? '+' : '−') + Math.abs(diff) + (good ? '<small>進步</small>' : '') + '</span>';
+        delta = sparkLine(have, good) + (diff === 0 ? '持平' : '<span class="' + (good ? 'delta-up' : '') + '">' + (diff > 0 ? '+' : '−') + Math.abs(diff) + (good ? '<small>進步</small>' : '') + '</span>');
       }
       return '<tr><th scope="row">' + t.n + '<small>' + t.u + (t.better === 'low' ? '，越少越好' : '') + '</small></th>' + vals.map(v => '<td>' + (v == null ? '' : esc(v)) + '</td>').join('') + '<td>' + delta + '</td></tr>';
     }).join('') + '</tbody></table></div>';
