@@ -72,6 +72,47 @@ const siteDir = path.join(root, 'out/site');
 fs.mkdirSync(siteDir, { recursive: true });
 fs.writeFileSync(path.join(siteDir, 'index.html'), site);
 
+/* 搜尋引擎找得到的知識文章：每個主題一頁靜態網頁，加一頁目錄和 sitemap.xml */
+const lctx = vm.createContext({ console });
+vm.runInContext('Date.now = () => 0;', lctx);                    // 依日期切換的字（計分制表頭）固定成切換前的寫法，建置結果才會每次相同
+vm.runInContext(rd('src/data-learn.js'), lctx, { filename: 'src/data-learn.js' });
+const coreSrc = rd('src/app-core.js');
+const pick = (a, b) => coreSrc.slice(coreSrc.indexOf(a), coreSrc.indexOf(b));
+vm.runInContext(coreSrc.match(/^const esc = .*$/m)[0] + '\n' + pick('function courtDiagram()', '/* ---------- 對話面板'), lctx, { filename: 'learn-helpers' });
+const LEARN_PAGES = vm.runInContext('LEARN.map(t => ({ id: t.id, n: t.n, sub: t.sub, html: learnHTML(t.html) }))', lctx)
+  .map(p => ({ ...p, html: p.html.replace('21 分制（現行）', '21 分制（到 2027/1/3）') }));
+const plain = h => h.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
+const escA = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const CF_BEACON = beacon;
+const learnCsp = "default-src 'none'; style-src 'self'; img-src 'self' data:" + (CF_TOKEN ? "; script-src " + CF_JS + "; connect-src " + CF_API : '') + "; base-uri 'none'; form-action 'none'";
+const learnHead = (title, desc, url) => '<!doctype html>\n<html lang="zh-Hant-TW">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+  '<title>' + escA(title) + '</title>\n<meta name="description" content="' + escA(desc) + '">\n' +
+  (BASE ? '<link rel="canonical" href="' + BASE + url + '">\n<meta property="og:url" content="' + BASE + url + '">\n<meta property="og:image" content="' + BASE + 'og.png">\n' : '') +
+  '<meta property="og:type" content="article">\n<meta property="og:title" content="' + escA(title) + '">\n<meta property="og:description" content="' + escA(desc) + '">\n' +
+  '<meta http-equiv="Content-Security-Policy" content="' + learnCsp + '">\n<meta name="referrer" content="no-referrer">\n<link rel="icon" href="' + favicon + '">\n' +
+  '<link rel="stylesheet" href="style.css">\n</head>\n';
+const appBox = '<aside class="cta"><b>想照著練？</b><p>羽球訓練手冊有 12 週訓練計畫、每日課表、步法與肌力菜單、計時器和計分板。免費、不用註冊，資料只存在你的手機。</p><a class="btn" href="../">打開羽球訓練手冊</a></aside>';
+const learnNav = '<header class="lt"><a class="brand" href="../">羽球訓練手冊</a><a href="./">羽球知識</a></header>';
+const learnFoot = '<footer class="lf"><a href="../legal.html#privacy">隱私政策</a><a href="../legal.html#terms">使用條款</a><a href="../legal.html#disclaimer">免責聲明</a></footer>';
+const learnDir = path.join(siteDir, 'learn');
+fs.mkdirSync(learnDir, { recursive: true });
+LEARN_PAGES.forEach((p, i) => {
+  const prev = LEARN_PAGES[i - 1], next = LEARN_PAGES[i + 1];
+  const desc = (p.sub + '。' + plain(p.html)).slice(0, 110);
+  const page = learnHead(p.n + '｜羽球知識｜' + TITLE, desc, 'learn/' + p.id + '.html') + '<body>\n' + learnNav +
+    '<main><p class="crumb"><a href="./">羽球知識</a></p><h1>' + p.n + '</h1><p class="lede">' + p.sub + '</p>\n<article class="kb">' + p.html + '</article>\n' + appBox +
+    '<nav class="pn">' + (prev ? '<a href="' + prev.id + '.html">← ' + prev.n + '</a>' : '<span></span>') + (next ? '<a href="' + next.id + '.html">' + next.n + ' →</a>' : '') + '</nav></main>' + learnFoot + '\n' + CF_BEACON + '</body>\n</html>\n';
+  fs.writeFileSync(path.join(learnDir, p.id + '.html'), page);
+});
+const learnIndex = learnHead('羽球知識：規則、技術、步法、戰術與訓練｜' + TITLE, '羽球規則速查、握拍與發球、擊球技術、步法、單雙打戰術、裝備選擇、傷害預防與訓練原則，' + LEARN_PAGES.length + ' 個主題一次整理。', 'learn/') + '<body>\n' + learnNav +
+  '<main><h1>羽球知識</h1><p class="lede">打羽球會用到的規則、技術、戰術、裝備和保養，整理成 ' + LEARN_PAGES.length + ' 個主題。內容都附出處。</p>\n<ul class="toc">' +
+  LEARN_PAGES.map(p => '<li><a href="' + p.id + '.html"><b>' + p.n + '</b><span>' + p.sub + '</span></a></li>').join('') + '</ul>\n' + appBox + '</main>' + learnFoot + '\n' + CF_BEACON + '</body>\n</html>\n';
+fs.writeFileSync(path.join(learnDir, 'index.html'), learnIndex);
+fs.writeFileSync(path.join(learnDir, 'style.css'), '/* 知識文章頁：沿用 App 的顏色、表格與圖的樣式 */\n' + rd('src/styles.css') + '\n' + rd('src/learn.css'));
+const sitemap = BASE ? '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  ['', 'learn/'].concat(LEARN_PAGES.map(p => 'learn/' + p.id + '.html'), ['legal.html']).map(u => '  <url><loc>' + BASE + u + '</loc></url>').join('\n') + '\n</urlset>\n' : '';
+if (sitemap) fs.writeFileSync(path.join(siteDir, 'sitemap.xml'), sitemap);
+
 /* 隱私政策、使用條款、免責聲明：一頁靜態網頁，不跑任何程式 */
 const legalCss = 'body{margin:0;font:16px/1.75 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#17211c;background:#f2f5f1}' +
   'main,header{max-width:720px;margin:0 auto;padding:0 20px}header{padding-top:16px}main{padding-bottom:48px}a{color:#0b6b51}h1{font-size:26px;line-height:1.3;margin:12px 0 4px}' +
@@ -197,7 +238,9 @@ fs.writeFileSync(path.join(siteDir, '_headers'), headers);
    所以平常是 node build.mjs --site .（圖示是固定檔案，不會動；_headers 只有 Cloudflare 會讀，留在 out/site） */
 if (dest) {
   fs.mkdirSync(dest, { recursive: true });
-  for (const f of ['index.html', 'legal.html', 'manifest.webmanifest', 'sw.js']) fs.copyFileSync(path.join(siteDir, f), path.join(dest, f));
+  for (const f of ['index.html', 'legal.html', 'manifest.webmanifest', 'sw.js'].concat(sitemap ? ['sitemap.xml'] : [])) fs.copyFileSync(path.join(siteDir, f), path.join(dest, f));
+  fs.mkdirSync(path.join(dest, 'learn'), { recursive: true });
+  for (const f of fs.readdirSync(learnDir)) fs.copyFileSync(path.join(learnDir, f), path.join(dest, 'learn', f));
   console.log('已複製到', dest);
 }
 

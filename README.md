@@ -59,6 +59,7 @@
 | `src/app-onboard.js` | 新手引導：3 個問題排計畫、第一堂 |
 | `src/app-share.js` | 成績分享卡（畫成圖片，預覽後分享或下載） |
 | `src/app-terms.js` | 術語說明：畫面上第一次出現的術語加虛線，點一下看解釋 |
+| `src/learn.css` | 知識文章網頁版（`learn/`）的版面；建置時從 `src/data-learn.js` 產生每個主題一頁、目錄頁和 `sitemap.xml`，給搜尋引擎收錄、也方便傳連結給球友 |
 | `src/legal.html` | 隱私政策、使用條款、免責聲明（建置成 `legal.html`） |
 | `.github/workflows/test.yml` | 每次推送自動重新建置並跑測試 |
 | `src/app-*.js` `src/styles.css` `src/body.html` | 畫面、工具、操作處理、樣式 |

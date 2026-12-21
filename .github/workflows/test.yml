@@ -16,7 +16,7 @@ jobs:
       - name: 重新建置，確認網站檔案和原始碼一致
         run: |
           node build.mjs --site .
-          git diff --exit-code -- index.html legal.html sw.js manifest.webmanifest || (echo "index.html 或 sw.js 沒有用最新原始碼建置，請先跑 node build.mjs --site ." && exit 1)
+          git diff --exit-code -- index.html legal.html sw.js manifest.webmanifest sitemap.xml learn || (echo "index.html 或 sw.js 沒有用最新原始碼建置，請先跑 node build.mjs --site ." && exit 1)
       - name: 邏輯測試
         run: npm test
       - name: 介面流程測試

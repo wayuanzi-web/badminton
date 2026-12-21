@@ -337,10 +337,11 @@ function viewLearn() {
     const tp = LEARN.find(x => x.id === UI.learn);
     if (tp) {
       return '<div class="stack"><div><button class="btn sm quiet" type="button" data-act="learn" data-id="">' + icon('back') + '全部主題</button></div>' +
-        '<h1 class="h-page">' + esc(tp.n) + '</h1></div><article class="kb">' + learnHTML(tp.html) + '</article>';
+        '<h1 class="h-page">' + esc(tp.n) + '</h1></div><article class="kb">' + learnHTML(tp.html) + '</article>' +
+        (STANDALONE ? '<p class="small muted">這篇也有網頁版，可以把連結傳給球友：<a class="link" href="learn/' + tp.id + '.html" target="_blank" rel="noopener">開啟網頁版</a></p>' : '');
     }
   }
-  return '<div class="stack"><h1 class="h-page">知識</h1><p class="lede">規則、技術、戰術、裝備和保養，打羽球會用到的資訊都整理在這裡。</p></div>' +
+  return '<div class="stack"><h1 class="h-page">知識</h1><p class="lede">規則、技術、戰術、裝備和保養，打羽球會用到的資訊都整理在這裡。' + (STANDALONE ? '<a class="link" href="learn/" target="_blank" rel="noopener">網頁版目錄</a>' : '') + '</p></div>' +
     '<div class="list">' + LEARN.map(tp => '<button class="li" type="button" data-act="learn" data-id="' + tp.id + '"><span class="li-m"><b>' + esc(tp.n) + '</b><span>' + esc(tp.sub) + '</span></span><span class="row-chev">' + icon('chev') + '</span></button>').join('') + '</div>';
 }
 

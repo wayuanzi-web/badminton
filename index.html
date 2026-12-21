@@ -4432,7 +4432,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-22 第三批修正';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-22 知識文章網頁版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -5512,10 +5512,11 @@ function viewLearn() {
     const tp = LEARN.find(x => x.id === UI.learn);
     if (tp) {
       return '<div class="stack"><div><button class="btn sm quiet" type="button" data-act="learn" data-id="">' + icon('back') + '全部主題</button></div>' +
-        '<h1 class="h-page">' + esc(tp.n) + '</h1></div><article class="kb">' + learnHTML(tp.html) + '</article>';
+        '<h1 class="h-page">' + esc(tp.n) + '</h1></div><article class="kb">' + learnHTML(tp.html) + '</article>' +
+        (STANDALONE ? '<p class="small muted">這篇也有網頁版，可以把連結傳給球友：<a class="link" href="learn/' + tp.id + '.html" target="_blank" rel="noopener">開啟網頁版</a></p>' : '');
     }
   }
-  return '<div class="stack"><h1 class="h-page">知識</h1><p class="lede">規則、技術、戰術、裝備和保養，打羽球會用到的資訊都整理在這裡。</p></div>' +
+  return '<div class="stack"><h1 class="h-page">知識</h1><p class="lede">規則、技術、戰術、裝備和保養，打羽球會用到的資訊都整理在這裡。' + (STANDALONE ? '<a class="link" href="learn/" target="_blank" rel="noopener">網頁版目錄</a>' : '') + '</p></div>' +
     '<div class="list">' + LEARN.map(tp => '<button class="li" type="button" data-act="learn" data-id="' + tp.id + '"><span class="li-m"><b>' + esc(tp.n) + '</b><span>' + esc(tp.sub) + '</span></span><span class="row-chev">' + icon('chev') + '</span></button>').join('') + '</div>';
 }
 
