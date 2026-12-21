@@ -33,7 +33,11 @@ const css = '/* 數字字型：Barlow Condensed（子集），© The Barlow Proj
 
 /* 3. 程式 */
 const jsFiles = [...dataFiles, 'src/app-core.js', 'src/app-anat.js', 'src/app-motion.js', 'src/app-views.js', 'src/app-game.js', 'src/app-tools.js', 'src/app-hyper.js', 'src/app-onboard.js', 'src/app-share.js', 'src/app-main.js'];
-const js = standalone => '(function(){\n"use strict";\nconst STANDALONE = ' + standalone + ';\n' + jsFiles.map(f => rd(f)).join('\n') + '\n})();';
+/* 匿名瀏覽統計（Cloudflare Web Analytics）：analytics.json 有 cfToken 才開，只在獨立版網站 */
+let CF_TOKEN = '';
+try { CF_TOKEN = String(JSON.parse(rd('analytics.json')).cfToken || ''); } catch (e) { CF_TOKEN = ''; }
+if (CF_TOKEN && !/^[0-9a-f]{32}$/.test(CF_TOKEN)) { console.error('analytics.json 的 cfToken 格式不對（應為 32 個 0-9a-f）'); process.exit(1); }
+const js = standalone => '(function(){\n"use strict";\nconst STANDALONE = ' + standalone + ';\nconst ANALYTICS = ' + !!(standalone && CF_TOKEN) + ';\n' + jsFiles.map(f => rd(f)).join('\n') + '\n})();';
 for (const bad of ['</script', '<!--']) if (js(false).includes(bad)) { console.error('程式中不可出現 ' + bad); process.exit(1); }
 try { new vm.Script(js(false), { filename: 'bundle.js' }); new vm.Script(js(true), { filename: 'bundle.js' }); }
 catch (e) { console.error('程式語法檢查失敗：' + e.message); process.exit(1); }
@@ -45,7 +49,9 @@ fs.mkdirSync(path.join(root, 'out/artifact'), { recursive: true });
 fs.writeFileSync(path.join(root, 'out/artifact/badminton-handbook.html'), artifact);
 
 /* 5. 獨立版 */
-const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
+const CF_JS = 'https://static.cloudflareinsights.com', CF_API = 'https://cloudflareinsights.com';
+const CSP = "default-src 'none'; script-src 'unsafe-inline'" + (CF_TOKEN ? ' ' + CF_JS : '') + "; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'" + (CF_TOKEN ? ' ' + CF_API : '') + "; base-uri 'none'; form-action 'none'";
+const beacon = CF_TOKEN ? '<script defer src="' + CF_JS + '/beacon.min.js" data-cf-beacon=\'{"token": "' + CF_TOKEN + '", "spa": true}\'></script>\n' : '';
 const OG_DESC = '12 週訓練計畫、每日課表、訓練菜單、計時與計分板。不用註冊，點開就能用。';
 const iconSvg = rd('src/icon.svg');
 const favicon = 'data:image/svg+xml,' + encodeURIComponent(iconSvg.replace(/\s+/g, ' '));
@@ -61,7 +67,7 @@ const site = '<!doctype html>\n<html lang="zh-Hant-TW">\n<head>\n<meta charset="
   (BASE ? '<meta property="og:url" content="' + BASE + '">\n<meta property="og:image" content="' + BASE + 'og.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n' : '') +
   '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="' + SHORT + '">\n' +
   '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="' + favicon + '">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n' +
-  '<style>' + reset + '</style>\n<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body + '\n<script>\n' + js(true) + '\n</script>\n</body>\n</html>\n';
+  '<style>' + reset + '</style>\n<style>\n' + css + '\n</style>\n</head>\n<body>\n' + body + '\n<script>\n' + js(true) + '\n</script>\n' + beacon + '</body>\n</html>\n';
 const siteDir = path.join(root, 'out/site');
 fs.mkdirSync(siteDir, { recursive: true });
 fs.writeFileSync(path.join(siteDir, 'index.html'), site);

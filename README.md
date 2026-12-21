@@ -29,6 +29,8 @@
 
 設定、打勾、訓練紀錄只存在那台裝置的瀏覽器（或主畫面 App）裡，不會上傳。換裝置用「紀錄」分頁的備份與還原。
 
+匿名瀏覽統計：repo 根目錄的 `analytics.json`（`{"cfToken": "…"}`）有 Cloudflare Web Analytics 的 token 時，網站版會載入 Cloudflare 的統計程式，只算瀏覽次數，不用 cookie、不送任何訓練資料；CSP 只多開 static.cloudflareinsights.com 和 cloudflareinsights.com。拿掉這個檔案再建置就關閉。
+
 離線時：App 本身、課表、文字說明都能用；3D 示範影片看過的那幾支會存在裝置上，沒看過的要有網路，沒網路時改顯示平面示範動畫（只有 24 個肌力動作有），其他動作就不顯示示範。
 
 這個網址和同帳號的其他 GitHub Pages 網站（`wayuanzi-web.github.io/…`）共用同一個網域的瀏覽器儲存空間，別的網站清掉整個網域的 `localStorage` 時，這裡的也會被清掉。所以 App 每次存檔都在 IndexedDB 另放一份，開啟時發現 `localStorage` 空了就自動還原。這只防得了同網域其他網站的清除；在瀏覽器設定裡清除網站資料、或移除主畫面的 App，兩份都會消失，所以偶爾還是備份一次。

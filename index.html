@@ -848,6 +848,7 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 (function(){
 "use strict";
 const STANDALONE = true;
+const ANALYTICS = false;
 /* ============================================================
    動作庫
    need 代碼對照見 NEED；c = 分類代碼，對照 CATS
@@ -5543,7 +5544,7 @@ function viewLog() {
     '<button class="btn sm ghost" type="button" data-act="tests" data-k="">輸入檢測</button></div>' + testsTableHTML() + '</section>';
 
   html += '<section class="stack"><h2 class="h-sec">設定與備份</h2><div class="panel pad stack">' +
-    '<p class="small muted">所有資料只存在這台裝置的瀏覽器裡，不會上傳。換手機或清除瀏覽資料前，先備份。' + bakLine() + '</p>' +
+    '<p class="small muted">' + (ANALYTICS ? '訓練紀錄和設定只存在這台裝置的瀏覽器裡，不會上傳；網站只用 Cloudflare 匿名計算瀏覽次數，不用 cookie，也不含任何訓練資料。' : '所有資料只存在這台裝置的瀏覽器裡，不會上傳。') + '換手機或清除瀏覽資料前，先備份。' + bakLine() + '</p>' +
     '<div class="btn-row"><button class="btn sm ghost" type="button" data-act="settings">程度與每週安排</button>' +
     '<button class="btn sm ghost" type="button" data-act="backup">備份</button>' +
     '<button class="btn sm ghost" type="button" data-act="restore">還原</button>' +
