@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f2f5f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1411" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://wayuanzi-web.github.io/badminton/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website">
 <meta property="og:title" content="羽球訓練手冊">
@@ -848,7 +848,7 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 (function(){
 "use strict";
 const STANDALONE = true;
-const ANALYTICS = false;
+const ANALYTICS = true;
 /* ============================================================
    動作庫
    need 代碼對照見 NEED；c = 分類代碼，對照 CATS
@@ -7632,5 +7632,6 @@ init();
 
 })();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "85f80041836c4c08926a50e68fe29b01", "spa": true}'></script>
 </body>
 </html>

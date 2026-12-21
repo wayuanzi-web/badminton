@@ -51,7 +51,7 @@ fs.writeFileSync(path.join(root, 'out/artifact/badminton-handbook.html'), artifa
 /* 5. 獨立版 */
 const CF_JS = 'https://static.cloudflareinsights.com', CF_API = 'https://cloudflareinsights.com';
 const CSP = "default-src 'none'; script-src 'unsafe-inline'" + (CF_TOKEN ? ' ' + CF_JS : '') + "; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'" + (CF_TOKEN ? ' ' + CF_API : '') + "; base-uri 'none'; form-action 'none'";
-const beacon = CF_TOKEN ? '<script defer src="' + CF_JS + '/beacon.min.js" data-cf-beacon=\'{"token": "' + CF_TOKEN + '", "spa": true}\'></script>\n' : '';
+const beacon = CF_TOKEN ? '<script type="module" src="' + CF_JS + '/beacon.min.js" data-cf-beacon=\'{"token": "' + CF_TOKEN + '", "spa": true}\'></script>\n' : '';
 const OG_DESC = '12 週訓練計畫、每日課表、訓練菜單、計時與計分板。不用註冊，點開就能用。';
 const iconSvg = rd('src/icon.svg');
 const favicon = 'data:image/svg+xml,' + encodeURIComponent(iconSvg.replace(/\s+/g, ' '));
