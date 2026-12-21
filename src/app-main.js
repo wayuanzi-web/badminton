@@ -309,8 +309,10 @@ function openBackup() {
 }
 /* ---------- 匯出行事曆：把剩下的計畫日排進手機行事曆，當天早上 8 點提醒 ---------- */
 function icsText() {
-  const lv = S.set.level, start = parseYmd(S.set.start), end = addDays(start, PLAN_WEEKS * 7 - 1);
-  const t0 = now(), from = dayDiff(start, t0) > 0 ? t0 : start;
+  const lv = S.set.level, start = parseYmd(S.set.start), t0 = now(), from = dayDiff(start, t0) > 0 ? t0 : start;
+  /* 匯出到 12 週結束；計畫已經走完（維持期），就匯出接下來 4 週 */
+  let end = addDays(start, PLAN_WEEKS * 7 - 1);
+  if (dayDiff(from, end) < 27) end = addDays(from, 27);
   const esc2 = v => String(v).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
   const fold = line => {                                   // 每行不超過 75 位元組（中文一字 3 位元組）
     const out = []; let cur = '', n = 0;
