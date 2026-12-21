@@ -15,7 +15,7 @@ function boot(now, state) {
 const click = (w, sel) => { const el = w.document.querySelector(sel); assert.ok(el, 'missing ' + sel); el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); };
 const base = { v: 2, setup: true, set: { level: 1, days: ['lift', 'court', 'rest', 'lift', 'rest', 'court', 'rest'], start: '2026-12-14', sys: 21, sound: false, voice: false, kg: null, eq: 'db' }, logs: [] };
 const vm = require('vm'); const dctx = {}; vm.createContext(dctx);
-for (const f of ['data-motion.js', 'data-mo3d.js']) vm.runInContext(fs.readFileSync('/home/claude/badminton/src/' + f, 'utf8').replace(/^const /gm, 'var '), dctx);
+for (const f of ['data-motion.js', 'data-mo3d.js']) vm.runInContext(fs.readFileSync(require('path').join(__dirname, '..', '..', 'src', f), 'utf8').replace(/^const /gm, 'var '), dctx);
 const top = w => { const dl = [...w.document.querySelectorAll('dialog[open]')]; return dl[dl.length - 1]; };
 (async () => {
 let w = boot('2026-12-14', base);

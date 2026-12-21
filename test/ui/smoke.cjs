@@ -1,4 +1,3 @@
-const path='/tmp/jtest/flow.cjs';
 const { JSDOM, VirtualConsole } = require('jsdom');
 const fs = require('fs'); const assert = require('assert/strict');
 const html = fs.readFileSync(process.argv[2], 'utf8'); const errors = [];
