@@ -38,15 +38,19 @@ function shareCardCanvas() {
   txt('羽球訓練手冊', 96, 150, F(700, 44), '#ffffff');
   const d = parseYmd(st.date);
   txt(d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日', W - 96, 150, F(500, 34), 'rgba(255,255,255,.8)', 'right');
-  txt('這週練了 ' + st.weekN + ' 次', 96, 280, F(800, 88), '#ffffff');
-  txt('共 ' + st.weekMin + ' 分鐘', 96, 370, F(700, 60), '#f5c518');
+  /* 這週還沒練：改用最近 4 週，免得分享出去是 0 */
+  const four = st.ser.slice(-4), fN = four.reduce((n, s) => n + s.count, 0), fM = four.reduce((n, s) => n + s.court + s.off + s.lift, 0);
+  const useWeek = st.weekN > 0 || !fN;
+  txt((useWeek ? '這週練了 ' + st.weekN : '最近 4 週練了 ' + fN) + ' 次', 96, 280, F(800, 88), '#ffffff');
+  txt('共 ' + (useWeek ? st.weekMin : fM) + ' 分鐘', 96, 370, F(700, 60), '#f5c518');
   /* 近 8 週長條 */
   const bx = 96, by = 420, bw = W - 192, bh = 260, mx = Math.max(60, ...st.ser.map(s => s.court + s.off + s.lift));
   rr(bx, by, bw, bh + 70, 28, 'rgba(255,255,255,.1)');
   const band = (bw - 60) / 8;
   st.ser.forEach((s, i) => {
     const tot = s.court + s.off + s.lift, h = Math.round((tot / mx) * (bh - 50)), X = bx + 30 + band * i + band * 0.2, w = band * 0.6;
-    rr(X, by + bh - h, w, Math.max(h, 6), 10, i === 7 ? '#f5c518' : 'rgba(255,255,255,.75)');
+    if (h >= 12) rr(X, by + bh - h, w, h, 10, i === 7 ? '#f5c518' : 'rgba(255,255,255,.75)');
+    else { x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(X, by + bh - 4, w, 4); }        // 沒練的週只畫一條底線
     txt(i === 7 ? '本週' : fmtMD(parseYmd(s.mon)), X + w / 2, by + bh + 46, F(500, 26), 'rgba(255,255,255,.8)', 'center');
   });
   /* 三格數字 */

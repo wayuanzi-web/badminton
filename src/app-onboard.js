@@ -28,6 +28,10 @@ function obFirst(lv, goal) {
   if (lv === 0) return 'm_first';
   return { foot: 'm_foot', skill: 'm_home_skill', muscle: 'm_home_str', safe: 'm_leg' }[goal] || 'm_first';
 }
+function obWhen() {
+  const w = weekIndex(todayStr(), S.set.start);
+  return w >= 0 && w < PLAN_WEEKS ? '這週是 12 週計畫的第 ' + (w + 1) + ' 週。' : '12 週計畫從 ' + fmtMD(parseYmd(S.set.start)) + ' 那一週開始。';
+}
 function obBody() {
   const o = OB, head = n => '<p class="small muted ob-step">第 ' + n + ' 題，共 3 題</p>';
   if (o.step === 0) {
@@ -48,7 +52,7 @@ function obBody() {
   const sid = obFirst(o.lv, o.goal), sess = getSession(sid), days = S.set.days;
   const c = days.filter(k => k === 'court').length, h = days.filter(k => k === 'off' || k === 'lift').length;
   const list = days.map((k, i) => k === 'rest' ? '' : '週' + WD[i] + (k === 'court' ? '上場' : k === 'lift' ? '重訓' : '在家練')).filter(Boolean).join('、');
-  return '<div class="ready-res"><b>計畫排好了</b><p>' + LEVELS[o.lv].n + '程度，每週上場 ' + c + ' 天、在家 ' + h + ' 天：' + esc(list) + '。從 ' + fmtMD(parseYmd(S.set.start)) + ' 那一週開始。</p></div>' +
+  return '<div class="ready-res"><b>計畫排好了</b><p>' + LEVELS[o.lv].n + '程度，每週上場 ' + c + ' 天、在家 ' + h + ' 天：' + esc(list) + '。' + obWhen() + '</p></div>' +
     '<div class="note-box"><div><b>今天先做：' + esc(sess.n) + '</b><span>' + esc(sess.goal) + '</span></div></div>';
 }
 function obFoot() {
@@ -80,7 +84,9 @@ const OB_ACT = {
     if (!OB) return;
     if (OB.step === 2) {
       S.set.level = clamp(OB.lv, 0, 2); S.set.days = obDays(OB.court, OB.home, OB.goal); S.set.goal = OB.goal;
-      if (!S.logs.length) S.set.start = defaultStart();
+      /* 計畫還在進行中就不動開始日；沒開始過、或 12 週已經走完，就從這週（或下週）重新開始 */
+      const wNow = weekIndex(todayStr(), S.set.start);
+      if (!S.logs.length || wNow >= PLAN_WEEKS) S.set.start = defaultStart();
       S.setup = true; UI.planWeek = null; save();
       const sx = document.querySelector('dialog[open] #s-start'), sd = sx && sx.closest('dialog');   // 設定面板開著的話跟著更新
       if (sd) refreshSheetBody(sd, settingsBody());
