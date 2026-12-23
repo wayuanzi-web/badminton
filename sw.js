@@ -1,8 +1,9 @@
 /* 羽球訓練手冊：離線快取 */
 const PREFIX = 'badminton-handbook-';
-const CACHE = PREFIX + '5aee04c4a325';
+const CACHE = PREFIX + '8ef41fde183f';
 const SHELL = './';
 const FILES = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const PAGES = ["about.html","legal.html","learn/","learn/style.css","learn/rules.html","learn/court.html","learn/grip.html","learn/strokes.html","learn/footwork.html","learn/singles.html","learn/doubles.html","learn/gear.html","learn/injury.html","learn/training.html","learn/hyper.html","learn/safety.html","learn/matchday.html","learn/find.html","learn/manners.html","learn/terms.html"];      // 有就存，缺一頁不影響 App 安裝
 const scope = self.registration.scope;                 // 這個 App 所在的資料夾網址，結尾是 /
 
 /* 有些主機會把 index.html 轉址到資料夾網址。帶著「轉址過」標記的回應不能拿來回應頁面導覽，存進快取前重包一次 */
@@ -18,7 +19,7 @@ self.addEventListener('install', e => {
     .then(c => Promise.all([SHELL].concat(FILES).map(u => fetch(new Request(u, { cache: 'reload' })).then(res => {
       if (!res.ok) throw new Error(u + ' ' + res.status);
       return store(c, u, res);
-    }))))
+    }))).then(() => Promise.all(PAGES.map(u => fetch(new Request(u, { cache: 'reload' })).then(res => (res.ok ? store(c, u, res) : null)).catch(() => {})))))
     .then(() => self.skipWaiting()));
 });
 
@@ -58,8 +59,9 @@ self.addEventListener('fetch', e => {
   const file = req.url.slice(scope.length).split(/[?#]/)[0];
   if (isMedia(file)) { e.respondWith(media(req, file).catch(() => fetch(req))); return; }
   const shell = file === '' || file === 'index.html';
-  if (!shell && !FILES.includes(file)) return;         // 不是這個 App 的檔案：交還給瀏覽器
-  const key = shell ? SHELL : file;
+  const page = file === 'learn/index.html' ? 'learn/' : file;
+  if (!shell && !FILES.includes(file) && !PAGES.includes(page)) return;         // 不是這個 App 的檔案：交還給瀏覽器
+  const key = shell ? SHELL : page;
   e.respondWith(caches.open(CACHE).then(c => c.match(key).then(hit => {
     if (hit) {
       /* 先回快取，背景更新 */

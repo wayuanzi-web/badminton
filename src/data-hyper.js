@@ -134,7 +134,7 @@ function hyPlan(nDone, res, o) {
     if (res === 'easy') { sets = Math.max(1, sets - 1); rir = 3; }
     const p = { x: e.x, sets, lo: e.lo || HY_LO, hi: e.hi || HY_HI, rir, rest: e.big ? 150 : 90 };
     if (o.deload) p.deload = 1;
-    if (o.back === 1) p.back = 1;
+    if (o.back) p.back = 1;
     if (o.cal && !intro && !o.deload && (e.x === 'hy_curl' || e.x === 'hy_row')) p.cal = 1;
     return p;
   });
@@ -234,7 +234,7 @@ function hySuggest(hist, p, eq) {
   const bad = last.some(s => s.ok === false), allTop = last.length >= 1 && last.every(s => s.r >= p.hi);
   let out;
   if (p.back) {
-    const nw = step > 0 ? Math.max(0, Math.floor(w * 0.9 / step) * step) : w;
+    const nw = step > 0 ? Math.max(Math.min(w, step), Math.floor(w * 0.9 / step) * step) : w;
     return step > 0 && w > 0
       ? { w: nw, reps: last.map(() => p.lo), back: true, msg: '停了兩週以上，今天重量先減 1 成，用 ' + fmtKg(nw) + '，每組做到 ' + p.lo + ' 下以上就好。做順了再照原本的方式加。' }
       : { w, reps: last.map(() => p.lo), back: true, msg: '停了兩週以上，今天每組少做 2 下、多留 1 下餘力，做順了再照原本的方式加。' };
@@ -255,7 +255,7 @@ function hySuggest(hist, p, eq) {
   /* 連續 3 次沒有進步：同重量、總次數沒有變多 */
   if (hist.length >= 3) {
     const a = hist[0].sets, c = hist[2].sets;
-    if (hyTopW(a) <= hyTopW(c) && hyReps(a) <= hyReps(c)) out.stall = '連續 3 次沒有進步。先看睡眠和上場量，這週可以少做一組，或換同部位的另一個做法。';
+    if (a.length >= c.length && hyTopW(a) <= hyTopW(c) && hyReps(a) <= hyReps(c)) out.stall = '連續 3 次沒有進步。先看睡眠和上場量，這週可以少做一組，或換同部位的另一個做法。';
   }
   return out;
 }

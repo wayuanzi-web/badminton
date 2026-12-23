@@ -12,6 +12,7 @@ const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 
 const SITE = path.join(__dirname, '..', 'out', 'site');
+const CACHED = 6 + 2 + fs.readdirSync(path.join(SITE, 'learn')).length;      // 頁面、manifest、四張圖示＋about、legal＋learn/ 每個檔案
 const KEY = 'badminton-handbook-v1';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.json': 'application/json' };
 
@@ -31,7 +32,7 @@ self.addEventListener('fetch', e => {
 /* 做出幾個「版本」的網站資料夾：頁面上帶一個看得到的版本記號 */
 function makeVersion(tmp, name, o) {
   const dir = path.join(tmp, name); fs.mkdirSync(dir, { recursive: true });
-  for (const f of fs.readdirSync(SITE)) fs.copyFileSync(path.join(SITE, f), path.join(dir, f));
+  fs.cpSync(SITE, dir, { recursive: true });                         // 含 learn/ 子資料夾
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8').replace('<body>', '<body data-ver="' + (o.page || name) + '">');
   assert.ok(html.includes('data-ver='), '找不到 <body>');
   fs.writeFileSync(path.join(dir, 'index.html'), html);
@@ -67,6 +68,7 @@ function makeHost(st) {
         if (rel === 'index.html') { res.writeHead(307, { Location: st.base + u.search }); res.end(); return; }
         if (rel === '') rel = 'index.html';
       }
+      if (rel.endsWith('/')) rel += 'index.html';                  // 子資料夾網址（learn/）回它的 index.html，和 GitHub Pages 一樣
       const f = path.join(st.root, rel);
       if (rel.includes('..') || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404); res.end('not found'); return; }
       const buf = fs.readFileSync(f), etag = '"' + crypto.createHash('sha1').update(buf).digest('hex').slice(0, 16) + '"';
@@ -94,6 +96,8 @@ function makeHost(st) {
   async function newPage(o) {
     o = o || {};
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'zh-TW', userAgent: o.ua, hasTouch: !!o.ua, isMobile: !!o.ua });
+    /* 瀏覽統計（Cloudflare）：測試不連到真正的統計主機，免得把測試算進人數，也不受網路影響 */
+    await ctx.route(/^https:\/\/(static\.)?cloudflareinsights\.com\//, r => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: '' }));
     const p = await ctx.newPage(); p._errs = [];
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_/.test(m.text()) && !(o.quiet && o.quiet.test(m.text()))) { errors.push('[console] ' + m.text()); p._errs.push(m.text()); } });
     p.on('pageerror', e => { errors.push('[pageerror] ' + e.message); p._errs.push(e.message); });
@@ -141,7 +145,7 @@ function makeHost(st) {
     let info = await cacheInfo(p);
     eq(ours(info).length, 1, '只有一份快取');
     const entries = info[ours(info)[0]];
-    eq(entries.length, 6, '快取了頁面、manifest 和四張圖示：' + entries.map(e => e.url).join(' '));
+    eq(entries.length, CACHED, '快取了頁面、manifest、四張圖示和文章網頁：' + entries.map(e => e.url).join(' '));
     ok(entries.some(e => e.url === origin + '/'), '頁面存在資料夾網址底下');
     ok(entries.every(e => e.redirected === false && e.status === 200), '快取裡沒有帶轉址標記的回應');
     ok(!entries.some(e => /sw\.js$/.test(e.url)), 'sw.js 本身不放進快取');
@@ -161,9 +165,10 @@ function makeHost(st) {
       capable: (document.querySelector('meta[name=apple-mobile-web-app-capable]') || {}).content, touch: (document.querySelector('link[rel=apple-touch-icon]') || {}).href,
       viewport: (document.querySelector('meta[name=viewport]') || {}).content
     }));
-    eq(head.robots, 'noindex'); eq(head.title, '羽球手冊'); eq(head.capable, 'yes');
+    eq(head.robots, undefined, '開放搜尋引擎收錄'); eq(head.title, '羽球手冊'); eq(head.capable, 'yes');
     const metas = await p.evaluate(() => { const g = sel => (document.querySelector(sel) || {}).content; return { csp: g('meta[http-equiv="Content-Security-Policy"]'), ref: g('meta[name=referrer]'), ogt: g('meta[property="og:title"]'), ogd: g('meta[property="og:description"]'), ogi: g('meta[property="og:image"]'), ogu: g('meta[property="og:url"]') }; });
     ok(/default-src 'none'/.test(metas.csp) && /connect-src 'self'/.test(metas.csp) && /img-src 'self' data:/.test(metas.csp), '頁面帶有內容安全政策');
+    eq([...new Set(metas.csp.match(/https?:\/\/[^\s;]+/g) || [])].filter(u => !/^https:\/\/(static\.)?cloudflareinsights\.com$/.test(u)).join(' '), '', '內容安全政策只對瀏覽統計的兩個主機開放');
     eq(metas.ref, 'no-referrer'); eq(metas.ogt, '羽球訓練手冊'); ok(metas.ogd.length > 10);
     ok(/^https:\/\/.+\/og\.png$/.test(metas.ogi) && metas.ogi.startsWith(metas.ogu), '連結預覽圖是完整網址：' + metas.ogi);
     ok(fs.existsSync(path.join(__dirname, '..', 'og.png')) && fs.statSync(path.join(__dirname, '..', 'og.png')).size > 10000, 'og.png 存在');
@@ -274,7 +279,7 @@ function makeHost(st) {
     await p.goto(origin3 + '/'); await ready(p); await swReady(p);
     ok(/\/index\.html$/.test(p.url()), '這種主機會把網址帶到 index.html：' + p.url());
     info = await cacheInfo(p);
-    eq(info[ours(info)[0]].length, 6);
+    eq(info[ours(info)[0]].length, CACHED);
     ok(info[ours(info)[0]].every(e => !e.redirected && e.status === 200), '轉址來的頁面存進快取前已重包');
     alt.down = true;
     for (const u of ['/', '/index.html']) { await p.goto(origin3 + u); await ready(p); eq(await ver(p), 'v1', '這種主機離線開 ' + u + ' 也正常'); }
@@ -317,7 +322,7 @@ function makeHost(st) {
     await p.goto(origin + '/'); await ready(p);
     let box = await p.locator('#view .note-box').first().innerText();
     ok(box.includes('先加到主畫面') && box.includes('加入主畫面') && box.includes('分開存'), 'iPhone 第一次用：先請使用者加到主畫面');
-    ok(await p.evaluate(() => { const h = document.querySelector('#view .hero'), n = document.querySelector('#view .note-box'); return h.nextElementSibling === n && n.getBoundingClientRect().top < 844; }), '提示在第一個畫面');
+    ok(await p.evaluate(() => { const h = document.querySelector('#view .hero'), n = document.querySelector('#view .note-box'); return n.nextElementSibling === h && n.getBoundingClientRect().top < 200; }), '提示在第一個畫面最上面');
     eq(await p.locator('#view [data-act="hintOff"]').count(), 0, '這時候先不顯示預設值提示');
     await p.click('[data-act="instOff"]');
     ok((await p.locator('#view .note-box').first().innerText()).includes('預設值'), '選擇先在瀏覽器裡用之後，接著顯示預設值提示');
@@ -502,7 +507,7 @@ function makeHost(st) {
       const h = resp.headers();
       console.log('  [主機] 回應標頭：cache-control=' + h['cache-control'] + ' | content-security-policy=' + (h['content-security-policy'] || '(無)') + ' | x-content-type-options=' + (h['x-content-type-options'] || '(無)'));
       info = await cacheInfo(p);
-      eq(ours(info).length, 1); eq(info[ours(info)[0]].length, 6, '真正的主機：六個檔案都進了快取');
+      eq(ours(info).length, 1); eq(info[ours(info)[0]].length, CACHED, '真正的主機：每個檔案都進了快取');
       ok(info[ours(info)[0]].every(e => !e.redirected && e.status === 200), '真正的主機：快取裡沒有帶轉址標記的回應');
       const cdp4 = await p.context().newCDPSession(p);
       eq((await cdp4.send('Page.getInstallabilityErrors')).installabilityErrors.map(e => e.errorId).filter(id => id !== 'in-incognito').join(','), '', '真正的主機：可以安裝');
@@ -525,7 +530,7 @@ function makeHost(st) {
       await p.context().close();
     }
   } catch (e) {
-    errors.push('[assert] ' + String(e.message || e).split('\n').slice(0, 4).join(' | '));
+    errors.push('[assert] ' + ((e.stack || '').match(/pwa\.cjs:\d+/g) || ['']).pop() + ' ' + String(e.message || e).split('\n').slice(0, 4).join(' | '));
   }
   async function newPageIn(p, url) { const q = await p.context().newPage(); await q.goto(url); return q; }
   await browser.close();

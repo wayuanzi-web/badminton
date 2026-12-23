@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const wrap = require('./wrap.cjs');
 const OUT = path.join(__dirname, '..', 'out', 'shots');
 const KEY = 'badminton-handbook-v1';
+/* 這裡用 file:// 開單一檔案，旁邊沒有 mo3d/ 影片資料夾。只放過「mo3d 的影片或封面找不到」這一種訊息 */
+const noMo3d = m => /net::ERR_FILE_NOT_FOUND/.test(m.text()) && /^file:\/\/.*\/mo3d\/[a-z0-9_]+\.(mp4|webm|jpg)$/.test(m.location().url);
 
 (async () => {
   const file = wrap();
@@ -12,10 +14,12 @@ const KEY = 'badminton-handbook-v1';
   let passed = 0;
   const ok = (cond, msg) => { assert.ok(cond, msg); passed++; };
   const eq = (a, b, msg) => { assert.equal(a, b, msg); passed++; };
+  /* 失敗照樣記成錯誤（結束碼仍是 1），但不中斷，後面的流程才測得到 */
+  const softEq = (a, b, msg) => { try { eq(a, b, msg); } catch (e) { errors.push('[assert] ' + msg + '：得到 ' + JSON.stringify(a) + '，應為 ' + JSON.stringify(b)); } };
   async function page(opts) {
     const ctx = await browser.newContext({ viewport: opts.vp || { width: 390, height: 844 }, colorScheme: opts.dark ? 'dark' : 'light', deviceScaleFactor: 2, locale: 'zh-TW' });
     const p = await ctx.newPage();
-    p.on('console', m => { if (m.type() === 'error') errors.push('[console] ' + m.text()); });
+    p.on('console', m => { if (m.type() === 'error' && !noMo3d(m)) errors.push('[console] ' + m.text() + ' ' + m.location().url); });
     p.on('pageerror', e => errors.push('[pageerror] ' + e.message));
     if (opts.now) await p.addInitScript(d => { window.__BMT_NOW__ = d; }, opts.now);
     if (opts.noStorage) await p.addInitScript(() => { Storage.prototype.getItem = () => { throw new Error('blocked'); }; Storage.prototype.setItem = () => { throw new Error('blocked'); }; });
@@ -234,12 +238,16 @@ const KEY = 'badminton-handbook-v1';
     await p.click('[data-act="pickWeek"][data-w="5"]');
     ok((await p.locator('.view').innerText()).includes('第 6 週'));
     ok((await p.locator('.view').innerText()).includes('強化期，加量週。計時的項目多一成'));
-    await p.locator('button.day').nth(0).click();                       // 週一 場外 X
+    eq((await p.locator('button.day').nth(0).innerText()).includes('步法間歇'), true, '週二要上場，週一不排跳躍和腿部肌力');
+    await p.locator('button.day', { hasText: '爆發力與肌力' }).click();   // 隔天休息的那個場外日
     await p.waitForSelector('dialog.sheet[open]');
     eq(await p.locator('dialog.sheet h2').innerText(), '爆發力與肌力');
     await shot(p, '36-preview-sheet');
     await p.click('dialog.sheet [data-act="do"]');
     await p.waitForSelector('dialog.sheet', { state: 'detached' });
+    await p.waitForTimeout(300);                                        // 等面板退掉的那一步歷史走完
+    softEq(await p.evaluate(() => document.querySelector('#nav [aria-current]').getAttribute('data-tab')), 'today', '按「今天做這份」後停在今日，不會跳回計畫');
+    await p.click('#nav [data-tab="today"]');
     eq(await p.locator('.hero-title').innerText(), '爆發力與肌力');
     eq(await p.getAttribute('.hero', 'data-kind'), 'off');
     ok((await p.locator('.view').innerText()).includes('今天改做這份課表'));
@@ -249,9 +257,9 @@ const KEY = 'badminton-handbook-v1';
 
     /* ===== 菜單：預覽、動作搜尋、飲食試算 ===== */
     await p.click('#nav [data-tab="menu"]');
-    eq(await p.locator('.card').count(), 16);
+    eq(await p.locator('.card').count(), 18);
     await p.click('[data-act="menuWhere"][data-v="solo"]');
-    ok((await p.locator('.card').count()) < 16);
+    ok((await p.locator('.card').count()) < 18);
     await p.click('[data-act="menuSeg"][data-v="ex"]');
     await p.fill('#exQ', '高遠');
     ok((await p.locator('#exList .li').count()) >= 1 && (await p.locator('#exList .li').count()) < 10);
@@ -261,6 +269,7 @@ const KEY = 'badminton-handbook-v1';
     await p.click('[data-act="menuSeg"][data-v="diet"]');
     await p.fill('#kg', '80');
     ok((await p.locator('#calcOut').innerText()).includes('96–128 公克'));
+    await p.waitForTimeout(900);                                        // 打字停 0.6 秒後才存
     st = await state(p); eq(st.set.kg, 80);
 
     /* ===== 備份與還原 ===== */
@@ -336,7 +345,7 @@ const KEY = 'badminton-handbook-v1';
     ok((await s15.locator('.sb-msg').innerText()).includes('第 1 局結束 0:15'));
     await shot(s15, '43-score-15-singles');
   } catch (e) {
-    errors.push('[assert] ' + (e.message || e).toString().split('\n').slice(0, 4).join(' | '));
+    errors.push('[assert] ' + ((e.stack || '').match(/flows\.cjs:\d+/g) || ['']).pop() + ' ' + (e.message || e).toString().split('\n').slice(0, 4).join(' | '));
   }
   await browser.close();
   console.log(passed + ' 項檢查通過');

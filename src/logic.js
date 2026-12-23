@@ -41,8 +41,19 @@ function weekSchedule(days, w) {
     const sid = cIdx.length === 1 ? ph.court[pos.e % 2] : (i < 2 ? ph.court[i] : 'cC');
     out[d] = { kind: 'court', sid };
   });
+  /* X 是跳躍和腿部肌力最重的一堂：隔天要上場或重訓的話，換到隔天比較輕鬆的場外日。
+     一週上場三天以上又只有兩個場外日時，上場前一天改排居家球感，不排間歇 */
+  const offSids = [ph.off.X, ph.off.Y, ph.off.Z];
+  const beforeHard = d => days[(d + 1) % 7] === 'court' || days[(d + 1) % 7] === 'lift';
+  if (oIdx.length >= 2 && beforeHard(oIdx[0])) {
+    const j = oIdx.slice(0, 3).findIndex(d => !beforeHard(d));
+    if (j > 0) {
+      const light = oIdx.length === 2 && cIdx.length >= 3 ? ph.off.Z : offSids[j];
+      offSids[j] = ph.off.X; offSids[0] = light;
+    }
+  }
   oIdx.forEach((d, i) => {
-    const sid = oIdx.length === 1 ? ph.off.M : ([ph.off.X, ph.off.Y, ph.off.Z][i] || 'rec');
+    const sid = oIdx.length === 1 ? ph.off.M : (offSids[i] || 'rec');
     out[d] = { kind: 'off', sid };
   });
   /* 重訓日：一律排增肌全身（場外的一種），不隨計畫週的負荷增減 */
@@ -155,6 +166,20 @@ function sbSnap(s) {
   return JSON.stringify({ score: s.score, games: s.games, gameNo: s.gameNo, serving: s.serving, pos: s.pos,
     results: s.results, gameOver: s.gameOver, over: s.over, winner: s.winner, midDone: s.midDone, note: s.note });
 }
+/* 從儲存空間接回來的比賽：逐欄檢查，有一項不對就當作沒有 */
+function cleanSb(g) {
+  const n = v => Number.isInteger(v) && v >= 0 && v <= 99, pair = a => Array.isArray(a) && a.length === 2 && a.every(n), b = v => typeof v === 'boolean';
+  const okPos = p => Array.isArray(p) && p.length === 2 && p.every(a => pair(a) && a[0] + a[1] === 1);
+  const okSnap = s => isObj(s) && pair(s.score) && pair(s.games) && n(s.gameNo) && (s.serving === 0 || s.serving === 1) && okPos(s.pos) &&
+    Array.isArray(s.results) && s.results.length <= 3 && s.results.every(pair) && b(s.gameOver) && b(s.over) && b(s.midDone) &&
+    (s.winner === null || s.winner === 0 || s.winner === 1) && (s.note === null || ['mid', 'mid3', 'game', 'match'].indexOf(s.note) >= 0);
+  if (!okSnap(g) || (g.mode !== 'S' && g.mode !== 'D') || (g.sys !== 15 && g.sys !== 21) || !Array.isArray(g.hist)) return null;
+  const o = sbNew({ mode: g.mode, sys: g.sys });
+  Object.assign(o, JSON.parse(sbSnap(g)));
+  try { if (g.hist.slice(-200).every(h => okSnap(JSON.parse(h)))) o.hist = g.hist.slice(-200).map(h => sbSnap(JSON.parse(h))); } catch (e) { o.hist = []; }
+  if (g.endedAt > 0) o.endedAt = +g.endedAt;
+  return o;
+}
 function sbPoint(s, side) {
   if (s.over || s.gameOver) return s;
   s.hist.push(sbSnap(s));
@@ -209,7 +234,14 @@ function sbInfo(s) {
 function sbScoreText(s) { return s.results.map(r => r[0] + '-' + r[1]).join('、'); }
 
 /* ---------- 紀錄統計 ---------- */
+/* 「去打球」那堂課的時間已經包含當天用計分板存的每一場，算次數和時間時不重複計 */
+function dedupPlay(logs) {
+  const play = new Set(logs.filter(l => l.sid === 'm_play').map(l => l.date));
+  return play.size ? logs.filter(l => !(l.kind === 'match' && !l.sid && play.has(l.date))) : logs;
+}
+const totalMinutes = logs => dedupPlay(logs).reduce((n, l) => n + (+l.min || 0), 0);
 function weeklySeries(logs, todayStr, n) {
+  logs = dedupPlay(logs);
   const m0 = mondayOf(parseYmd(todayStr)), out = [], idx = {};
   for (let i = n - 1; i >= 0; i--) {
     const mon = addDays(m0, -7 * i);

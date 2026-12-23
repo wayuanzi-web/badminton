@@ -62,9 +62,11 @@ function obFoot() {
   return (o.step > 0 ? '<button class="btn ghost" type="button" data-act="obBack">上一題</button>' : '') +
     '<button class="btn" type="button" data-act="obNext"' + (ok ? '' : ' disabled') + '>' + (o.step === 2 ? '排好計畫' : '下一題') + '</button>';
 }
-function obRefresh(d) {
+/* moved：換到上一題或下一題，焦點移到新的題目，讀螢幕和鍵盤的人才知道換頁了 */
+function obRefresh(d, moved) {
   setSheetBody(d, obBody());
   const f = $('.sheet-f', d); if (f) f.innerHTML = obFoot();
+  if (moved) { const t = $('.sheet-b', d); if (t) { t.tabIndex = -1; t.scrollTop = 0; t.focus(); } }
 }
 function openOnboard() {
   OB = { step: 0, lv: null, court: 2, home: 1, goal: null };
@@ -79,18 +81,19 @@ const OB_ACT = {
     else OB[k] = parseInt(v, 10) || 0;
     obRefresh(el.closest('dialog'));
   },
-  obBack: el => { if (OB && OB.step > 0) { OB.step--; obRefresh(el.closest('dialog')); } },
+  obBack: el => { if (OB && OB.step > 0) { OB.step--; obRefresh(el.closest('dialog'), true); } },
   obNext: el => {
     if (!OB) return;
     if (OB.step === 2) {
       S.set.level = clamp(OB.lv, 0, 2); S.set.days = obDays(OB.court, OB.home, OB.goal); S.set.goal = OB.goal;
       /* 計畫還在進行中就不動開始日；沒開始過、或 12 週已經走完，就從這週（或下週）重新開始 */
       const wNow = weekIndex(todayStr(), S.set.start);
-      if (!S.logs.length || wNow >= PLAN_WEEKS) S.set.start = defaultStart();
+      if (wNow >= PLAN_WEEKS) newRound();                      // 上一輪的檢測先收起來，不要被新的蓋掉
+      else if (!S.logs.length) S.set.start = defaultStart();
       S.setup = true; UI.planWeek = null; save();
       const sx = document.querySelector('dialog[open] #s-start'), sd = sx && sx.closest('dialog');   // 設定面板開著的話跟著更新
       if (sd) refreshSheetBody(sd, settingsBody());
     }
-    OB.step++; obRefresh(el.closest('dialog'));
+    OB.step++; obRefresh(el.closest('dialog'), true);
   }
 };

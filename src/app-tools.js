@@ -51,7 +51,7 @@ function openTimer(spec, name, auto) {
   const cfg = Object.assign({ work: 20, rest: 40, rounds: 8, sets: 1, setRest: 120, prep: 5 }, spec || {});
   delete cfg.t;
   if (!cfg.setRest) cfg.setRest = 120;             // 從課表帶進來的份量沒有組間休息，補上預設值
-  const st = { cfg, name: name || '', eng: null, lastSec: null };
+  const st = { cfg, name: name || '', eng: null, lastSec: null, auto: !!auto };
   TM = st;
   st.d = openSheet({
     title: name ? '計時：' + name : '間歇計時', cls: 'full', body: '',
@@ -270,7 +270,24 @@ function clPause(st) {
 let SBG = null;          // 進行中的比賽（關掉面板不會消失）
 let SBD = null;          // 面板
 let SBT0 = 0;            // 開賽時間
+/* 進行中的比分另外存一份：手機把 App 從記憶體清掉、或換新版重新載入，打到一半的比賽都接得回來 */
+const SB_KEY = KEY + '-sb';
+function sbKeep() {
+  try {
+    if (SBG && !SBG.saved) window.localStorage.setItem(SB_KEY, JSON.stringify({ g: SBG, t0: SBT0, at: Date.now() }));
+    else window.localStorage.removeItem(SB_KEY);
+  } catch (e) { /* 存不了就只留在記憶體 */ }
+}
+function sbBack() {
+  try {
+    const o = JSON.parse(window.localStorage.getItem(SB_KEY) || 'null');
+    if (!o || Date.now() - o.at > 12 * 3600 * 1000) return;         // 隔天就不接了
+    const g = cleanSb(o.g); if (!g) return;
+    SBG = g; SBT0 = +o.t0 || Date.now();
+  } catch (e) { /* 讀不出來就重新開始 */ }
+}
 function openScore() {
+  if (!SBG) sbBack();
   SBD = openSheet({ title: '計分板', cls: 'full', body: '', onClose: () => { SBD = null; } });
   if (SBG) sbRender(); else sbRenderSetup();
 }
@@ -325,6 +342,7 @@ function sbServeText(g) {
 }
 function sbRender() {
   const g = SBG; if (!SBD || !g) return;
+  sbKeep();
   const inf = sbInfo(g), t = sbTarget(g.sys);
   let msg = '';
   if (g.note === 'mid') msg = '<div class="sb-msg"><span>' + t.mid + ' 分，局中休息 60 秒</span><button class="btn sm" type="button" data-act="sbRest" data-s="60">計時 60 秒</button></div>';

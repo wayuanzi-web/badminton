@@ -92,7 +92,7 @@ const ANAT = {
   st_lunge: { why: '向不同方向跨步下蹲，直接對應上網和接殺的蹬跨。前腳下蹲時是離心收縮在煞車，是預防膝蓋受傷最重要的能力之一。', p: ['quad', 'glute', 'adductor'], s: ['gmed', 'hamstring', 'calf'] },
   st_split: { why: '單腳承擔大部分重量，比雙腳深蹲更能改善左右腳不平衡，也加強單腳時骨盆的穩定，接近羽球單腳跨步的情境。', p: ['quad', 'glute'], s: ['gmed', 'adductor', 'hamstring'] },
   st_rdl: { why: '髖關節鉸鏈（往後折）主要練臀大肌和大腿後側；單腳做還要靠臀中肌和腳踝維持平衡。大腿後側夠強，衝刺和急停時比較不容易拉傷。', p: ['hamstring', 'glute'], s: ['gmed', 'erector', 'calf'] },
-  st_calf: { why: '小腿和阿基里斯腱承受每一次彈跳和蹬地。慢慢放下（離心）的提踵能強化肌腱，膝蓋伸直練腓腸肌、微彎練比目魚肌。', p: ['calf'], s: ['tib'] },
+  st_calf: { why: '小腿和阿基里斯腱承受每一次彈跳和蹬地。慢慢放下（離心）的提踵能強化肌腱，膝蓋伸直練腓腸肌、微彎練比目魚肌。', p: ['calf'], s: [] },
   st_bridge: { why: '臀橋在不壓迫下背的情況下直接練臀大肌伸髖。臀部無力時，下背和大腿後側會代償，容易痠痛。', p: ['glute'], s: ['hamstring', 'erector', 'abs'] },
   st_plank: { why: '棒式練的是軀幹「不動」的能力（抗伸展）。羽球的力量從腿傳到手，中間要靠穩定的軀幹，不然力量會漏掉。', p: ['abs'], s: ['oblique', 'delt', 'glute'] },
   st_side_plank: { why: '側棒式練側腹和臀中肌，對抗身體側彎，讓單腳落地和側向移動時骨盆不歪。', p: ['oblique', 'gmed'], s: ['abs', 'delt'] },

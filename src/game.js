@@ -56,9 +56,9 @@ function readiness(a) {
 function clamp0(v, max) { v = Math.round(Number(v)); return isFinite(v) ? Math.min(max, Math.max(0, v)) : 0; }
 const READY = {
   go: { n: '可以照課表練', d: '狀況正常。練的時候還是一樣：痠可以，刺痛、卡住就停。' },
-  easy: { n: '今天練輕量版', d: '有一點痛或沒睡好、比較累。份量自動降到減量週的六成，動作照做、不要衝強度。練的時候痛到 3 分以上，或比開始前更痛，就停下來。' },
+  easy: { n: '今天練輕量版', d: '有一點痛或沒睡好、比較累。份量自動降到減量週的六成，動作照做、不要衝強度；比賽和對抗只打一半局數。腿、膝蓋、腳踝或腳跟有任何疼痛，今天不做跳躍、不跳殺。練的時候痛到 3 分以上，或比開始前更痛，就停下來。' },
   recover: { n: '今天改做恢復伸展', d: '有地方痛到 4 分以上，硬練容易讓小傷變成大傷。今天只做不會痛的伸展放鬆。同一個地方痛超過一週沒有好轉，請找醫師或物理治療師。' },
-  rest: { n: '今天休息', d: '發燒、喉嚨以下的感冒症狀、胸悶頭暈，或痛到 7 分以上，都不適合訓練。好好休息；胸痛、頭暈、腫脹變形或無法承重，請盡快就醫。症狀消失後，先從輕量版回來。' }
+  rest: { n: '今天休息', d: '發燒、喉嚨以下的感冒症狀、胸悶頭暈，或痛到 7 分以上，都不適合訓練。好好休息；胸痛、頭暈、腫脹變形或無法承重，請盡快就醫。感冒、發燒好了之後，先從輕量版回來；運動時胸痛、胸悶、心跳亂跳或頭暈快昏倒的人，就算症狀已經消失，也要先看過醫師，醫師同意才能再運動。' }
 };
 
 /* ---------- 健康自評：本 App 自己撰寫的運動前健康問題（不是任何正式量表） ---------- */
@@ -72,6 +72,10 @@ const SCREEN_Q = [
   '目前懷孕中，或生產後還不到 6 個月嗎？',
   '醫師或治療師曾經提醒你，運動要限制強度或要有人在旁邊看著嗎？'
 ];
+
+/* 第 2、3 題（運動時胸痛或心跳亂跳、昏倒）答「是」：不是降低強度就好，要先看醫師才能開始 */
+const SCREEN_RED = [1, 2];
+const SCREEN_RED_TXT = '你有運動時胸悶、胸痛、心跳亂跳，或突然頭暈、昏倒的情形。先不要開始訓練，也不要上場，請先看醫師（心臟內科或家醫科），醫師同意後再開始。';
 
 /* ---------- 讀進來的資料一律先清洗 ---------- */
 function cleanChk(c) {
@@ -89,7 +93,8 @@ function cleanChk(c) {
 function cleanScreen(s) {
   if (!isObj(s) || !isYmd(s.at)) return null;
   const yes = Math.round(Number(s.yes));
-  return { at: s.at, yes: isFinite(yes) ? Math.min(SCREEN_Q.length, Math.max(0, yes)) : 0 };
+  const n = isFinite(yes) ? Math.min(SCREEN_Q.length, Math.max(0, yes)) : 0;
+  return { at: s.at, yes: n, red: n > 0 && (s.red === true || s.red === 1) };
 }
 function cleanRead(r) { return { safety: !!(isObj(r) && r.safety), hyOff: !!(isObj(r) && r.hyOff) }; }
 
@@ -97,6 +102,7 @@ function cleanRead(r) { return { safety: !!(isObj(r) && r.safety), hyOff: !!(isO
    沒記強度的那一次用 5 分估算。這週和前四週的平均比，加得太快就提醒。 */
 const HARD = l => (l.rpe ? l.rpe >= 8 : l.kind === 'match');
 function loadWeeks(logs, ts, n) {
+  logs = dedupPlay(logs);
   const m0 = mondayOf(parseYmd(ts)), out = [], idx = {};
   for (let i = n - 1; i >= 0; i--) { const mon = ymd(addDays(m0, -7 * i)); idx[mon] = out.length; out.push({ mon, load: 0, min: 0, count: 0 }); }
   logs.forEach(l => {
@@ -113,12 +119,16 @@ function loadWeeks(logs, ts, n) {
    back：停了兩週以上剛回來　hard：最近兩次都在 8 分以上 */
 function loadAlert(logs, ts) {
   const w = loadWeeks(logs, ts, 5), cur = w[4], prev = w.slice(0, 4);
-  const active = prev.filter(x => x.count > 0).length, base = prev.reduce((n, x) => n + x.load, 0) / 4;
-  const recent = logs.filter(l => isYmd(l.date) && l.date <= ts).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(-2);
-  if (recent.length === 2 && recent.every(HARD)) return { k: 'hard', n: '最近兩次都練得很硬', d: '連續兩次自覺強度 8 分以上。下一次改輕鬆一點（5–6 分），或安排休息，身體才有時間恢復。' };
+  /* 剛開始用、還沒滿四週的人，用實際練過的週數平均；一律除以 4 會讓照計畫練的新手在第 3 週被誤報 */
+  const first = prev.findIndex(x => x.count > 0), older = logs.some(l => isYmd(l.date) && l.date < prev[0].mon);
+  const weeks = older || first < 0 ? 4 : 4 - first;
+  const active = prev.filter(x => x.count > 0).length, base = prev.reduce((n, x) => n + x.load, 0) / weeks;
+  /* 看最近兩個練球的日子，不是最近兩筆：一個晚上存了好幾場比分只算一次 */
+  const past = dedupPlay(logs).filter(l => isYmd(l.date) && l.date <= ts), recent = [...new Set(past.map(l => l.date))].sort().slice(-2);
+  if (recent.length === 2 && recent.every(ds => past.some(l => l.date === ds && HARD(l)))) return { k: 'hard', n: '最近兩次都練得很硬', d: '連續兩次自覺強度 8 分以上。下一次改輕鬆一點（5–6 分），或安排休息，身體才有時間恢復。' };
   const hadBefore = logs.some(l => isYmd(l.date) && l.date < prev[2].mon);      // 以前練過，不是第一次用
   if (cur.count > 0 && prev[2].count === 0 && prev[3].count === 0 && hadBefore) {
-    return { k: 'back', n: '停了一陣子，剛回來', d: '停練兩週以上，體能和肌腱的耐受度都會下降。這週先練輕量版（練前檢查選「有點累」也可以），下週再回到原本的份量。' };
+    return { k: 'back', n: '停了一陣子，剛回來', d: '停練兩週以上，體能和肌腱的耐受度都會下降。這週先練輕量版（練前檢查的精神選「很累」，份量就會自動降低），下週再回到原本的份量。' };
   }
   if (active >= 2 && base > 0) {
     const r = cur.load / base;
@@ -160,7 +170,7 @@ function phaseRate(st, p, ts) {
 
 /* ---------- 新手任務 ---------- */
 const QUESTS = [
-  { id: 'screen', n: '做健康自評', d: '7 個是非題，確認可以放心開始運動。', act: 'screen' },
+  { id: 'screen', n: '做健康自評', d: SCREEN_Q.length + ' 個是非題，確認可以放心開始運動。', act: 'screen' },
   { id: 'setup', n: '設定程度與每週安排', d: '課表的份量和哪幾天練，都照你的狀況排。', act: 'settings' },
   { id: 'safety', n: '讀「安全訓練的依據」', d: '3 分鐘看懂這個 App 怎麼排課、怎麼給分。', act: 'readSafety' },
   { id: 'test', n: '做開始前檢測', d: '8 個項目，之後每四週比一次。', act: 'testW0' },
@@ -201,13 +211,13 @@ function obeyed(st, ds, res, ts) {
   if (day.length) return day.every(ok);
   return past;
 }
-function improved(st) {
-  const w0 = st.tests.w0;
+function improved(tests) {
+  const w0 = tests.w0;
   if (!w0) return 0;
   let n = 0;
   TESTS.forEach(t => {
     if (w0[t.id] == null) return;
-    const later = ['w12', 'w8', 'w4'].map(k => st.tests[k] && st.tests[k][t.id]).find(v => v != null);
+    const later = ['w12', 'w8', 'w4'].map(k => tests[k] && tests[k][t.id]).find(v => v != null);
     if (later == null) return;
     if (t.better === 'low' ? later < w0[t.id] : later > w0[t.id]) n++;
   });
@@ -242,22 +252,26 @@ function gameState(st, ts) {
     const r = st.chk[ds].res;
     if (r !== 'go' && obeyed(st, ds, r, ts)) { xp += XP.smart; smartN++; }
   });
-  const testN = TEST_POINTS.filter(p => st.tests[p.k] && Object.keys(st.tests[p.k]).length).length;
+  /* 前幾輪收起來的檢測和各期完成度也算：開始新的一輪，經驗值和徽章不能倒退 */
+  const rounds = (st.arch || []).map(a => ({ start: a.start, tests: a.tests || {} })).concat({ start: st.set.start, tests: st.tests });
+  const testsIn = r => TEST_POINTS.filter(p => r.tests[p.k] && Object.keys(r.tests[p.k]).length).length;
+  const testN = rounds.reduce((n, r) => n + testsIn(r), 0);
+  const phDone = p => rounds.some(r => (phaseRate(Object.assign({}, st, { set: Object.assign({}, st.set, { start: r.start }) }), p, ts) || 0) >= 0.8);
   xp += testN * XP.test;
 
   const firstWarm = counted.some(l => l.sid && warmDone(st, l.date, l.sid));
   const qDone = {
     screen: !!st.screen, setup: !!st.setup, safety: !!(st.read && st.read.safety),
-    test: !!(st.tests.w0 && Object.keys(st.tests.w0).length), first: firstWarm
+    test: rounds.some(r => r.tests.w0 && Object.keys(r.tests.w0).length), first: firstWarm
   };
   const quests = QUESTS.map(q => Object.assign({ done: qDone[q.id] }, q));
   xp += quests.filter(q => q.done).length * XP.quest;
 
-  const streak = streakWeeks(st.logs, ts), better = improved(st);
+  const streak = streakWeeks(st.logs, ts), better = Math.max(...rounds.map(r => improved(r.tests)));
   const got = {
     b_first: counted.some(l => l.sid), b_warm10: warmN >= 10, b_check10: chkDays.length >= 10, b_smart: smartN >= 1,
-    b_rpe10: rpeN >= 10, b_deload: deloadKept(st, ts), b_streak4: streak >= 4, b_streak12: streak >= 12,
-    b_ph1: (phaseRate(st, 0, ts) || 0) >= 0.8, b_ph2: (phaseRate(st, 1, ts) || 0) >= 0.8, b_ph3: (phaseRate(st, 2, ts) || 0) >= 0.8,
+    b_rpe10: rpeN >= 10, b_deload: rounds.some(r => deloadKept(Object.assign({}, st, { set: Object.assign({}, st.set, { start: r.start }) }), ts)), b_streak4: streak >= 4, b_streak12: streak >= 12,
+    b_ph1: phDone(0), b_ph2: phDone(1), b_ph3: phDone(2),
     b_better: better >= 1, b_better5: better >= 5
   };
   const badges = BADGES.map(b => Object.assign({ got: !!got[b.id] }, b));

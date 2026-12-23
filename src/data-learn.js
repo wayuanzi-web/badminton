@@ -319,7 +319,7 @@ const LEARN = [
 <thead><tr><th scope="col">部位</th><th scope="col">常見原因</th><th scope="col">預防</th></tr></thead>
 <tbody>
 <tr><th scope="row">腳踝扭傷</th><td>落地或急停時翻腳、踩到球、鞋子不合適</td><td>單腳平衡訓練、穿羽球鞋、場上的球立刻撿走</td></tr>
-<tr><th scope="row">小腿、阿基里斯腱</th><td>突然蹬地啟動、暖身不夠</td><td>充分暖身、提踵訓練、運動量慢慢加</td></tr>
+<tr><th scope="row">小腿、阿基里斯腱</th><td>突然蹬地啟動、暖身不夠、打到後段小腿已經疲勞</td><td>充分暖身、提踵訓練、運動量慢慢加</td></tr>
 <tr><th scope="row">膝蓋</th><td>大量蹬跨和跳躍、膝蓋向內夾</td><td>臀腿肌力、落地和弓箭步時膝蓋對準腳尖</td></tr>
 <tr><th scope="row">肩膀</th><td>大量過頭揮拍、擊球點太後面</td><td>肩外旋和肩胛訓練、把擊球點移到身體前方</td></tr>
 <tr><th scope="row">手肘</th><td>握太緊、反手用蠻力、拍子太硬或磅數太高</td><td>放鬆握拍、前臂訓練、降低磅數</td></tr>
@@ -334,6 +334,15 @@ const LEARN = [
 <li>痠可以練；刺痛、卡住、腫起來就停。</li>
 <li>睡滿 7 小時。連續高強度的日子之間安排休息。</li>
 </ul>
+
+<h3>40 歲以上，或停了一陣子才回來</h3>
+<ul>
+<li>暖身拉長到 15–20 分鐘，小腿和腳踝多做一輪，天冷時再加 5 分鐘。</li>
+<li>前 4 週先不做跳躍訓練，把提踵練穩：雙腳 15 下 × 3 組都不痛，再開始小幅度的跳。</li>
+<li>打到後段小腿開始緊、步伐變重，就下場。阿基里斯腱斷裂常發生在打球的中後段。</li>
+<li>早上起床時腳跟或小腿後側僵硬、按了會痛，先停跳躍和衝刺；一週沒好轉就看醫師或物理治療師。</li>
+</ul>
+<p class="small muted">時間和次數是這個 App 取的保守值，不是固定標準；有舊傷的人以醫師或物理治療師的建議為準。</p>
 
 <h3>受傷當下</h3>
 <ol>
@@ -354,7 +363,7 @@ const LEARN = [
 
 <h3>胸悶、胸痛、快要昏倒</h3>
 <ul>
-<li>運動中胸悶、胸痛、喘不過氣或快要昏倒：立刻停下來休息。幾分鐘內沒有緩解，或同時冒冷汗、噁心，馬上打 119。</li>
+<li>運動中胸悶、胸痛、喘不過氣或快要昏倒：立刻停下來休息。幾分鐘內沒有緩解，或同時冒冷汗、噁心，馬上打 119。就算休息後緩解，當天也不要再打，盡快看醫師。</li>
 <li>有人倒地、叫不醒、沒有正常呼吸：請旁邊的人打 119、去拿 AED，並開始做 CPR。</li>
 </ul>
 
@@ -482,7 +491,7 @@ const LEARN = [
 <div class="tbl-wrap"><table class="tbl">
 <thead><tr><th scope="col">App 裡的做法</th><th scope="col">根據</th></tr></thead>
 <tbody>
-<tr><th scope="row">每堂課先暖身，暖身做完才有加分</th><td>結構化的暖身計畫（例如足球的 FIFA 11+）在隨機對照試驗中明顯降低運動傷害。</td></tr>
+<tr><th scope="row">每堂課先暖身，暖身做完才有加分</th><td>足球的 FIFA 11+ 暖身（含肌力、平衡和跳躍）在青少女球員的隨機對照試驗中，整體受傷減少約三成。這個 App 的暖身內容不同，效果不能直接套用。</td></tr>
 <tr><th scope="row">每週 1–2 次場外肌力課</th><td>統合分析發現肌力訓練能把運動傷害減少到約三分之一；單靠伸展沒有預防效果。</td></tr>
 <tr><th scope="row">三週加量、一週減量</th><td>漸進負荷加上定期恢復，是週期化訓練的基本做法；身體在恢復期才把訓練的效果留下來。</td></tr>
 <tr><th scope="row">練完記自覺強度（1–10）</th><td>「分鐘數 × 自覺強度」（session-RPE）是簡單又有研究支持的訓練負荷估算法。</td></tr>
@@ -491,7 +500,7 @@ const LEARN = [
 <tr><th scope="row">發燒或胸悶就休息</th><td>運動醫學常用的「脖子原則」：只有流鼻水、鼻塞可以輕量活動；發燒、咳嗽、胸悶、全身痠痛就休息。</td></tr>
 <tr><th scope="row">睡不好就練輕量版</th><td>青少年運動員的研究發現，平均睡不到 8 小時，受傷風險約高 1.7 倍。</td></tr>
 <tr><th scope="row">開始前的健康自評</th><td>題目由本 App 撰寫，涵蓋國際上運動前健康篩檢常問的面向（心血管、頭暈、慢性病、用藥、骨骼關節、懷孕）；有任何一題答「是」，先請醫師評估。</td></tr>
-<tr><th scope="row">一週練多少</th><td>世界衛生組織建議成人每週 150–300 分鐘中等強度活動，加上至少 2 天肌力訓練。這份計畫一般每週 3 堂，落在這個範圍內。</td></tr>
+<tr><th scope="row">一週練多少</th><td>世界衛生組織建議成人每週 150–300 分鐘中等強度活動，加上至少 2 天肌力訓練。這份計畫一般每週 3 堂，時間落在這個範圍內；肌力訓練預設只有 1 天，想達到建議量，可以再加一次「居家肌力」。</td></tr>
 </tbody></table></div>
 
 <h3>練前檢查怎麼判斷</h3>
@@ -513,7 +522,7 @@ const LEARN = [
 <li>Impellizzeri FM, et al. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform 2020;15(6):907–913.</li>
 <li>Silbernagel KG, et al. Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy. Am J Sports Med 2007;35(6):897–906.</li>
 <li>Milewski MD, et al. Chronic lack of sleep is associated with increased sports injuries in adolescent athletes. J Pediatr Orthop 2014;34(2):129–133.</li>
-<li>Warburton DER, et al. The PAR-Q+ and ePARmed-X+. Health Fit J Can 2011;4(2):3–23.</li>
+<li>Warburton DER, et al. The PAR-Q+ and ePARmed-X+. Health Fit J Can 2011;4(2):3–17.</li>
 <li>World Health Organization. Guidelines on physical activity and sedentary behaviour. 2020.</li>
 <li>Phomsoupha M, Laffaye G. Injuries in badminton: a review. Sci Sports 2020;35(4):189–199.</li>
 </ul>

@@ -82,7 +82,7 @@ const SESS = {
     ]
   },
   p1oX: {
-    n: '下肢與核心肌力', kind: 'off', ppl: 1, dur: [40, 50, 55],
+    n: '下肢與核心肌力', kind: 'off', ppl: 1, dur: [45, 60, 65],
     goal: '練出能撐住蹬跨和急停的腿與核心。動作慢、做完整。',
     blocks: [
       WU_OFF(),
@@ -103,7 +103,7 @@ const SESS = {
     ]
   },
   p1oY: {
-    n: '步法與有氧', kind: 'off', ppl: 1, dur: [35, 45, 50],
+    n: '步法與有氧', kind: 'off', ppl: 1, dur: [50, 60, 70],
     goal: '把六個點的步伐走對，同時打有氧的底。',
     blocks: [
       WU_OFF(),
@@ -193,12 +193,12 @@ const SESS = {
     goal: '練起跳、蹬地和煞車。跳躍放在最前面，趁還有力的時候做。',
     blocks: [
       WU_OFF(),
-      { t: '爆發與落地', fix: 1, items: [
-        it('pw_pogo', S(2, '20 下')),
-        it('pw_squat_jump', S([2, 3, 3], ['6 下', '6 下', '8 下'])),
-        it('pw_skater', S([2, 2, 3], '每邊 5 下')),
+      { t: '爆發與落地', fix: 2, items: [
+        it('pw_pogo', S([1, 2, 2], ['10 下', '20 下', '20 下'])),
+        it('pw_squat_jump', S([2, 3, 3], ['4 下', '6 下', '8 下'])),
+        it('pw_skater', S([2, 2, 3], ['每邊 3 下', '每邊 5 下', '每邊 5 下'])),
         it('pw_split_jump', S(2, '每邊 5 下'), { lv: 1 }),
-        it('pw_hop_stick', S(2, '每邊 5 下'))
+        it('pw_hop_stick', S(2, ['每邊 3 下', '每邊 5 下', '每邊 5 下']))
       ] },
       { t: '肌力', items: [
         it('st_squat', S(3, '12 下'), { mx: 0 }),
@@ -254,7 +254,7 @@ const SESS = {
     goal: '一週只有一天場外時間時的精華版。',
     blocks: [
       WU_OFF(),
-      { t: '爆發', fix: 1, items: [it('pw_squat_jump', S([2, 3, 3], ['6 下', '6 下', '8 下'])), it('pw_skater', S([2, 2, 3], '每邊 5 下'))] },
+      { t: '爆發', fix: 2, items: [it('pw_squat_jump', S([2, 3, 3], ['6 下', '6 下', '8 下'])), it('pw_skater', S([2, 2, 3], '每邊 5 下'))] },
       { t: '步法間歇', items: [it('fw_interval', I([20, 20, 30], [40, 40, 30], [5, 6, 8]))] },
       { t: '肌力', items: [
         it('st_lunge', S([2, 3, 3], ['每邊 5 下', '每邊 6 下', '每邊 8 下'])),
@@ -300,7 +300,7 @@ const SESS = {
     goal: '量少、質高。保住前兩期練出來的力量，不把自己練累。',
     blocks: [
       WU_OFF(),
-      { t: '爆發', fix: 1, items: [
+      { t: '爆發', fix: 2, items: [
         it('pw_squat_jump', S([2, 3, 3], '5 下'), { note: '每一下都全力' }),
         it('pw_skater', S([2, 2, 3], '每邊 5 下')),
         it('pw_hop_stick', S(2, '每邊 5 下'))
@@ -352,7 +352,7 @@ const SESS = {
     goal: '短而精：一組爆發、一段比賽節奏間歇、一點肌力維持。',
     blocks: [
       WU_OFF(),
-      { t: '爆發', fix: 1, items: [it('pw_squat_jump', S([2, 3, 3], '5 下')), it('pw_skater', S([2, 2, 3], '每邊 5 下'))] },
+      { t: '爆發', fix: 2, items: [it('pw_squat_jump', S([2, 3, 3], '5 下')), it('pw_skater', S([2, 2, 3], '每邊 5 下'))] },
       { t: '比賽節奏間歇', items: [it('fw_interval', I([10, 12, 15], [20, 18, 15], [8, 10, 12]))] },
       { t: '肌力維持', items: [
         it('st_lunge', S(2, ['每邊 5 下', '每邊 6 下', '每邊 8 下'])),
@@ -473,7 +473,7 @@ const MENUS = {
     ]
   },
   m_home_str: {
-    n: '居家肌力 25 分', kind: 'off', where: 'home', ppl: 1, dur: [25, 25, 30],
+    n: '居家肌力 40 分', kind: 'off', where: 'home', ppl: 1, dur: [40, 50, 55],
     goal: '不用器材的全身肌力，重點在腿、臀、核心和肩胛。',
     blocks: [
       WU_OFF(),
@@ -492,11 +492,11 @@ const MENUS = {
   },
   m_hyper: {
     n: '增肌全身', kind: 'lift', where: 'home', ppl: 1, dur: [55, 55, 55],
-    goal: '一週兩次的全身增肌。每組做到目標還剩 2 下就停（前 4 次還剩 3 下），記下重量和次數，下次多做 1 下或加重。用「訓練模式」跟著語音做。',
+    goal: '一週兩次的全身增肌。每組做到覺得還能再做 2 下就停（前 4 次留 3 下），記下重量和次數，下次多做 1 下或加重。用「訓練模式」跟著語音做。',
     blocks: [
       WU_OFF(),
       { t: '增肌', fix: 1, items: [
-        it('hy_squat', S(3, '8–12 下'), { note: '停在還剩 2 下，熱身組不算' }),
+        it('hy_squat', S(3, '8–12 下'), { note: '熱身組不算' }),
         it('hy_rdl', S(3, '8–12 下')),
         it('hy_press', S(3, '8–12 下')),
         it('hy_row', S(3, '8–12 下'), { note: '單手做時左右各一輪算 1 組' }),
@@ -508,7 +508,7 @@ const MENUS = {
     ]
   },
   m_foot: {
-    n: '一個人練步法 20 分', kind: 'off', where: 'any', ppl: 1, dur: [20, 20, 25],
+    n: '一個人練步法 35 分', kind: 'off', where: 'any', ppl: 1, dur: [35, 35, 40],
     goal: '有 4 × 4 公尺的空間就能做，不需要球。',
     blocks: [
       WU_OFF(),

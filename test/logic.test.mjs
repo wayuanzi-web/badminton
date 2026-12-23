@@ -55,7 +55,7 @@ t('weekSchedule', () => {
   assert.equal(L.weekSchedule(one, 0)[2].sid, 'p1cA'); assert.equal(L.weekSchedule(one, 1)[2].sid, 'p1cB');
   // 三天場上 + 三天場外
   const many = ['court', 'off', 'court', 'off', 'court', 'off', 'off'];
-  assert.deepEqual([...L.weekSchedule(many, 8).map(x => x.sid)], ['p3cA', 'p3oX', 'p3cB', 'p3oY', 'cC', 'p3oZ', 'rec']);
+  assert.deepEqual([...L.weekSchedule(many, 8).map(x => x.sid)], ['p3cA', 'p3oZ', 'p3cB', 'p3oY', 'cC', 'p3oX', 'rec']);
   // 全休
   assert.ok(L.weekSchedule(Array(7).fill('rest'), 0).every(x => x.sid === null));
 });
@@ -215,7 +215,7 @@ t('跳躍量控制在建議範圍內', () => {
   };
   const cap = [100, 120, 140];
   Object.keys(L.SESS).forEach(id => [0, 1, 2].forEach(lv => assert.ok(contacts(L.SESS[id], lv) <= cap[lv], id + ' 程度 ' + lv + '：' + contacts(L.SESS[id], lv))));
-  assert.equal(contacts(L.SESS.p2oX, 0), 92); assert.equal(contacts(L.SESS.p2oX, 1), 118); assert.equal(contacts(L.SESS.p2oX, 2), 134);
+  assert.equal(contacts(L.SESS.p2oX, 0), 42); assert.equal(contacts(L.SESS.p2oX, 1), 118); assert.equal(contacts(L.SESS.p2oX, 2), 134);
 });
 /* ---------- 闖關 ---------- */
 const st0 = over => Object.assign({ setup: false, set: { level: 1, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: '2026-10-05' },
@@ -419,6 +419,102 @@ t('hyper: plan, set counting, suggestions, weekly tally, cleaning', () => {
   assert.equal(H.cleanLift({ '2026-12-14': { eq: 'db', ex: [{ x: 'hy_curl', sets: [{ w: 8, r: 12, rir: 0, cs: 9 }, { w: 8, r: 12, rir: 0, cs: 99 }] }] } })['2026-12-14'].ex[0].sets[0].cs, 9);
   const cl = M.cleanLogs([{ id: 'a1', date: '2026-12-14', kind: 'lift', min: 50 }]); assert.equal(cl[0].kind, 'lift', '重訓紀錄要保留類型');
   assert.ok(H.getSession(sch[1].sid)); assert.ok(H.getSession(sch[4].sid)); assert.equal(sch[2].sid, null);
+});
+
+t('安全：最重的場外課不排在上場或重訓的前一天（有得選的時候）', () => {
+  const A = vm.runInContext('({ weekSchedule, PHASES })', ctx);
+  const X = A.PHASES.map(p => p.off.X), kinds = ['court', 'off', 'rest', 'lift'];
+  let seen = 0;
+  const walk = days => {
+    if (days.length < 7) { kinds.forEach(k => walk(days.concat(k))); return; }
+    const off = days.map((k, i) => (k === 'off' ? i : -1)).filter(i => i >= 0);
+    if (off.length < 2) return;
+    const hard = i => ['court', 'lift'].includes(days[(i + 1) % 7]);
+    if (off.slice(0, 3).every(hard)) return;
+    const sch = A.weekSchedule(days, 4), at = sch.findIndex(e => X.includes(e.sid));
+    seen++;
+    if (at < 0 || hard(at)) assert.fail(days.join(',') + ' → ' + sch.map(e => e.sid).join(','));
+  };
+  walk([]);
+  assert.ok(seen > 1000);
+});
+
+t('安全：跳躍在減量週和輕量版要減少，加量週不增加；入門的份量比中階少', () => {
+  const A = vm.runInContext('({ SESS, itemsOf, fmtRx })', ctx);
+  for (const id of Object.keys(A.SESS)) A.SESS[id].blocks.forEach(b => {
+    if (b.items.some(i => i.x.startsWith('pw_'))) assert.equal(b.fix, 2, id + '：跳躍段落要用 fix: 2');
+  });
+  const jumps = lv => A.itemsOf(A.SESS.p2oX.blocks[1], lv).reduce((n, i) => {
+    const r = i.rx.r[lv], m = Number(r.match(/\d+/)[0]); return n + i.rx.s[lv] * m * (/每邊/.test(r) ? 2 : 1);
+  }, 0);
+  assert.equal(jumps(0), 42); assert.ok(jumps(0) < jumps(1));
+});
+
+t('安全：照計畫練的新手不會被誤報「加得太快」；真的暴增還是會提醒', () => {
+  const A = vm.runInContext('({ weekSchedule, getSession, loadAlert, parseYmd, ymd, addDays })', ctx);
+  for (const days of [['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], ['rest', 'court', 'off', 'court', 'rest', 'court', 'off']]) {
+    const logs = [], st = A.parseYmd('2027-01-04');
+    for (let w = 0; w < 12; w++) A.weekSchedule(days, w).forEach((e, i) => {
+      if (!e.sid) return;
+      const ds = A.ymd(A.addDays(st, w * 7 + i));
+      logs.push({ id: ds, date: ds, sid: e.sid, kind: e.kind, min: A.getSession(e.sid).dur[0], rpe: 6 });
+      const a = A.loadAlert(logs, ds); assert.ok(!a || a.k !== 'spike', ds + ' 誤報');
+    });
+  }
+  const mk = (d, min) => ({ id: d, date: d, min, rpe: 6, kind: 'court' });
+  const calm = ['2027-01-05', '2027-01-12', '2027-01-19'].map(d => mk(d, 60));
+  assert.equal(A.loadAlert(calm.concat(mk('2027-01-26', 60), mk('2027-01-28', 60)), '2027-01-28').k, 'spike');
+});
+
+t('安全：健康自評的胸痛、昏倒題會留下「先看醫師」的記號，還原備份也保留', () => {
+  const A = vm.runInContext('({ cleanScreen, SCREEN_RED, SCREEN_Q })', ctx);
+  assert.equal(A.cleanScreen({ at: '2027-01-04', yes: 1, red: true }).red, true);
+  assert.equal(A.cleanScreen({ at: '2027-01-04', yes: 0, red: true }).red, false);
+  assert.equal(A.cleanScreen({ at: '2027-01-04', yes: 2 }).red, false);
+  assert.match(A.SCREEN_Q[A.SCREEN_RED[0]], /胸痛/); assert.match(A.SCREEN_Q[A.SCREEN_RED[1]], /昏倒/);
+});
+
+t('紀錄：去打球那堂和當天計分板存的比賽不重複計時；一個晚上打很多場不算連續兩次硬練', () => {
+  const A = vm.runInContext('({ weeklySeries, totalMinutes, loadWeeks, loadAlert })', ctx);
+  const m = i => ({ id: 'm' + i, date: '2027-01-06', kind: 'match', min: 15, rpe: null, result: 'W' });
+  const logs = [m(1), m(2), m(3), m(4), { id: 'p', date: '2027-01-06', kind: 'court', sid: 'm_play', min: 120, rpe: 6 }];
+  const w = A.weeklySeries(logs, '2027-01-06', 1)[0];
+  assert.equal(w.count, 1); assert.equal(w.court, 120); assert.equal(A.totalMinutes(logs), 120);
+  assert.equal(A.loadWeeks(logs, '2027-01-06', 1)[0].min, 120);
+  assert.equal(A.loadAlert([m(1), m(2)], '2027-01-06'), null);
+  assert.equal(A.totalMinutes([m(1), m(2)]), 30);                    // 沒有打球那堂時，比賽照算
+});
+
+t('闖關：開始新的一輪，經驗值不會倒退', () => {
+  const A = vm.runInContext('({ gameState, weekSchedule, parseYmd, ymd, addDays })', ctx);
+  const days = ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start = '2026-10-05', logs = [];
+  for (let w = 0; w < 12; w++) A.weekSchedule(days, w).forEach((e, i) => { if (e.sid) { const ds = A.ymd(A.addDays(A.parseYmd(start), w * 7 + i)); logs.push({ id: ds, date: ds, sid: e.sid, kind: e.kind, min: 60, rpe: 6 }); } });
+  const base = { setup: true, set: { level: 1, days, start }, day: {}, over: {}, logs, arch: [], chk: {}, screen: null, read: { safety: true }, tests: { w0: { rope: 100, six: 30 }, w12: { rope: 120, six: 28 } } };
+  const a = A.gameState(base, '2026-12-28').xp;
+  const b = A.gameState(Object.assign({}, base, { arch: [{ start, tests: base.tests }], tests: {}, set: { level: 1, days, start: '2026-12-28' } }), '2026-12-28').xp;
+  assert.ok(b >= a, a + ' → ' + b);
+});
+
+t('計分板：打到一半的比賽可以存下再接回來，壞掉的資料當作沒有', () => {
+  const A = vm.runInContext('({ sbNew, sbPoint, sbUndo, cleanSb })', ctx);
+  const g = A.sbNew({ mode: 'D', sys: 21, first: 1 });
+  [0, 0, 1, 0, 1, 1, 0].forEach(x => A.sbPoint(g, x));
+  const r = A.cleanSb(JSON.parse(JSON.stringify(g)));
+  assert.equal(JSON.stringify(r.score), JSON.stringify(g.score)); assert.equal(r.hist.length, 7);
+  A.sbUndo(r); A.sbUndo(g); assert.equal(JSON.stringify(r.score), JSON.stringify(g.score)); assert.equal(JSON.stringify(r.pos), JSON.stringify(g.pos));
+  for (const bad of [null, {}, Object.assign({}, g, { score: ['<img>', 1] }), Object.assign({}, g, { pos: [[0, 0], [0, 1]] }), Object.assign({}, g, { results: [['<b>', 1]] }), Object.assign({}, g, { serving: 7 })]) assert.equal(A.cleanSb(bad), null);
+});
+
+t('增肌：停練越久建議越輕，不會叫人加重；減量週後不誤報沒進步', () => {
+  const A = vm.runInContext('({ hySuggest, hyPlan })', ctx);
+  const set = (w, r) => ({ w, r, rir: 2, ok: true }), hist = [{ ds: '2027-01-04', sets: [set(20, 12), set(20, 12), set(20, 12)] }];
+  for (const back of [1, 2]) {
+    const p = A.hyPlan(10, 'go', { back, focus: [] }).find(x => x.x === 'hy_press');
+    const s = A.hySuggest(hist, p, 'adj'); assert.ok(s.w < 20 && s.w > 0, 'back ' + back + '：' + s.w);
+  }
+  const p = A.hyPlan(10, 'go', { focus: [] }).find(x => x.x === 'hy_press');
+  const h3 = [{ ds: 'c', sets: [set(19, 11), set(19, 11)] }, { ds: 'b', sets: [set(19, 11), set(19, 11), set(19, 11)] }, { ds: 'a', sets: [set(19, 10), set(19, 10), set(19, 10)] }];
+  assert.ok(!A.hySuggest(h3, p, 'adj').stall);
 });
 
 console.log('\n' + n + ' 組測試通過');

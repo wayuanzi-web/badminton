@@ -12,6 +12,8 @@ const KEY = 'badminton-handbook-v1';
   let passed = 0;
   const ok = (c, m) => { assert.ok(c, m); passed++; };
   const eq = (a, b, m) => { assert.equal(a, b, m); passed++; };
+  /* 失敗照樣記成錯誤（結束碼仍是 1），但不中斷，後面的項目才測得到 */
+  const softEq = (a, b, m) => { try { eq(a, b, m); } catch (e) { errors.push('[assert] ' + m + '：得到 ' + JSON.stringify(a) + '，應為 ' + JSON.stringify(b)); } };
   async function page(o) {
     o = o || {};
     const ctx = await browser.newContext({ viewport: o.vp || { width: 390, height: 844 }, colorScheme: o.dark ? 'dark' : 'light', locale: 'zh-TW' });
@@ -31,6 +33,13 @@ const KEY = 'badminton-handbook-v1';
   const state = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
   const base = () => ({ set: { level: 1, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: '2026-10-05', sys: 21, sound: false, voice: false, kg: null }, logs: [], setup: true });
   const closeAll = async p => { for (let i = 0; i < 4 && await p.locator('dialog[open]').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(60); } };
+  /* 從菜單挑一份「今天做這份」：應該停在今日，不會跳回菜單 */
+  const doMenu = async (p, name) => {
+    await nav(p, 'menu'); await p.locator('.card', { hasText: name }).click(); await p.click('dialog [data-act="do"]');
+    await p.waitForSelector('dialog.sheet', { state: 'detached' }); await p.waitForTimeout(300);       // 等面板退掉的那一步歷史走完
+    softEq(await p.evaluate(() => document.querySelector('#nav [aria-current]').getAttribute('data-tab')), 'today', '從菜單按「今天做這份」後停在今日（' + name + '）');
+    await nav(p, 'today');
+  };
   const nav = async (p, tab) => { await p.click('#nav [data-tab="' + tab + '"]'); };
   const sheetOverflow = p => p.evaluate(() => Array.from(document.querySelectorAll('dialog[open] .sheet-b')).map(b => b.scrollWidth - b.clientWidth).concat([document.documentElement.scrollWidth - document.documentElement.clientWidth]));
 
@@ -87,7 +96,7 @@ const KEY = 'badminton-handbook-v1';
     eq(bad.length, 0, '惡意內容沒有執行、也沒有變成 HTML：' + bad.join(' ; '));
     let st = await state(p);
     ok(st.logs.every(l => /^[\w-]{1,40}$/.test(l.id) && typeof l.min === 'number' && (l.rpe === null || Number.isInteger(l.rpe)) && ['court', 'off', 'match'].includes(l.kind)), '紀錄欄位都已清洗');
-    eq(st.set.level, 1); eq(st.set.start, '2026-10-05'); eq(st.set.sys, 21); eq(st.set.kg, null); eq(st.set.days[0], 'rest'); eq(st.sb.mode, 'D'); eq(st.sb.first, 0);
+    eq(st.set.level, 0, '程度無效時用預設的入門'); eq(st.set.start, '2026-10-05'); eq(st.set.sys, 21); eq(st.set.kg, null); eq(st.set.days[0], 'rest'); eq(st.sb.mode, 'D'); eq(st.sb.first, 0);
     eq(JSON.stringify(st.tests), '{}'); eq(JSON.stringify(st.over), '{}'); eq(st.arch.length, 0);
     eq(p._errs.length, 0, '過程沒有錯誤：' + p._errs.join(' | '));
 
@@ -163,7 +172,7 @@ const KEY = 'badminton-handbook-v1';
     /* ===== 6. 一天可以做不只一堂：各自記錄，互不覆蓋 ===== */
     p = await page({ now: '2026-10-06', state: base() });
     for (let i = 0; i < 5; i++) await p.locator('.ck').nth(i).check();
-    await nav(p, 'menu'); await p.locator('.card').nth(2).click(); await p.click('dialog [data-act="do"]');          // 居家球感
+    await doMenu(p, '居家球感 20 分');          // 居家球感
     eq(await p.locator('.hero-title').innerText(), '居家球感 20 分');
     eq(await p.locator('.ck:checked').count(), 0);
     await p.locator('.ck').nth(0).check();
@@ -173,7 +182,7 @@ const KEY = 'badminton-handbook-v1';
     await p.click('[data-act="finish"]'); await p.click('[data-act="finishSave"]'); await p.waitForSelector('dialog.sheet', { state: 'detached' });
     eq(await p.locator('[data-act="finish"]').count(), 0);
     // 再加做一份菜單並完成，換回來不會要你重新完成
-    await nav(p, 'menu'); await p.locator('.card').nth(2).click(); await p.click('dialog [data-act="do"]');
+    await doMenu(p, '居家球感 20 分');
     eq(await p.locator('.ck:checked').count(), 1, '另一份菜單的勾也還在');
     await p.click('[data-act="finish"]'); await p.click('[data-act="finishSave"]'); await p.waitForSelector('dialog.sheet', { state: 'detached' });
     await p.click('[data-act="unover"]');
@@ -225,6 +234,8 @@ const KEY = 'badminton-handbook-v1';
     eq(await p.evaluate(() => document.activeElement.getAttribute('data-w')), '3', '選週次後焦點留在那一格');
     // 色塊上的焦點框看得見
     p = await page({ now: '2026-10-04' });
+    eq(await p.locator('.hero [data-act]').count(), 0, '第一次打開：主畫面不放檢測或伸展的按鈕，先排計畫');
+    await p.click('[data-act="hintOff"]');
     await p.locator('.hero [data-act="tests"]').focus();
     await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab');
     eq(await p.evaluate(() => getComputedStyle(document.querySelector('.hero [data-act="tests"]')).outlineColor), 'rgb(255, 255, 255)', '綠底上的焦點框是白色');
@@ -377,19 +388,19 @@ const KEY = 'badminton-handbook-v1';
       eq(p._errs.length, 0); await p.context().close();
     }
 
-    /* ===== 16. 第一次使用：設定提示緊接在主畫面下方、課表之前 ===== */
+    /* ===== 16. 第一次使用：先排計畫，設定提示放在最上面 ===== */
     const hintPos = q => q.evaluate(() => {
       const hero = document.querySelector('#view .hero'), hint = Array.from(document.querySelectorAll('#view .note-box')).find(n => n.textContent.includes('預設值'));
       const firstRow = document.querySelector('#view .row-main, #view .ck');
       const y = el => el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : null;
-      return { hero: y(hero), hint: y(hint), row: y(firstRow), next: hint && hero ? hero.nextElementSibling === hint : false, text: hint ? hint.textContent : '' };
+      return { hero: y(hero), hint: y(hint), row: y(firstRow), next: hint && hero ? hint.nextElementSibling === hero : false, text: hint ? hint.textContent : '' };
     });
     for (const day of ['2026-10-04', '2026-10-06', '2026-10-07']) {       // 開始前（週日）、訓練日（週二）、休息日（週三）
       p = await page({ now: day });
       const hp = await hintPos(p);
-      ok(hp.hint !== null && hp.next && hp.hint > hp.hero && hp.hint < hp.row, day + ' 提示緊接在主畫面之後、課表之前 ' + JSON.stringify([hp.hero, hp.hint, hp.row]));
-      ok(hp.hint < 844, day + ' 手機第一個畫面就看得到提示（y=' + hp.hint + '）');
-      ok(hp.text.includes('中階，每週場上 2 天、場外 1 天'), '提示說明目前的預設值');
+      ok(hp.hint !== null && hp.next && hp.hint < hp.hero && hp.hint < hp.row, day + ' 提示在最上面，下一個就是主畫面 ' + JSON.stringify([hp.hero, hp.hint, hp.row]));
+      ok(hp.hint < 200, day + ' 一打開就看得到提示（y=' + hp.hint + '）');
+      ok(hp.text.includes('入門，每週場上 2 天、場外 1 天'), '提示說明目前的預設值');
       await p.context().close();
     }
     // 按「先這樣」：提示收起，重新整理後也不再出現
@@ -400,20 +411,34 @@ const KEY = 'badminton-handbook-v1';
     await p.reload(); await p.waitForSelector('#view > *');
     eq((await hintPos(p)).hint, null, '重新整理後不再提示');
     await p.context().close();
-    // 按「調整設定」：改成入門，關掉面板後提示消失、課表換成入門的份量
+    // 按「開始」：回答 3 個問題，提示消失、程度和每週安排照答案排好、課表換成中階的份量
     p = await page({ now: '2026-10-06' });
-    const rxMid = (await p.locator('.row-rx').allInnerTexts()).join('|');
-    await p.click('#view .note-box [data-act="settings"]');
+    const rxEasy = (await p.locator('.row-rx').allInnerTexts()).join('|');
+    await p.click('#view .note-box [data-act="obStart"]');
     await p.waitForSelector('dialog.sheet[open]');
-    await p.click('dialog [data-act="setLevel"][data-v="0"]');
+    await p.click('dialog [data-act="obPick"][data-k="lv"][data-v="1"]'); await p.click('dialog [data-act="obNext"]');
+    await p.click('dialog [data-act="obPick"][data-k="court"][data-v="3"]'); await p.click('dialog [data-act="obNext"]');
+    await p.click('dialog [data-act="obPick"][data-k="goal"][data-v="foot"]'); await p.click('dialog [data-act="obNext"]');
+    await p.click('dialog .sheet-f [data-act="close"]');
+    await p.waitForSelector('dialog.sheet', { state: 'detached' });
+    eq((await hintPos(p)).hint, null, '回答完不再提示');
+    st = await state(p);
+    eq(st.setup, true); eq(st.set.level, 1); eq(st.set.days.filter(k => k === 'court').length, 3, '一週上場 3 天照答案排');
+    ok((await p.locator('.row-rx').allInnerTexts()).join('|') !== rxEasy, '課表換成中階的份量');
+    eq(p._errs.length, 0); await p.context().close();
+    // 不走引導，直接從右上角設定改程度：關掉面板後提示一樣消失、課表跟著換
+    p = await page({ now: '2026-10-06' });
+    await p.click('#setBtn');
+    await p.waitForSelector('dialog.sheet[open]');
+    await p.click('dialog [data-act="setLevel"][data-v="2"]');
     await p.click('dialog .sheet-f [data-act="close"]');
     await p.waitForSelector('dialog.sheet', { state: 'detached' });
     eq((await hintPos(p)).hint, null, '改過設定後不再提示');
-    eq((await state(p)).set.level, 0);
-    ok((await p.locator('.row-rx').allInnerTexts()).join('|') !== rxMid, '課表換成入門的份量');
+    eq((await state(p)).set.level, 2);
+    ok((await p.locator('.row-rx').allInnerTexts()).join('|') !== rxEasy, '課表換成進階的份量');
     eq(p._errs.length, 0); await p.context().close();
   } catch (e) {
-    errors.push('[assert] ' + String(e.message || e).split('\n').slice(0, 4).join(' | '));
+    errors.push('[assert] ' + ((e.stack || '').match(/hardening\.cjs:\d+/g) || ['']).pop() + ' ' + String(e.message || e).split('\n').slice(0, 4).join(' | '));
   }
   await browser.close();
   console.log(passed + ' 項檢查通過');

@@ -4,7 +4,7 @@
    ============================================================ */
 function shareStats() {
   const ts = todayStr(), ser = weeklySeries(S.logs, ts, 8), cur = ser[ser.length - 1];
-  const totalMin = S.logs.reduce((n, l) => n + (+l.min || 0), 0);
+  const totalMin = totalMinutes(S.logs);
   const g = GS || gameState(S, ts);
   /* 檢測進步最多的一項 */
   let best = null;

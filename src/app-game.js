@@ -43,7 +43,10 @@ function alertsHTML() {
   let html = '';
   const al = loadAlert(S.logs, todayStr());
   if (al) html += '<div class="note-box warn" role="status"><div><b>' + esc(al.n) + '</b><span>' + esc(al.d) + '</span></div></div>';
-  if (S.screen && S.screen.yes > 0) {
+  if (S.screen && S.screen.red) {
+    html += '<div class="note-box warn" role="status"><div><b>先看醫師，再開始訓練</b><span>' + esc(SCREEN_RED_TXT) + '</span>' +
+      '<div class="btn-row"><button class="btn sm" type="button" data-act="screenOk">醫師同意我運動了</button><button class="btn sm ghost" type="button" data-act="screen">重新作答</button></div></div></div>';
+  } else if (S.screen && S.screen.yes > 0) {
     html += '<div class="note-box warn"><div><b>健康自評有 ' + S.screen.yes + ' 題答「是」</b><span>開始高強度訓練前，先請醫師評估，告訴他你要做的訓練。評估之前用入門程度，自覺強度保持在 5 分以下。</span>' +
       '<div><button class="btn sm ghost" type="button" data-act="screen">重新作答</button></div></div></div>';
   }
@@ -53,7 +56,7 @@ function alertsHTML() {
 /* ---------- 今日：練前檢查 ---------- */
 const RES_CLS = { go: '', easy: '', recover: ' warn', rest: ' warn' };
 function readyHTML(ti) {
-  if (!ti.sess || sessLog(ti.ds, ti.sid)) return '';
+  if (!ti.sess || sessLog(ti.ds, ti.sid) || (S.screen && S.screen.red)) return '';      // 還沒看醫師：不問今天練多少
   if (!ti.chk) {
     return '<div class="note-box ready"><div><b>練之前，30 秒自我檢查</b><span>回答 4 個問題：有沒有生病、哪裡痛、睡得好不好、累不累。App 會告訴你今天照練、練輕量版，還是休息。</span>' +
       '<div><button class="btn sm" type="button" data-act="check">開始檢查</button></div></div></div>';
@@ -106,7 +109,7 @@ function chkSave(d) {
 /* ---------- 健康自評 ---------- */
 function openScreen() {
   const ans = SCREEN_Q.map(() => null);
-  const body = '<div class="form"><p class="small muted">開始訓練前的一般健康問題，由本 App 撰寫，不是醫療診斷。答案只存在這台裝置，只記錄答「是」的題數。</p>' +
+  const body = '<div class="form"><p class="small muted">開始訓練前的一般健康問題，由本 App 撰寫，不是醫療診斷。答案只存在這台裝置，只記錄答「是」的題數，以及需不需要先看醫師。</p>' +
     SCREEN_Q.map((q, i) => '<div class="field"><span class="lbl" id="l-sq' + i + '">' + (i + 1) + '. ' + esc(q) + '</span><div class="seg wide" role="group" aria-labelledby="l-sq' + i + '">' +
       ['否', '是'].map((o, v) => '<button type="button" data-act="sqPick" data-i="' + i + '" data-v="' + v + '" aria-pressed="false">' + o + '</button>').join('') + '</div></div>').join('') + '</div>';
   const d = openSheet({ title: '健康自評', body, foot: '<button class="btn" type="button" data-act="sqSave">完成</button>' });
@@ -116,10 +119,13 @@ function sqSave(d) {
   const a = d._sq, miss = a.filter(v => v === null).length;
   if (miss) { toast('還有 ' + miss + ' 題沒有回答'); return; }
   const yes = a.filter(v => v === 1).length;
-  S.screen = { at: todayStr(), yes };
+  const red = SCREEN_RED.some(i => a[i] === 1);
+  S.screen = { at: todayStr(), yes, red };
   if (yes > 0 && S.set.level > 0 && !S.setup) S.set.level = 0;            // 還沒自己設定過程度：先用入門
   save();
-  setSheetBody(d, yes
+  setSheetBody(d, red
+    ? '<div class="ready-res warn"><b>先看醫師，再開始訓練</b><p>' + esc(SCREEN_RED_TXT) + '</p></div>'
+    : yes
     ? '<div class="ready-res warn"><b>有 ' + yes + ' 題答「是」</b><p>開始高強度訓練前，先請醫師（或醫師轉介的物理治療師）評估，告訴他你要做的訓練。評估之前用入門程度，自覺強度保持在 5 分以下，暖身做足。</p></div>'
     : '<div class="ready-res"><b>' + SCREEN_Q.length + ' 題都是「否」</b><p>可以放心從計畫開始。一樣從暖身做起、運動量慢慢加；身體狀況有變化，再回來重做一次。</p></div>');
   const f = $('.sheet-f', d); if (f) f.innerHTML = '<button class="btn" type="button" data-act="close">好</button>';
@@ -172,11 +178,12 @@ const GAME_ACT = {
   },
   chkSave: el => chkSave(el.closest('dialog')),
   screen: () => { closeAllSheets(); openScreen(); },
+  screenOk: el => { if (!S.screen || !armed(el, '再按一次，確定醫師同意了')) return; S.screen.red = false; save(); render(true); },
   sqPick: el => {
     const d = el.closest('dialog');
     d._sq[+el.getAttribute('data-i')] = +el.getAttribute('data-v');
     $$('button', el.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === el)));
   },
   sqSave: el => sqSave(el.closest('dialog')),
-  readSafety: () => { closeAllSheets(); UI.learn = 'safety'; markSafetyRead(); go('learn'); }
+  readSafety: () => { closeAllSheets(); go('learn'); openLearn('safety'); }
 };

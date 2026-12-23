@@ -61,9 +61,10 @@ function hyPromoHTML(ti) {
     const nx = lift.find(i => i > ti.d), when = nx !== undefined ? '週' + WD[nx] : '下週' + WD[lift[0]];
     txt = '下一次重訓是' + when + '。' + (Object.keys(S.lift).length ? '' : '今天想先熟悉訓練模式，也可以先試一次。');
   }
+  if (lift.length && ti.sess && ti.sess.kind === 'court') return '';          // 上場日、而且已經排了重訓日：不慫恿今天改練
   const warn = blocked ? [] : hyWarn(ti);
   return '<div class="note-box hy"><div><b>增肌訓練</b><span>' + esc(txt) + '</span>' + (warn.length ? '<span class="hy-warn">' + warn.map(esc).join('<br>') + '</span>' : '') + '<div class="btn-row">' +
-    (blocked ? '' : '<button class="btn sm" type="button" data-act="do" data-sid="' + HY_SID + '">今天改練增肌</button>') +
+    (blocked ? '' : '<button class="btn sm' + (ti.sess ? ' ghost' : '') + '" type="button" data-act="do" data-sid="' + HY_SID + '">今天改練增肌</button>') +
     (lift.length ? '<button class="btn sm ghost" type="button" data-act="preview" data-sid="' + HY_SID + '">看增肌課表</button>' : '<button class="btn sm ghost" type="button" data-act="settings">排重訓日與器材</button>') +
     (lift.length || Object.keys(S.lift).length ? '' : '<button class="btn sm quiet" type="button" data-act="hyOff">不用了</button>') +
     '</div></div></div>';
@@ -84,6 +85,8 @@ function woStart() {
   const old = own(S.lift, ds) ? S.lift[ds] : null;
   const eq = old && old.ex.some(e => e.sets.length) ? old.eq : S.set.eq;           // 已經開始練了，就不中途換器材
   const cx = hyCtx(S.lift, ds, S.set, weekIndex(ds, S.set.start)), plan = hyPlan(cx.n, res, cx);
+  /* 今天已經做過、但設定改掉後不在清單裡的動作：留著，不然做過的組會不見 */
+  if (old) old.ex.filter(e => e.sets.length && HY_BY_X[e.x] && !plan.some(p => p.x === e.x)).forEach(e => plan.push({ x: e.x, sets: e.sets.length, lo: HY_LO, hi: HY_HI, rir: plan[0].rir, rest: 90 }));
   const rec = { eq, ex: plan.map(p => {
     const o = old ? old.ex.find(e => e.x === p.x) : null;
     const e = { x: p.x, sets: o ? o.sets.slice() : [], pain: !!(o && o.pain), skip: !!(o && o.skip) };
@@ -194,9 +197,11 @@ const RIR_TXT = ['做不動', '還 1 下', '還 2 下', '還 3 下', '太輕'];
 function woSetHTML() {
   const w = WO, p = w.plan[w.i], e = w.rec.ex[w.i], def = HY_BY_X[p.x], v = hyVar(p.x, w.eq), sg = w.sug[p.x], s = e.sets.length;
   const editing = w.edit >= 0, no = editing ? w.edit + 1 : s + 1;
-  let h = '<div class="wo-ex"><h3>' + esc(v.n) + '</h3><p class="small muted">練到：' + esc(hyGroupsText(def, w.eq)) + '</p>' +
-    '<p class="wo-goal">' + (editing ? '修改第 ' + no + ' 組' : '第 ' + no + ' / ' + p.sets + ' 組') + '　目標 ' + p.lo + '–' + p.hi + ' 下，停在還剩 ' + p.rir + ' 下</p>' +
-    (v.tip ? '<p class="small">' + esc(v.tip) + '</p>' : '') + (v.uni ? '<p class="small"><b>左右兩邊都做完，才按完成。</b></p>' : '') + '</div>' + woMapHTML(p) + motionHTML(p.x, { eq: w.eq, small: 1 });
+  let h = '<div class="wo-ex"><h3>' + esc(v.n) + '</h3>' + (s === 0 || editing ? '<p class="small muted">練到：' + esc(hyGroupsText(def, w.eq)) + '</p>' : '') +
+    '<p class="wo-goal">' + (editing ? '修改第 ' + no + ' 組' : '第 ' + no + ' / ' + p.sets + ' 組') + '　目標 ' + p.lo + '–' + p.hi + ' 下，覺得還能再做 ' + p.rir + ' 下時就停</p>' +
+    (v.tip && s === 0 ? '<p class="small">' + esc(v.tip) + '</p>' : '') + (v.uni ? '<p class="small"><b>左右兩邊都做完，才按完成。</b></p>' : '') + '</div>' +
+    /* 肌肉圖和示範只在第一組出現：第二組起手上都是汗，重量、次數、餘力要不用捲就按得到 */
+    (s === 0 && !editing ? woMapHTML(p) + motionHTML(p.x, { eq: w.eq, small: 1 }) : '');
   if (s === 0) {
     const lines = [sg.msg];
     if (w.last[p.x]) lines.push('上次（' + fmtMD(parseYmd(w.last[p.x].ds)) + '）' + hySetsText(w.last[p.x].sets, w.eq) + '。');
@@ -259,6 +264,7 @@ function woRestHTML() {
     '<p class="small muted">休息時可以喝水、擦汗。剩 10 秒會提醒，時間到會叫你開始。</p></div>';
 }
 function woRest(sec) {
+  const tt = $('#toast'); if (tt) tt.hidden = true;              // 上一個畫面的提示不要蓋在休息畫面上
   const w = WO;
   w.phase = 'rest'; w.restEnd = Date.now() + sec * 1000; w.restTotal = sec; w.said = false; w.lastSec = null;
   woRender();
@@ -363,7 +369,7 @@ function woEndHTML() {
   h += '<p class="small muted">下次打開訓練模式，每個動作會照今天的次數告訴你要加重還是多做 1 下。</p></div>';
   if (lg) return h + '<div class="note-box"><div><b>已寫入紀錄</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span></div></div><button class="btn block" type="button" data-act="close">關閉</button>';
   const sec = w.sec0 + (Date.now() - w.t0) / 1000, min = clamp(Math.round(sec / 60), 0, 600);
-  return h + '<div class="form"><div class="field"><label for="f-min">實際練了幾分鐘</label>' + numPickHTML('f-min', min >= 5 ? min : MENUS[HY_SID].dur[0], { step: 5, quick: [30, 45, 60, 75, 90] }) +
+  return h + '<div class="form"><div class="field"><label for="f-min">實際練了幾分鐘</label>' + numPickHTML('f-min', min >= 5 ? min : hyMinutes(w.plan), { step: 5, quick: [30, 45, 60, 75, 90] }) +
     (min >= 5 ? '<span class="small muted">已經照訓練模式開著的時間填好，可以再調。</span>' : '') + '</div>' +
     rpeHTML(null) + '<div class="field"><label for="f-note">備註</label><textarea class="inp" id="f-note" placeholder="例：深蹲最後一組膝蓋有點緊"></textarea></div></div>' +
     '<button class="btn block" type="button" data-act="woSave">完成訓練，寫入紀錄</button>';
@@ -389,9 +395,9 @@ const WO_ACT = {
     const b = MENUS[HY_SID].blocks[0], rec = dayRec(WO.ds, HY_SID);
     itemsOf(b, S.set.level).forEach(i => { rec.ck['0-' + b.items.indexOf(i)] = 1; });
     setDayRec(WO.ds, HY_SID, rec); save();
-    WO.phase = 'set'; wakeOn(); woRender(); woAnnounce();
+    WO.phase = 'set'; wakeOn(); woRender(); focusIn(WO.d, '[data-act="woSet"]'); woAnnounce();
   },
-  woWarmSkip: () => { if (!WO) return; WO.phase = 'set'; woRender(); woAnnounce(); },
+  woWarmSkip: () => { if (!WO) return; WO.phase = 'set'; woRender(); focusIn(WO.d, '[data-act="woSet"]'); woAnnounce(); },
   woRep: el => { if (!WO) return; woSetR(+el.getAttribute('data-v') || 1); },
   woKg: el => {
     if (!WO) return; const i = $('#wo-w', WO.d); if (!i) return;

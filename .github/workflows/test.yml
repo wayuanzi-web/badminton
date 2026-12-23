@@ -23,3 +23,9 @@ jobs:
         run: |
           npm ci --prefix test/ui --no-audit --no-fund
           node test/ui/run.cjs
+      - name: 瀏覽器測試（真的 Chromium）
+        run: |
+          mkdir -p /tmp/pw && npm i --prefix /tmp/pw --no-audit --no-fund playwright@1
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+          mkdir -p out/site && cp icon-*.png apple-touch-icon.png out/site/ && node build.mjs
+          for t in regress flows hardening pwa; do echo "== $t"; NODE_PATH=/tmp/pw/node_modules node test/$t.cjs || exit 1; done

@@ -35,6 +35,17 @@ function go(tab) {
   render();
   try { $('#view').focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
 }
+/* 開始新的一輪：上一輪的開始日和檢測收起來，新的一輪重新比 */
+function newRound() {
+  S.arch.push({ start: S.set.start, tests: S.tests }); S.arch = S.arch.slice(-10);
+  S.tests = {}; S.set.start = defaultStart();
+}
+/* 知識文章：打開時多一步歷史，手機的返回手勢才會回到主題列表，不會離開 App */
+function openLearn(id) {
+  UI.learn = id; if (id === 'safety') markSafetyRead();
+  try { window.history.pushState({ bmtLearn: id }, ''); } catch (e) { /* 預覽環境可能不允許 */ }
+  render();
+}
 /* 危險操作要按兩次 */
 function armed(btn, text) {
   if (btn.getAttribute('data-armed') === '1') {
@@ -75,6 +86,7 @@ function openEx(x, rx, note, specJson) {
     let sp = null; try { sp = JSON.parse(specJson); } catch (er) { sp = null; }
     if (sp) foot = '<button class="btn" type="button" data-act="tool" data-spec="' + esc(specJson) + '" data-name="' + esc(e.n) + '">' + icon(sp.t === 'call' ? 'steps' : 'timer') + (sp.t === 'call' ? '開啟步法點位' : '開始計時') + '</button>';
   }
+  if (x === 'gm_match') foot = '<button class="btn" type="button" data-act="score">' + icon('score') + '開啟計分板</button>';
   openSheet({ title: e.n, body, foot });
 }
 
@@ -135,7 +147,7 @@ function openLog(id) {
   openSheet({
     title: l ? '修改紀錄' : '新增紀錄',
     body: '<div class="form">' +
-      '<div class="field"><span class="lbl">類型</span>' + seg('kind', '類型', [['court', '場上訓練'], ['off', '場外訓練'], ['lift', '重訓'], ['match', '比賽']], kind) + '</div>' +
+      '<div class="field"><span class="lbl">類型</span>' + seg('kind', '類型', [['court', '場上'], ['off', '場外'], ['lift', '重訓'], ['match', '比賽']], kind) + '</div>' +
       '<div class="field"><label for="f-date">日期</label>' + datePickHTML('f-date', v.date) + '</div>' +
       '<div class="field"><label for="f-min">練了幾分鐘</label>' + numPickHTML('f-min', +v.min || 0, { step: 5, quick: [30, 45, 60, 90, 120] }) + '</div>' +
       '<div class="field"><label for="f-title">名稱</label><input class="inp" id="f-title" maxlength="40" placeholder="例：球隊零打、週末雙打賽" value="' + esc(v.title || '') + '"></div>' +
@@ -160,7 +172,7 @@ function logSave(d, id) {
   const date = $('#f-date', d).value;
   if (!isYmd(date)) { toast('請選擇日期'); return; }
   const kind = $('#f-kind', d).value, cur = id ? S.logs.find(x => x.id === id) : null;
-  const o = cur || { id: uid() };
+  const o = cur ? Object.assign({}, cur) : { id: uid() };
   o.date = date; o.kind = own(LOG_KIND, kind) ? kind : 'court';
   o.title = $('#f-title', d).value.trim().slice(0, 40);
   o.min = clamp(parseInt($('#f-min', d).value, 10) || 0, 0, 600);
@@ -175,7 +187,7 @@ function logSave(d, id) {
     if (gs.length) o.score = gs.map(g => g[0] + '-' + g[1]).join('、'); else if (!cur || !cur.score) o.score = '';
   }
   else { delete o.result; delete o.score; }
-  if (!cur) S.logs.push(o);
+  if (cur) S.logs[S.logs.indexOf(cur)] = o; else S.logs.push(o);
   save(); closeSheet(d); render(true); toast('已儲存');
 }
 
@@ -184,7 +196,7 @@ function testsBody(k) {
   if (!TEST_POINTS.some(p => p.k === k)) k = 'w0';
   const vals = own(S.tests, k) ? S.tests[k] : {};
   return '<div class="form"><div class="seg wide" role="group" aria-label="檢測時間點">' + TEST_POINTS.map(p => '<button type="button" data-act="testPt" data-k="' + p.k + '" aria-pressed="' + (p.k === k) + '">' + p.n + '</button>').join('') + '</div>' +
-    '<p class="small muted">有測到的項目再填，數字會自動存起來。每次用同樣的方式測，才比得出進步。</p>' +
+    '<p class="small"><b>先做完整暖身再測。</b>折返和跳繩用八成力就好；膝蓋、腳踝或小腿會痛，或健康自評有答「是」，這兩項先跳過。</p><p class="small muted">有測到的項目再填，數字會自動存起來。每次用同樣的方式測，才比得出進步。</p>' +
     TESTS.map(t => '<div class="field"><label for="t-' + t.id + '">' + t.n + '（' + t.u + '）</label><input class="inp" id="t-' + t.id + '" type="number" inputmode="decimal" min="0" step="0.1" value="' + (own(vals, t.id) && vals[t.id] != null ? esc(vals[t.id]) : '') + '" data-inp="test" data-k="' + k + '" data-id="' + t.id + '"><span class="small muted">' + t.how + '</span>' + testToolHTML(t.id) + '</div>').join('') + '</div>';
 }
 /* 檢測工具：計時的項目內建碼錶，限時的項目倒數加計數，數顆數的項目直接點 +1 */
@@ -201,7 +213,7 @@ function testSet(d, id, v) {
   const i = $('#t-' + id, d); if (!i) return;
   i.value = v === '' ? '' : String(v); i.dispatchEvent(new Event('input', { bubbles: true }));
 }
-function testStop() { if (TT) { clearInterval(TT.iv); const b = TT.btn; if (b && b.isConnected) b.textContent = TT.label; TT = null; } }
+function testStop() { if (TT) { clearInterval(TT.iv); if (TT.undo) TT.undo(); const b = TT.btn; if (b && b.isConnected) b.textContent = TT.label; TT = null; } }
 function openTests(k) {
   if (!k) { const w = todayInfo().w; k = w <= 1 ? 'w0' : w <= 5 ? 'w4' : w <= 9 ? 'w8' : 'w12'; }
   openSheet({ title: '檢測', body: testsBody(k), foot: '<button class="btn" type="button" data-act="close">完成</button>', onClose: () => { testStop(); render(true); } });
@@ -400,7 +412,7 @@ function restoreApply(btn) {
   try { obj = JSON.parse(raw); } catch (e) { obj = null; }
   if (!isObj(obj) || !isObj(obj.set) || !Array.isArray(obj.logs)) { toast('這不是有效的備份文字，請確認有完整貼上'); return; }
   if (!armed(btn, '再按一次，確定取代')) return;
-  S = normalize(obj); GS = null; save(); UI.planWeek = null; SBG = null;
+  S = normalize(obj); GS = null; save(); UI.planWeek = null; SBG = null; sbKeep();
   closeSheet(d); render(); toast('已還原 ' + S.logs.length + ' 筆紀錄');
 }
 
@@ -461,9 +473,7 @@ const ACT = {
   startNow: () => { S.set.start = ymd(mondayOf(now())); UI.planWeek = null; save(); render(); toast('計畫改成本週開始'); },
   restart: el => {
     if (el.getAttribute('data-up') === '1') S.set.level = clamp(S.set.level + 1, 0, 2);
-    if (Object.keys(S.tests).length) { S.arch.push({ start: S.set.start, tests: S.tests }); S.arch = S.arch.slice(-10); }   // 上一輪的檢測收起來，新的一輪重新比
-    S.tests = {};
-    S.set.start = defaultStart(); UI.planWeek = null; save(); render(); toast('新的一輪從 ' + fmtMD(parseYmd(S.set.start)) + ' 開始');
+    newRound(); UI.planWeek = null; save(); render(); toast('新的一輪從 ' + fmtMD(parseYmd(S.set.start)) + ' 開始');
   },
   hintOff: () => { UI.hintOff = true; S.setup = true; save(); render(true); },
   instOff: () => { UI.instOff = true; render(true); },
@@ -494,7 +504,12 @@ const ACT = {
   menuSeg: el => { UI.menuSeg = el.getAttribute('data-v'); render(true); },
   menuWhere: el => { UI.menuWhere = el.getAttribute('data-v'); render(true); },
   exCat: el => { UI.exCat = el.getAttribute('data-v'); render(true); },
-  learn: el => { UI.learn = el.getAttribute('data-id') || null; if (UI.learn === 'safety') markSafetyRead(); render(); },
+  learn: el => {
+    const id = el.getAttribute('data-id'), st = window.history.state;
+    if (id) { openLearn(id); return; }
+    if (st && st.bmtLearn) { window.history.back(); return; }          // 退掉打開文章那一步，popstate 會回到列表
+    UI.learn = null; render();
+  },
   chartTable: () => { UI.chartTable = !UI.chartTable; render(true); },
   backup: () => openBackup(),
   tSw: el => {
@@ -508,8 +523,9 @@ const ACT = {
   tCd: el => {
     const id = el.getAttribute('data-id'), d = el.closest('dialog'), n = TEST_TOOL[id];
     if (TT && TT.id === id) { testStop(); return; }
-    testStop(); audioCtx(); testSet(d, id, 0);
-    TT = { id, k: 'cd', t0: Date.now(), btn: el, label: '開始倒數 ' + n + ' 秒' };
+    testStop(); audioCtx();
+    const inp = $('#t-' + id, d), prev = inp.value; inp.value = '';
+    TT = { id, k: 'cd', t0: Date.now(), btn: el, undo: () => { if (inp.value === '') inp.value = prev; }, label: '開始倒數 ' + n + ' 秒' };
     TT.iv = setInterval(() => {
       if (!el.isConnected) { testStop(); return; }
       const left = n - (Date.now() - TT.t0) / 1000;
@@ -528,7 +544,12 @@ const ACT = {
   restore: () => openRestore(),
   wipe: el => {
     if (!armed(el, '再按一次，清除全部')) return;
-    S = defaultState(); GS = null; save(); UI.planWeek = null; SBG = null; render(); toast('資料已清除');
+    S = defaultState(); GS = null; save(); UI.planWeek = null; SBG = null; sbKeep();
+    /* 為了救援留下的舊副本也一起清，說全部就是全部 */
+    try { window.localStorage.removeItem(KEY + '-damaged'); } catch (e) { /* 忽略 */ }
+    if (mirror.db) mirror.write('', 'state-prev');
+    delete RESCUE.damaged; delete RESCUE.prev;
+    render(); toast('資料已清除');
   },
   ics: () => icsExport(),
   nagOff: () => { S.nag = todayStr(); save(); render(true); },
@@ -587,7 +608,7 @@ const ACT = {
   tmStart: () => { if (TM) { tmStart(TM); focusIn(TM.d, '#tmPauseBtn'); } },
   tmPause: () => { if (TM) tmPause(TM); },
   tmSkip: () => { if (TM && TM.eng) { TM.eng.skip(); const b = $('#tmPauseBtn', TM.d); if (b) b.textContent = '暫停'; } },
-  tmBack: () => { if (TM) { if (TM.eng) TM.eng.stop(); wakeOff(); tmRenderCfg(TM); focusIn(TM.d, '[data-act="tmStart"]'); } },
+  tmBack: () => { if (TM && TM.auto) { closeSheet(TM.d); return; } if (TM) { if (TM.eng) TM.eng.stop(); wakeOff(); tmRenderCfg(TM); focusIn(TM.d, '[data-act="tmStart"]'); } },
   clToggle: el => { if (CL) clToggle(CL, +el.getAttribute('data-id')); },
   clStart: () => { if (CL) { clStart(CL); focusIn(CL.d, '#clPauseBtn'); } },
   clPause: () => { if (CL) clPause(CL); },
@@ -617,8 +638,8 @@ const ACT = {
     g.over = true; g.note = 'match'; g.endedAt = Date.now();
     sbSaveLog(); sbRender();
   },
-  sbReset: () => { SBG = null; sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
-  sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbRenderSetup(); }
+  sbReset: () => { SBG = null; sbKeep(); sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
+  sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbKeep(); sbRenderSetup(); }
 };
 Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT, TERM_ACT);
 
@@ -710,7 +731,7 @@ function updCheck(force) {
   UPD.at = Date.now();
   try { UPD.reg.update().catch(() => {}); } catch (e) { /* 忽略 */ }
 }
-const updBusy = () => !!(WO || document.querySelector('dialog[open]'));
+const updBusy = () => !!(WO || document.querySelector('dialog[open]'));       // 進行中的比分另外存著，重新載入不會不見
 function updBar() {
   if (!UPD.ready || $('#updBar')) return;
   const b = document.createElement('div');

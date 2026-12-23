@@ -82,7 +82,9 @@ function normalize(s) {
   };
 }
 const firstRead = store.read();
-const startedEmpty = store.ok && (store.empty || store.damaged);   // 開啟時 localStorage 裡沒有可用的資料（空的或壞掉）
+const UNCHK = KEY + '-unchecked';
+const unchecked = () => { try { return window.localStorage.getItem(UNCHK) === '1'; } catch (e) { return false; } };
+const startedEmpty = store.ok && (store.empty || store.damaged || unchecked());   // 開啟時 localStorage 裡沒有可用的資料（空的或壞掉）
 let S = normalize(firstRead);
 
 /* ---------- 第二份備份（IndexedDB） ----------
@@ -114,14 +116,16 @@ const mirror = {
   write(text, key) {
     try { this.db.transaction('kv', 'readwrite').objectStore('kv').put(text, key); } catch (e) { /* 寫不進去就算了，localStorage 那一份還在 */ }
   },
-  put() { if (this.on && this.ready && this.db) this.write(JSON.stringify(S), 'state'); },
+  put() { if (this.on && this.ready && this.db) { this.write(JSON.stringify(S), 'state'); this.write(store.ok ? '' : '1', 'ls-stale'); } },
   queue() { if (!this.on || !this.ready) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.put(), 300); },
   flush() { if (this.timer) { clearTimeout(this.timer); this.timer = null; this.put(); } }
 };
 const hasData = s => !!(s.setup || s.logs.length || s.arch.length || Object.keys(s.day).length || Object.keys(s.tests).length || Object.keys(s.over).length || Object.keys(s.chk).length || s.screen || Object.keys(s.lift).length);
-let gameT = 0, gameTimer = null;
+let gameT = 0, gameTimer = null, fullWarned = false;
 function save() {
+  const was = store.ok;
   store.write(S); mirror.queue();
+  if (!store.ok && was && !fullWarned) { fullWarned = true; setTimeout(() => toast('這台裝置的儲存空間滿了或不能寫入，請先到「紀錄」備份', null, 8000), 0); }
   const t = Date.now();                                             // 連續打字時，經驗值每 0.4 秒最多算一次
   if (t - gameT > 400) { gameT = t; gameTick(); }
   else { clearTimeout(gameTimer); gameTimer = setTimeout(() => { gameT = Date.now(); gameTick(); }, 400); }
@@ -140,19 +144,23 @@ if (startedEmpty && !mirror.on) save();
 /* 啟動時呼叫一次。onRestore：從第二份備份還原之後，讓畫面重畫 */
 function mirrorStart(onRestore) {
   if (!mirror.on) return;
-  let saved = false;
+  let saved = false, stale = false;
+  if (startedEmpty) try { window.localStorage.setItem(UNCHK, '1'); } catch (e) { /* 忽略 */ }
+  const checked = () => { try { window.localStorage.removeItem(UNCHK); } catch (e) { /* 忽略 */ } mirror.ready = true; };
   const firstRun = () => { if (startedEmpty && !saved) { saved = true; store.write(S); } };
   const slow = setTimeout(firstRun, 1500);                           // 第二份遲遲讀不到：先照第一次使用處理
-  mirror.open().then(db => { mirror.db = db; return mirror.get(); }).then(text => {
+  mirror.open().then(db => { mirror.db = db; return mirror.get('ls-stale'); }).then(f => { stale = f === '1'; return mirror.get(); }).then(text => {
     clearTimeout(slow);
     let back = null;
     try { back = typeof text === 'string' && text ? normalize(JSON.parse(text)) : null; } catch (e) { back = null; }
-    if (startedEmpty && back && hasData(back)) {
-      if (!hasData(S)) { S = back; saved = true; store.write(S); mirror.ready = true; onRestore(); return; }
+    /* stale：上次存檔時 localStorage 已經寫不進去，第二份才是最新的。記號萬一沒清掉，也不拿比較少的那一份來蓋 */
+    const newer = stale && back && back.logs.length >= S.logs.length;
+    if ((startedEmpty || newer) && back && hasData(back)) {
+      if (newer || !hasData(S)) { S = back; saved = true; store.write(S); checked(); mirror.put(); onRestore(); return; }
       mirror.write(text, 'state-prev');                              // 使用者已經動手了：舊的那一份另外留著，不直接蓋掉
     }
     firstRun();
-    mirror.ready = true;
+    checked();
     if (!startedEmpty || hasData(S)) mirror.put();                    // 沒有可用的資料時不蓋掉第二份，等使用者真的存了東西再寫
   }).catch(() => { clearTimeout(slow); mirror.on = false; firstRun(); });
 }
@@ -200,7 +208,7 @@ function courtDiagram() {
     '<text class="dg-num" text-anchor="middle" transform="translate(' + (x + 15) + ' ' + ((y1 + y2) / 2) + ') rotate(90)">' + txt + '</text>';
   const dimH = (y, x1, x2, txt, below) => '<path class="dg-dim" d="M' + x1 + ' ' + (y - 4) + 'v8M' + x2 + ' ' + (y - 4) + 'v8M' + x1 + ' ' + y + 'H' + x2 + '"/>' +
     '<text class="dg-num" text-anchor="middle" x="' + ((x1 + x2) / 2) + '" y="' + (below ? y + 18 : y - 8) + '">' + txt + '</text>';
-  return '<figure class="fig"><svg class="dg" viewBox="0 0 430 760" role="img" aria-label="羽球場尺寸圖：全長 13.40 公尺，雙打寬 6.10 公尺，單打寬 5.18 公尺，前發球線距網 1.98 公尺，雙打後發球線距底線 0.76 公尺" style="max-width:430px">' +
+  return '<figure class="fig"><svg class="dg" viewBox="0 0 430 760" role="img" aria-label="羽球場尺寸圖：全長 13.40 公尺，雙打寬 6.10 公尺，單打寬 5.18 公尺，前發球線距網 1.98 公尺，雙打後發球線距底線 0.76 公尺" data-w="430">' +
     '<rect class="dg-bg" x="' + ox + '" y="' + oy + '" width="' + W + '" height="' + H + '"/>' +
     '<rect class="dg-line" x="' + ox + '" y="' + oy + '" width="' + W + '" height="' + H + '"/>' +
     '<path class="dg-line" d="M' + (ox + s) + ' ' + oy + 'v' + H + 'M' + (ox + W - s) + ' ' + oy + 'v' + H +
@@ -237,7 +245,7 @@ function serviceDiagram() {
         'M' + ox + ' ' + (oy + ss) + 'h' + W + 'M' + ox + ' ' + (oy + H - ls) + 'h' + W + 'M' + cx + ' ' + (oy + ss) + 'v' + (H - ss) + '"/>' +
       '<path class="dg-net" d="M' + (ox - 6) + ' ' + oy + 'h' + (W + 12) + '"/>' +
       '<text class="dg-txt" x="' + cx + '" y="' + (oy - 10) + '" text-anchor="middle">球網</text>' +
-      '<text class="dg-txt" x="' + (zx + zw / 2) + '" y="' + (zy + zh / 2 + 5) + '" text-anchor="middle" style="fill:var(--ink);font-weight:700">右發球區</text>' +
+      '<text class="dg-txt dg-strong" x="' + (zx + zw / 2) + '" y="' + (zy + zh / 2 + 5) + '" text-anchor="middle">右發球區</text>' +
       '<text class="dg-txt" x="' + (ox + (dbl ? W / 4 : s + (W / 2 - s) / 2)) + '" y="' + (zy + zh / 2 + 5) + '" text-anchor="middle">左發球區</text>' +
       '</svg><figcaption>' + (dbl ? '雙打：短而寬' : '單打：長而窄') + '</figcaption></figure>';
   };
@@ -300,11 +308,18 @@ function openSheet(o) {
 let HIST_SKIP = 0, SHEET_ID = 0;
 try {
   window.addEventListener('popstate', () => {
-    if (HIST_SKIP > 0) { HIST_SKIP--; return; }
+    if (HIST_SKIP > 0) {
+      HIST_SKIP--;
+      /* 關面板會退回打開它之前的網址；這時如果已經換到別的分頁（例如按了「今天做這份」），把網址改成現在的分頁，不要被拉回去 */
+      const h = window.location.hash;
+      if (h && h !== '#' + UI.tab) { try { window.history.replaceState(window.history.state, '', '#' + UI.tab); } catch (e) { /* 忽略 */ } }
+      return;
+    }
     const ds = $$('dialog.sheet[open]'), top = ds[ds.length - 1];
     const st = window.history.state;
     if (st && st.bmtSheet === (top && top._hid)) return;                 // 還停在最上面這個面板的那一步：不是返回
     if (top && top._hist && window.location.hash === top._hash) { top._popped = 1; top.close(); }   // 網址的 # 變了是換分頁，不是返回
+    else if (!top && UI.learn && !(st && st.bmtLearn)) { UI.learn = null; if (UI.tab === 'learn') render(); }   // 在文章裡按返回：回到主題列表
   });
 } catch (e) { /* 忽略 */ }
 const FS_OK = [1, 1.15, 1.3];
@@ -364,8 +379,10 @@ const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in win
 function zhVoice() {
   try {
     if (!canSpeak()) return null;
-    const vs = window.speechSynthesis.getVoices(), lg = v => String(v.lang || '').replace('_', '-').toLowerCase();
-    return vs.find(v => lg(v) === 'zh-tw') || vs.find(v => /^zh-(hant|hk|mo)/.test(lg(v))) || vs.find(v => /^(zh|cmn)\b/.test(lg(v))) || null;
+    const lg = v => String(v.lang || '').replace('_', '-').toLowerCase();
+    const pick = vs => vs.find(v => lg(v) === 'zh-tw') || vs.find(v => /^zh-(hant|hk|mo)/.test(lg(v))) || vs.find(v => /^(zh|cmn)\b/.test(lg(v)));
+    const all = window.speechSynthesis.getVoices();
+    return pick(all.filter(v => v.localService !== false)) || pick(all) || null;      // 先用裝置上的語音（離線也能說），沒有才用瀏覽器的線上語音
   } catch (e) { return null; }
 }
 function hasVoice() { return !!zhVoice(); }
