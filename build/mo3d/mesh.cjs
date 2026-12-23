@@ -52,7 +52,7 @@ for (const s of sel) {
 }
 // 皮膚：只留頭、手、腳（往外多留一點避免縫）
 add(SKIN, 900001, 's', (p, a, b, c) => { const q = cen(p, a, b, c); const x = q[0], y = q[1];
-  return zoneHead(x, y + 0.006) || (Math.abs(x) > 0.195 && y < 0.878) || y < 0.077; });
+  return zoneHead(x, y + (+process.env.MO3D_SKDOWN || 0.03)) || (Math.abs(x) > 0.195 && y < 0.878) || y < 0.077; });
 const EAR = P.findIndex(p => /External ear/.test(p.name)); if (EAR >= 0) { add(EAR, EAR, 's', () => true); }
 P.forEach((p, i) => { if (i !== EAR && /External ear/.test(p.name)) add(i, i, 's', () => true); });
 // 軀幹內層：皮膚往內推，依位置分成腹直肌、腹外斜肌、背闊肌、胸腰筋膜、其他

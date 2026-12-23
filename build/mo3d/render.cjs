@@ -46,6 +46,7 @@ const AX = new Float32Array(pidList.length * 12);
 }
 const SUPER = /pectoralis major|external oblique|serratus anterior|deltoid|trapezius|teres major|infraspinatus|teres minor|gluteus|triceps|biceps|brachi|carpi|digit|pollicis|anconeus|pronator|supinator|tensor fasciae|palmaris|Skin|ear|vastus|rectus femoris|sartorius|gracilis|adductor|semitend|semimem|iliotibial|latissimus/i;
 const SUPP = new Uint8Array(pidList.length + 8), UNDERP = new Uint8Array(pidList.length + 8);
+const SKINI = pidList.indexOf(900001), SKSM = !process.env.MO3D_NOSKSM;   // 頭、手、腳的皮膚另外畫，邊緣才能修圓
 // 前鋸肌在手舉高時會被拉成一片片鋸齒，讓皮膚層蓋住（MO3D_SERR=1 可看原本的樣子）
 const XA = +(process.env.MO3D_XA || 0.15), YA = +(process.env.MO3D_YA || 1.04), PXC = !process.env.MO3D_TRICLIP;
 const UNI = !process.env.MO3D_NOUNI;   // 補皮各塊之間不畫輪廓線、不畫肌纖維，看起來是同一層皮
@@ -98,7 +99,7 @@ function render(sc) {
   const cx = W / 2 + (cam.sx || 0) * W, cy = H / 2 + (cam.sy || 0) * H;
   const depth = new Float32Array(W * H).fill(1e9), id = new Int32Array(W * H).fill(-1);
   const nb = new Float32Array(W * H * 3), rb = new Float32Array(W * H * 3), wb = new Float32Array(W * H * 3);
-  const FILL = new Uint8Array(W * H); const ud = new Float32Array(W * H).fill(1e9), ui = new Int32Array(W * H).fill(-1), un = new Float32Array(W * H * 3), ur = new Float32Array(W * H * 3), uw = new Float32Array(W * H * 3), us = new Float32Array(W * H);
+  const FILL = new Uint8Array(W * H); const skD = new Float32Array(W * H).fill(1e9), skI = new Int8Array(W * H).fill(-1), skN = new Float32Array(W * H * 3), skR = new Float32Array(W * H * 3), skW = new Float32Array(W * H * 3); const ud = new Float32Array(W * H).fill(1e9), ui = new Int32Array(W * H).fill(-1), un = new Float32Array(W * H * 3), ur = new Float32Array(W * H * 3), uw = new Float32Array(W * H * 3), us = new Float32Array(W * H);
   // 道具：材質編號從 60000 起
   const extra = []; (sc.props || []).forEach((p, k) => extra.push(p));
   function rasterTri(ax, ay, az, bx, by, bz, cx_, cy_, cz, cb, dep) { /* z 是視線深度 */
@@ -123,6 +124,8 @@ function render(sc) {
   for (let t = 0; t < NT; t++) {
     const a = IDX[t * 3], b = IDX[t * 3 + 1], c = IDX[t * 3 + 2];
     const pid = VP[a];
+    if (SKSM && pid === SKINI) { rasterTri(SX[a], SY[a], SZ[a], SX[b], SY[b], SZ[b], SX[c], SY[c], SZ[c], (k, w0, w1, w2) => { skI[k] = 1;
+        for (let j = 0; j < 3; j++) { skN[k * 3 + j] = w0 * N[a * 3 + j] + w1 * N[b * 3 + j] + w2 * N[c * 3 + j]; skR[k * 3 + j] = w0 * POS[a * 3 + j] + w1 * POS[b * 3 + j] + w2 * POS[c * 3 + j]; skW[k * 3 + j] = w0 * P[a * 3 + j] + w1 * P[b * 3 + j] + w2 * P[c * 3 + j]; } }, skD); continue; }
     if (UNDERP[pid]) {
       // 腋下皮膚皺摺：靜止姿勢時被手臂蓋住、離身體中線較遠的那一片外層皮，手一舉高就變成白色鋸齒破片，不畫
       if (XA > 0 && !PXC) { const cxr = Math.abs(POS[a * 3] + POS[b * 3] + POS[c * 3]) / 3, cyr = (POS[a * 3 + 1] + POS[b * 3 + 1] + POS[c * 3 + 1]) / 3; if (cyr > YA && cxr > XA) continue; }
@@ -138,6 +141,30 @@ function render(sc) {
         wb[k * 3 + j] = w0 * P[a * 3 + j] + w1 * P[b * 3 + j] + w2 * P[c * 3 + j];
       }
     });
+  }
+  // 皮膚（頭、手、腳）蓋到肌肉上的那條邊：原本是三角形鋸齒（脖子接縫最明顯）。先把皮膚的範圍模糊再取半，
+  // 凸出去的齒不畫（露出底下的肌肉），凹進來的缺口用旁邊皮膚的深度和法向量補上；碰到背景的外輪廓不動（手指、耳朵）
+  if (SKSM) {
+    let dmin = 1e9; for (let k = 0; k < W * H; k++) if (skI[k] >= 0 && skD[k] < dmin) dmin = skD[k];
+    const r = Math.max(1.5, +(process.env.MO3D_SKR || 0.008) * foc / Math.max(0.3, dmin + 0.1));
+    // 脖子：皮膚往下多留了 3 公分，這裡依每個像素的靜止位置用平滑曲線切，蓋住肌肉頂端的鋸齒
+    const NK = +(process.env.MO3D_NK || 0.012);
+    for (let k = 0; k < W * H; k++) { if (skI[k] < 0) continue; const x = Math.abs(skR[k * 3]), y = skR[k * 3 + 1];
+      if (x < 0.11 && y > 1.3 && y < 1.498 - NK + 0.034 * Math.pow(Math.min(1, x / 0.065), 1.5)) { skI[k] = -1; skD[k] = 1e9; } }
+    const m = new Float32Array(W * H), bgm = new Float32Array(W * H);
+    for (let k = 0; k < W * H; k++) { m[k] = skI[k] >= 0 ? 1 : 0; bgm[k] = skI[k] < 0 && id[k] < 0 ? 1 : 0; }
+    const mb = blur(m, W, H, r), bb = blur(bgm, W, H, r * 1.5);
+    const acc = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(j => { const t = new Float32Array(W * H); for (let k = 0; k < W * H; k++) if (skI[k] >= 0) t[k] = j < 3 ? skN[k * 3 + j] : j < 6 ? skR[k * 3 + j - 3] : j < 9 ? skW[k * 3 + j - 6] : skD[k]; return blur(t, W, H, r * 1.5); });
+    const mb2 = blur(m, W, H, r * 1.5);
+    for (let k = 0; k < W * H; k++) {
+      const edgeOK = bb[k] < 0.02;   // 附近沒有背景，才是蓋在肌肉上的邊
+      if (skI[k] >= 0) { if (skD[k] >= depth[k]) continue; if (edgeOK && mb[k] < 0.5) continue;
+        depth[k] = skD[k]; id[k] = SKINI; for (let j = 0; j < 3; j++) { nb[k * 3 + j] = skN[k * 3 + j]; rb[k * 3 + j] = skR[k * 3 + j]; wb[k * 3 + j] = skW[k * 3 + j]; } continue; }
+      if (!edgeOK || mb[k] < 0.5 || id[k] < 0 || mb2[k] < 0.05) continue;
+      const d = acc[9][k] / mb2[k]; if (d > depth[k] + 0.01) continue;
+      depth[k] = d; id[k] = SKINI; FILL[k] = 1; const nn = [acc[0][k], acc[1][k], acc[2][k]], l = Math.hypot(...nn) || 1;
+      for (let j = 0; j < 3; j++) { nb[k * 3 + j] = nn[j] / l; rb[k * 3 + j] = acc[3 + j][k] / mb2[k]; wb[k * 3 + j] = acc[6 + j][k] / mb2[k]; }
+    }
   }
   // 軀幹內層：只蓋在深層肌肉、骨頭上，或補空隙；淺層肌肉在 3 公分內就保留
   const mc = new Float32Array(W * H); for (let k = 0; k < W * H; k++) mc[k] = id[k] >= 0 ? 1 : 0;
@@ -159,6 +186,8 @@ function render(sc) {
   }
   const uAny = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) uAny[k] = ui[k] >= 0 ? 1 : 0;   // 切之前的皮膚輪廓
   // 腋下外層皺摺：用每個像素的靜止位置切，邊緣是平滑曲線而不是三角形鋸齒
+  // 軀幹皮膚層下緣（腰臀交界）也用每個像素的靜止高度切成平滑的線
+  const YB = +(process.env.MO3D_YB || 0); if (YB > 0) for (let k = 0; k < W * H; k++) if (ui[k] >= 0 && ur[k * 3 + 1] < YB) { ui[k] = -1; ud[k] = 1e9; }
   if (XA > 0 && PXC) for (let k = 0; k < W * H; k++) { if (ui[k] < 0) continue; const ax = Math.abs(ur[k * 3]), ay = ur[k * 3 + 1]; if ((ay > YA && ax > XA - 0.01 * Math.min(1, (ay - YA) / 0.06)) || (ay > 1.24 && ax > 0.11 && ur[k * 3 + 2] < -0.06)) { ui[k] = -1; ud[k] = 1e9; } }
   const drawU = new Uint8Array(W * H);
   for (let pass = 0; pass < 2; pass++) {
@@ -192,6 +221,33 @@ function render(sc) {
     for (let k = 0; k < W * H; k++) if (id[k] >= 0 && (UNDERP[id[k]] || SOFTX[id[k]]) && op2[k] < 0.12) { id[k] = -1; depth[k] = 1e9; }
     // 前鋸肌伸出皮膚輪廓外的尖齒不畫
     if (process.env.MO3D_SERRCUT) { const ua = blur(Float32Array.from(uAny), W, H, Math.max(1.5, rr * 0.4)); for (let k = 0; k < W * H; k++) if (id[k] >= 0 && SOFTX[id[k]] && ua[k] < 0.5) { id[k] = -1; depth[k] = 1e9; } }
+    // 細條：皮膚層或前鋸肌的像素，若兩側（左右、上下或對角）在約 2 公分內都碰到背景，就是凸出去的細舌頭，不畫
+    if (!process.env.MO3D_NOTHIN) {
+      const d = Math.max(3, Math.round(+(process.env.MO3D_THIN || 0.02) * foc / Math.max(0.3, dmin + 0.1)));
+      // 四個方向各掃一次，算出往兩邊碰到背景的距離（線性時間）
+      const isBg = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) isBg[k] = id[k] < 0 ? 1 : 0;
+      const thin = new Uint8Array(W * H); const dA = new Int32Array(Math.max(W, H) * 2), kA = new Int32Array(Math.max(W, H) * 2);
+      const scan = (x0, y0, dx, dy) => { let n = 0, x = x0, y = y0; while (x >= 0 && y >= 0 && x < W && y < H) { kA[n++] = y * W + x; x += dx; y += dy; }
+        let last = -1e9; for (let i = 0; i < n; i++) { if (isBg[kA[i]]) last = i; dA[i] = i - last; }
+        last = 1e9; for (let i = n - 1; i >= 0; i--) { if (isBg[kA[i]]) last = i; if (dA[i] <= d && last - i <= d) thin[kA[i]] = 1; } };
+      for (let y = 0; y < H; y++) scan(0, y, 1, 0);
+      for (let x = 0; x < W; x++) scan(x, 0, 0, 1);
+      for (let x = 0; x < W; x++) scan(x, 0, 1, 1); for (let y = 1; y < H; y++) scan(0, y, 1, 1);
+      for (let x = 0; x < W; x++) scan(x, 0, -1, 1); for (let y = 1; y < H; y++) scan(W - 1, y, -1, 1);
+      const kill = []; for (let k = 0; k < W * H; k++) if (thin[k] && id[k] >= 0 && (UNDERP[id[k]] || SOFTX[id[k]])) kill.push(k);
+      for (const k of kill) { id[k] = -1; depth[k] = 1e9; }
+    }
+    // 跟身體分開的小塊（大多是背上方、肩胛旁的皮膚層被手臂拉開後留下的），整塊不畫
+    if (!process.env.MO3D_NOCC) {
+      const lab = new Int32Array(W * H).fill(-1), comps = []; const st = new Int32Array(W * H);
+      for (let k0 = 0; k0 < W * H; k0++) { if (id[k0] < 0 || id[k0] >= 60000 || lab[k0] >= 0) continue;
+        const c = { n: 0, u: 0, px: [] }; let sp = 0; st[sp++] = k0; lab[k0] = comps.length;
+        while (sp) { const k = st[--sp]; c.n++; c.px.push(k); if (UNDERP[id[k]] || SOFTX[id[k]]) c.u++; const x = k % W;
+          for (const j of [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, k - W, k + W]) if (j >= 0 && j < W * H && lab[j] < 0 && id[j] >= 0 && id[j] < 60000) { lab[j] = comps.length; st[sp++] = j; } }
+        comps.push(c); }
+      let big = 0; for (const c of comps) big = Math.max(big, c.n);
+      for (const c of comps) if ((c.n < big * 0.01 && c.u > c.n * 0.5) || c.n < big * 0.0015) for (const k of c.px) { id[k] = -1; depth[k] = 1e9; }
+    }
     // 前鋸肌一齒一齒之間的縫（露出肋骨、肋間肌）用旁邊的皮膚和前鋸肌補起來，看起來是連續的一片
     if (!process.env.MO3D_NOCLOSE) {
       const rc = Math.max(1.5, +(process.env.MO3D_CLM || 0.05) * foc / Math.max(0.3, dmin + 0.1));
