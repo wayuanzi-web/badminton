@@ -95,9 +95,11 @@ function rear(tx, tz, fore) {
 const rearHit = (tx, tz, fore) => { const p = rear(tx, tz, fore); p.root.pos[1] = 1.02; p.root.yaw = fore ? -10 : 10; p.spine = { twist: 15, side: -6 };
   p.leg = { L: foot('L', tx * 0.8 + 0.12, tz * 0.8 - 0.1, { lift: 0.16, pitch: -40 }), R: foot('R', tx * 0.8 - 0.14, tz * 0.8 + 0.05, { lift: 0.2, pitch: -35 }) };
   p.arm = { R: rArm([-0.12, 2.0, 0.16], [-1, -0.2, -0.4], [0.05, 1, 0.35], [0, -0.3, 1]), L: arm([40, 10, 0], 60, 60) }; return p; };
-const go = (keys, seq) => ({ keys, seq, props: rk(), cam: { yaw: 30, pitch: 12, minDist: 2.4, track: 1 } });
+const go = (keys, seq) => ({ keys, seq, props: rk(), cam: { yaw: 30, pitch: 10, minDist: 3 } });
 // 步法：鏡頭跟著人，地上標出中心和六個點
 const SIX_MARKS = [{ x: 0, z: 0, ring: 1 }, { x: 0.55, z: 1.4 }, { x: -0.7, z: 1.4 }, { x: 0.95, z: 0.25 }, { x: -1.15, z: 0.15 }, { x: 0.6, z: -1.05 }, { x: -0.75, z: -1.05 }];
+// 左右來回的步法也跟拍，但不畫六個點
+const goT = (keys, seq) => Object.assign(go(keys, seq), { cam: { yaw: 30, pitch: 12, minDist: 2.4, track: 1 } });
 const goFw = (keys, seq, marks) => Object.assign(go(keys, seq), { cam: { yaw: 30, pitch: 12, minDist: 2.4, track: 1 }, marks: marks || SIX_MARKS });
 A.fw_ready = go({ c: CTR(), s: SPL(), w: READY({ leg: legs(0.26, 0, { yaw: 16, kneeOut: 0.3, pitch: -8 }), root: { pos: [0, 0.74, -0.05], pitch: 18 } }) },
   [['c', 0.6, '重心在前腳掌，拍子舉在身前'], ['c', 0.18, '對手擊球前，小跳一下'], ['s', 0.16, ''], ['w', 0.6, '落地時腳張開，準備往來球方向蹬'], ['c', 0.6, '']]);
@@ -120,7 +122,7 @@ A.fw_random = goFw(SIXK, [['c', 0.4, '聽指示，跑到指定的點'], ['s', 0.
 const shuf = (x, k) => READY({ root: { pos: [x, 0.74 + (k ? 0.04 : 0), -0.05], pitch: 18 }, leg: { L: foot('L', x + (k ? 0.14 : 0.3), 0, { yaw: 14, kneeOut: 0.3, pitch: k ? -25 : -5, lift: k ? 0.04 : 0 }), R: foot('R', x - (k ? 0.14 : 0.3), 0, { yaw: 14, kneeOut: 0.3, pitch: k ? -25 : -5, lift: k ? 0.04 : 0 }) } });
 const touch = (x, sg) => { const p = shuf(x, 0); p.root.pos[1] = 0.6; p.root.pitch = 30; p.spine = { flex: 20, side: sg * 12 }; p.arm = { L: sg > 0 ? arm([60, 40, 0], 10, 90) : arm([30, 18, 0], 60, 60), R: sg < 0 ? rArm([-0.4, 0.7, 0.3], [0, -0.3, -1], [-0.3, -1, 0.2], [0, 0, 1]) : arm([50, 18, 0], 70, 90) };
   if (sg < 0) p.leg.R = foot('R', x - 0.45, 0, { yaw: 30, kneeOut: 0.2 }); else p.leg.L = foot('L', x + 0.45, 0, { yaw: 30, kneeOut: 0.2 }); return p; };
-A.fw_line = go({ m: shuf(0, 0), m1: shuf(-0.45, 1), r0: shuf(-0.9, 0), r: touch(-1.1, -1), l1: shuf(0.45, 1), l0: shuf(0.9, 0), l: touch(1.1, 1) },
+A.fw_line = goT({ m: shuf(0, 0), m1: shuf(-0.45, 1), r0: shuf(-0.9, 0), r: touch(-1.1, -1), l1: shuf(0.45, 1), l0: shuf(0.9, 0), l: touch(1.1, 1) },
   [['m', 0.18, '側併步移動，不要交叉', 'lin'], ['m1', 0.18, '', 'lin'], ['r0', 0.25, ''], ['r', 0.35, '碰到邊線'], ['r0', 0.2, '折返'], ['m1', 0.18, '', 'lin'], ['m', 0.18, '', 'lin'], ['l1', 0.18, '', 'lin'], ['l0', 0.25, ''], ['l', 0.35, '碰另一邊'], ['l0', 0.2, ''], ['l1', 0.18, '', 'lin']]);
 // 線上小碎步：前後跨線
 const qk = (zL, zR, lL, lR) => READY({ root: { pos: [0, 0.8, (zL + zR) / 2 - 0.05], pitch: 14 }, leg: { L: foot('L', 0.13, zL, { yaw: 10, pitch: -30, lift: lL }), R: foot('R', -0.13, zR, { yaw: 10, pitch: -30, lift: lR }) }, arm: { R: arm([40, 20, 0], 80, 90), L: arm([35, 18, 0], 70, 60) } });

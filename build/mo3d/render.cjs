@@ -93,7 +93,7 @@ function render(sc) {
   const cx = W / 2 + (cam.sx || 0) * W, cy = H / 2 + (cam.sy || 0) * H;
   const depth = new Float32Array(W * H).fill(1e9), id = new Int32Array(W * H).fill(-1);
   const nb = new Float32Array(W * H * 3), rb = new Float32Array(W * H * 3), wb = new Float32Array(W * H * 3);
-  const ud = new Float32Array(W * H).fill(1e9), ui = new Int32Array(W * H).fill(-1), un = new Float32Array(W * H * 3), ur = new Float32Array(W * H * 3), uw = new Float32Array(W * H * 3);
+  const ud = new Float32Array(W * H).fill(1e9), ui = new Int32Array(W * H).fill(-1), un = new Float32Array(W * H * 3), ur = new Float32Array(W * H * 3), uw = new Float32Array(W * H * 3), us = new Float32Array(W * H);
   // 道具：材質編號從 60000 起
   const extra = []; (sc.props || []).forEach((p, k) => extra.push(p));
   function rasterTri(ax, ay, az, bx, by, bz, cx_, cy_, cz, cb, dep) { /* z 是視線深度 */
@@ -118,7 +118,10 @@ function render(sc) {
   for (let t = 0; t < NT; t++) {
     const a = IDX[t * 3], b = IDX[t * 3 + 1], c = IDX[t * 3 + 2];
     const pid = VP[a];
-    if (UNDERP[pid]) { rasterTri(SX[a], SY[a], SZ[a], SX[b], SY[b], SZ[b], SX[c], SY[c], SZ[c], (k, w0, w1, w2) => { ui[k] = pid;
+    if (UNDERP[pid]) {
+      // 這塊內層三角形被骨架拉長了多少：手舉高時腋下的補皮會被拉成長條破片
+      let st = 0; for (const [m, n] of [[a, b], [b, c], [c, a]]) { const L0 = Math.hypot(POS[m * 3] - POS[n * 3], POS[m * 3 + 1] - POS[n * 3 + 1], POS[m * 3 + 2] - POS[n * 3 + 2]), L1 = Math.hypot(P[m * 3] - P[n * 3], P[m * 3 + 1] - P[n * 3 + 1], P[m * 3 + 2] - P[n * 3 + 2]); if (L0 > 1e-6) st = Math.max(st, L1 / L0); }
+      rasterTri(SX[a], SY[a], SZ[a], SX[b], SY[b], SZ[b], SX[c], SY[c], SZ[c], (k, w0, w1, w2) => { ui[k] = pid; us[k] = st;
         for (let j = 0; j < 3; j++) { un[k * 3 + j] = w0 * N[a * 3 + j] + w1 * N[b * 3 + j] + w2 * N[c * 3 + j]; ur[k * 3 + j] = w0 * POS[a * 3 + j] + w1 * POS[b * 3 + j] + w2 * POS[c * 3 + j]; uw[k * 3 + j] = w0 * P[a * 3 + j] + w1 * P[b * 3 + j] + w2 * P[c * 3 + j]; } }, ud); continue; }
     rasterTri(SX[a], SY[a], SZ[a], SX[b], SY[b], SZ[b], SX[c], SY[c], SZ[c], (k, w0, w1, w2) => {
       id[k] = pid;
@@ -133,11 +136,27 @@ function render(sc) {
   const mc = new Float32Array(W * H); for (let k = 0; k < W * H; k++) mc[k] = id[k] >= 0 ? 1 : 0;
   const mcb = blur(mc, W, H, Math.max(4, (sc.underR || 14) * H / 1200));
   // 內層的鋸齒邊：可見的內層先做一次模糊再取半，凸出去的細齒就會被削掉
-  const uc = new Float32Array(W * H); for (let k = 0; k < W * H; k++) uc[k] = ui[k] >= 0 && ud[k] < depth[k] ? 1 : 0;
+  // 身體輪廓＝肌肉加上看得到的內層；模糊再取半，只削掉凸到背景裡的細齒，不會把內層和肌肉接縫處吃掉
+  const UV = process.env.MO3D_UV || 'fix';
+  const uc = new Float32Array(W * H); for (let k = 0; k < W * H; k++) uc[k] = (ui[k] >= 0 && ud[k] < depth[k]) || (UV === 'fix' && id[k] >= 0) ? 1 : 0;
   const ucb = blur(uc, W, H, Math.max(2, (sc.underE || 9) * H / 1200));
+  const YC = +(process.env.MO3D_YC || 1.2), SC = +(process.env.MO3D_SC || 1.5);
+  // 細長破片：身體輪廓（肌肉＋內層）做一次「先縮再放」，寬度不到約 OPM 公尺的細條會消失，腰側這種大片內層不受影響
+  let opn = null;
+  if (UV === 'fix') {
+    let dmin = 1e9; for (let k = 0; k < W * H; k++) { if (id[k] >= 0 && depth[k] < dmin) dmin = depth[k]; if (ui[k] >= 0 && ud[k] < dmin) dmin = ud[k]; }
+    const rr = Math.max(1.5, +(process.env.MO3D_OPM || sc.openM || 0.05) * foc / Math.max(0.3, dmin + 0.1));
+    const sil = new Float32Array(W * H); for (let k = 0; k < W * H; k++) sil[k] = id[k] >= 0 || (ui[k] >= 0 && ud[k] < depth[k]) ? 1 : 0;
+    const er = blur(sil, W, H, rr); for (let k = 0; k < W * H; k++) er[k] = er[k] > 0.8 ? 1 : 0;
+    opn = blur(er, W, H, rr);
+  }
   for (let k = 0; k < W * H; k++) { if (ui[k] < 0 || ud[k] >= depth[k]) continue;
-    if (ucb[k] < 0.5) continue;
-    if (id[k] < 0 && mcb[k] < (sc.underT || 0.62)) continue;   // 內層只補身體輪廓裡的空隙，伸到輪廓外的破片（腋下、背側）不畫
+    if (UV !== 'old') {
+      if (ucb[k] < 0.5) continue;
+      // 輪廓外的破片只出在腋下：只對靜止姿勢高度在腋下附近的內層做這個檢查，腰側照畫
+      if (UV === 'fix') { if (id[k] < 0 && opn[k] < 0.2) continue; }
+      else if (id[k] < 0 && mcb[k] < (sc.underT || 0.62) && (UV === 'v4' || (UV === 'fixy' ? ur[k * 3 + 1] > YC : us[k] > SC))) continue;
+    }
     if (id[k] >= 0 && SUPP[id[k]] && depth[k] - ud[k] < 0.03) continue;
 
     depth[k] = ud[k]; id[k] = ui[k]; for (let j = 0; j < 3; j++) { nb[k * 3 + j] = un[k * 3 + j]; rb[k * 3 + j] = ur[k * 3 + j]; wb[k * 3 + j] = uw[k * 3 + j]; } }
@@ -262,6 +281,7 @@ function render(sc) {
         rgb = [c * 0.99, c * 0.99, c];
         if (kind === 1) rgb = [rgb[0] * 1.02, rgb[1] * 0.99, rgb[2] * 0.93];
         const reg = PREG[pi]; tint = reg ? HL[reg] : 0;
+        if (process.env.MO3D_DBG && UNDERP[pi]) rgb = [0.2, 0.4 + 0.3 * Math.min(1, (us[k] || 0) - 1), 1];
         if (tint > 0) {
           const lum = c, red = [1.0, 0.16, 0.08], pale = [1.0, 0.55, 0.45];
           const tc = tint >= 1 ? red : pale, s = tint >= 1 ? 1 : tint;
