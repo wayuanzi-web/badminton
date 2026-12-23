@@ -5,3 +5,9 @@ package-lock.json
 deploy/
 pack.py
 !test/ui/package-lock.json
+# 3D 示範產生器的大檔與中間檔
+build/mo3d/model/
+build/mo3d/cache/
+build/mo3d/joints.json
+build/mo3d/vid*/
+build/anat3d/*.json

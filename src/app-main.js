@@ -271,7 +271,7 @@ function creditsHTML() {
     '<li>健康自評的題目由本 App 撰寫，不是醫療診斷，也不是任何正式量表。</li>' +
     '<li>App 裡的建議僅供一般運動參考，不能取代醫師、物理治療師或合格教練的評估。</li>' +
     '</ul></details>' +
-    (STANDALONE ? '<p class="small legal-links"><a href="legal.html#privacy" target="_blank" rel="noopener">隱私政策</a>　<a href="legal.html#terms" target="_blank" rel="noopener">使用條款</a>　<a href="legal.html#disclaimer" target="_blank" rel="noopener">免責聲明</a></p>' : '');
+    (STANDALONE ? '<p class="small legal-links"><a href="about.html" target="_blank" rel="noopener">介紹與常見問題</a>　<a href="legal.html#privacy" target="_blank" rel="noopener">隱私政策</a>　<a href="legal.html#terms" target="_blank" rel="noopener">使用條款</a>　<a href="legal.html#disclaimer" target="_blank" rel="noopener">免責聲明</a></p>' : '');
 }
 function refreshInstall() {                                  // 設定面板開著時，安裝狀態一變就重畫
   const el = document.querySelector('dialog[open] #s-start'), d = el && el.closest('dialog');
@@ -738,6 +738,8 @@ function init() {
   let h = '';
   try { h = (window.location.hash || '').replace('#', ''); } catch (e) { h = ''; }
   if (TABS.some(t => t[0] === h)) UI.tab = h;
+  /* 網址列直接改 #log 這類分頁代碼時也切過去（站內切換用 replaceState，不會觸發這裡） */
+  window.addEventListener('hashchange', () => { const k = (window.location.hash || '').replace('#', ''); if (k !== UI.tab && TABS.some(t => t[0] === k)) go(k); });
   applyTheme();
   gameTick(true);
   render();

@@ -1,6 +1,6 @@
 /* 羽球訓練手冊：離線快取 */
 const PREFIX = 'badminton-handbook-';
-const CACHE = PREFIX + 'e6a2ad114939';
+const CACHE = PREFIX + '6462af07d17e';
 const SHELL = './';
 const FILES = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const scope = self.registration.scope;                 // 這個 App 所在的資料夾網址，結尾是 /
@@ -24,7 +24,7 @@ self.addEventListener('install', e => {
 
 /* 3D 示範影片和封面：看過就存起來，下次和離線都從這裡播（不跟著版本清掉）。
    影片播放會送分段請求（Range），從快取回應時要自己切出那一段，iPhone 才播得出來 */
-const MEDIA = 'badminton-media-v1', MEDIA_MAX = 220;
+const MEDIA = 'badminton-media-v2', MEDIA_MAX = 220;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
 const isMedia = f => /^mo3d\/[a-z0-9_]+\.(mp4|webm|jpg)$/.test(f);
 const ranged = (req, res) => {
   const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
@@ -48,7 +48,7 @@ const media = (req, file) => caches.open(MEDIA).then(c => c.match(file).then(hit
 self.addEventListener('activate', e => {
   /* 只清這個 App 自己的舊快取；同一個網域上如果還有別的 App，它們的快取不能動 */
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => (k.startsWith(PREFIX) && k !== CACHE) || (k.startsWith('badminton-media-') && k !== MEDIA)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

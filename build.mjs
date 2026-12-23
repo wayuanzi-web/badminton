@@ -92,7 +92,7 @@ const learnHead = (title, desc, url) => '<!doctype html>\n<html lang="zh-Hant-TW
   '<meta http-equiv="Content-Security-Policy" content="' + learnCsp + '">\n<meta name="referrer" content="no-referrer">\n<link rel="icon" href="' + favicon + '">\n' +
   '<link rel="stylesheet" href="style.css">\n</head>\n';
 const appBox = '<aside class="cta"><b>想照著練？</b><p>羽球訓練手冊有 12 週訓練計畫、每日課表、步法與肌力菜單、計時器和計分板。免費、不用註冊，資料只存在你的手機。</p><a class="btn" href="../">打開羽球訓練手冊</a></aside>';
-const learnNav = '<header class="lt"><a class="brand" href="../">羽球訓練手冊</a><a href="./">羽球知識</a></header>';
+const learnNav = '<header class="lt"><a class="brand" href="../">羽球訓練手冊</a><a href="../about.html">介紹</a><a href="./">羽球知識</a></header>';
 const learnFoot = '<footer class="lf"><a href="../legal.html#privacy">隱私政策</a><a href="../legal.html#terms">使用條款</a><a href="../legal.html#disclaimer">免責聲明</a></footer>';
 const learnDir = path.join(siteDir, 'learn');
 fs.mkdirSync(learnDir, { recursive: true });
@@ -108,9 +108,15 @@ const learnIndex = learnHead('羽球知識：規則、技術、步法、戰術�
   '<main><h1>羽球知識</h1><p class="lede">打羽球會用到的規則、技術、戰術、裝備和保養，整理成 ' + LEARN_PAGES.length + ' 個主題。內容都附出處。</p>\n<ul class="toc">' +
   LEARN_PAGES.map(p => '<li><a href="' + p.id + '.html"><b>' + p.n + '</b><span>' + p.sub + '</span></a></li>').join('') + '</ul>\n' + appBox + '</main>' + learnFoot + '\n' + CF_BEACON + '</body>\n</html>\n';
 fs.writeFileSync(path.join(learnDir, 'index.html'), learnIndex);
+/* 介紹頁：App 能做什麼、怎麼開始、常見問題（搜尋和分享用） */
+const aboutPage = learnHead('羽球訓練手冊：免費的羽球 12 週訓練計畫、3D 動作示範與計分板', '給一般球友的免費羽球訓練 App：12 週訓練計畫、每日課表、步法與肌力菜單、3D 動作示範、計時器和計分板。不用註冊，資料只存在你的手機。', 'about.html')
+  .replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="learn/style.css">') +
+  '<body>\n<header class="lt"><a class="brand" href="./">羽球訓練手冊</a><a href="learn/">羽球知識</a></header>' + rd('src/about.html') +
+  learnFoot.replace(/\.\.\//g, '') + '\n' + CF_BEACON + '</body>\n</html>\n';
+fs.writeFileSync(path.join(siteDir, 'about.html'), aboutPage);
 fs.writeFileSync(path.join(learnDir, 'style.css'), '/* 知識文章頁：沿用 App 的顏色、表格與圖的樣式 */\n' + rd('src/styles.css') + '\n' + rd('src/learn.css'));
 const sitemap = BASE ? '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  ['', 'learn/'].concat(LEARN_PAGES.map(p => 'learn/' + p.id + '.html'), ['legal.html']).map(u => '  <url><loc>' + BASE + u + '</loc></url>').join('\n') + '\n</urlset>\n' : '';
+  ['', 'about.html', 'learn/'].concat(LEARN_PAGES.map(p => 'learn/' + p.id + '.html'), ['legal.html']).map(u => '  <url><loc>' + BASE + u + '</loc></url>').join('\n') + '\n</urlset>\n' : '';
 if (sitemap) fs.writeFileSync(path.join(siteDir, 'sitemap.xml'), sitemap);
 
 /* 隱私政策、使用條款、免責聲明：一頁靜態網頁，不跑任何程式 */
@@ -172,7 +178,7 @@ self.addEventListener('install', e => {
 
 /* 3D 示範影片和封面：看過就存起來，下次和離線都從這裡播（不跟著版本清掉）。
    影片播放會送分段請求（Range），從快取回應時要自己切出那一段，iPhone 才播得出來 */
-const MEDIA = 'badminton-media-v1', MEDIA_MAX = 220;
+const MEDIA = 'badminton-media-v2', MEDIA_MAX = 220;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
 const isMedia = f => /^mo3d\\/[a-z0-9_]+\\.(mp4|webm|jpg)$/.test(f);
 const ranged = (req, res) => {
   const m = /^bytes=(\\d+)-(\\d*)$/.exec(req.headers.get('range') || '');
@@ -196,7 +202,7 @@ const media = (req, file) => caches.open(MEDIA).then(c => c.match(file).then(hit
 self.addEventListener('activate', e => {
   /* 只清這個 App 自己的舊快取；同一個網域上如果還有別的 App，它們的快取不能動 */
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => (k.startsWith(PREFIX) && k !== CACHE) || (k.startsWith('badminton-media-') && k !== MEDIA)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -238,7 +244,7 @@ fs.writeFileSync(path.join(siteDir, '_headers'), headers);
    所以平常是 node build.mjs --site .（圖示是固定檔案，不會動；_headers 只有 Cloudflare 會讀，留在 out/site） */
 if (dest) {
   fs.mkdirSync(dest, { recursive: true });
-  for (const f of ['index.html', 'legal.html', 'manifest.webmanifest', 'sw.js'].concat(sitemap ? ['sitemap.xml'] : [])) fs.copyFileSync(path.join(siteDir, f), path.join(dest, f));
+  for (const f of ['index.html', 'about.html', 'legal.html', 'manifest.webmanifest', 'sw.js'].concat(sitemap ? ['sitemap.xml'] : [])) fs.copyFileSync(path.join(siteDir, f), path.join(dest, f));
   fs.mkdirSync(path.join(dest, 'learn'), { recursive: true });
   for (const f of fs.readdirSync(learnDir)) fs.copyFileSync(path.join(learnDir, f), path.join(dest, 'learn', f));
   console.log('已複製到', dest);

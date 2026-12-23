@@ -46,6 +46,6 @@ w = boot('2026-12-22', st2); d = w.document; click(w, '#nav [data-tab="log"]');
 assert.ok(![...d.querySelectorAll('.chart')].some(s => /比賽勝率/.test(s.textContent)), 'no win chart under 3 matches');
 // 設定：三份文件連結
 click(w, '[data-act="settings"]');
-assert.equal(d.querySelectorAll('dialog[open] .legal-links a').length, 3);
+assert.equal(d.querySelectorAll('dialog[open] .legal-links a').length, 4);
 assert.deepEqual(errors, []);
 console.log('fix3 ok', JSON.stringify(errors));

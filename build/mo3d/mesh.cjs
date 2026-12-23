@@ -1,6 +1,6 @@
 // 組合靜止姿勢的人體網格：肌肉＋骨頭（深層不要），頭、手、腳換成皮膚，軀幹內側補一層往內推的皮膚
 const fs = require('fs'), zlib = require('zlib'), path = require('path');
-const MD = '/home/claude/work/model', R3 = '/home/claude/work/r3d';
+const MD = (process.env.BODYPARTS_MODEL || require('path').join(__dirname, 'model')), R3 = require('path').join(__dirname, '..', 'anat3d');
 const atlas = JSON.parse(fs.readFileSync(path.join(MD, 'atlas.json'), 'utf8'));
 const chunks = atlas.chunks.map(c => zlib.gunzipSync(fs.readFileSync(path.join(MD, c.gzip))));
 const P = atlas.parts;
@@ -16,7 +16,7 @@ const zoneHand = (x, y) => Math.abs(x) > 0.2 && y < 0.872;
 const zoneFoot = (x, y) => y < 0.072;
 const zone = (x, y) => zoneHead(x, y) || zoneHand(x, y) || zoneFoot(x, y);
 const inPoly = (x, y, pl) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const a = pl[i], b = pl[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-const JT = require('/home/claude/work/mo3d/joints.json');
+const JT = require(require('path').join(__dirname, 'joints.json'));
 const RECT = [[0, .905], [.05, .925], [.078, 1.0], [.085, 1.2], [.08, 1.262], [0, 1.262]];
 const ABD = [[0, .875], [.06, .895], [.12, .945], [.152, 1.02], [.165, 1.12], [.158, 1.22], [.11, 1.27], [0, 1.27]];
 const LAT = [[.03, 1.265], [.17, 1.315], [.182, 1.22], [.16, 1.08], [.135, .995], [.10, .995], [.03, 1.19]];
@@ -77,7 +77,7 @@ names[900006] = 'Torso underlayer';
 add(SKIN, 900006, 'm', (p, a, b, c) => { const [x, y, z, nz, o] = triInfo(p, a, b, c); return o && y > 0.84 && y < 1.33 && x < (y > 1.0 ? 0.172 : 0.2) && !UNDER.some(u => u[2](x, y, z, nz)); }, 0.012);
 names[900001] = 'Skin';
 console.log('verts', nv, 'tris', I.length / 3);
-const out = '/home/claude/work/mo3d/cache';
+const out = (process.env.MO3D_CACHE || require('path').join(__dirname, 'cache'));
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(out + '/pos.f32', Buffer.from(new Float32Array(V).buffer));
 fs.writeFileSync(out + '/nrm.f32', Buffer.from(new Float32Array(N).buffer));

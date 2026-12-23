@@ -1,7 +1,7 @@
 // 皮膚權重：先找最近的骨段決定屬於哪條鏈，鏈內在每個關節用平滑斜坡分配，再用體素模糊讓相鄰的肌肉一起動
 const fs = require('fs');
 const { B, IDX, CHAINS } = require('./skel.cjs');
-const C = '/home/claude/work/mo3d/cache';
+const C = (process.env.MO3D_CACHE || require('path').join(__dirname, 'cache'));
 const pos = new Float32Array(fs.readFileSync(C + '/pos.f32').buffer.slice(0));
 const nv = pos.length / 3;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

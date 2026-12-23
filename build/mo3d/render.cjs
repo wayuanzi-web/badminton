@@ -1,7 +1,7 @@
 // 離線渲染：骨架蒙皮 → 透視投影 → z-buffer → 灰白寫實著色（漫射、高光、環境遮蔽、交界暗線、肌纖維）＋地面陰影＋目標肌群上紅色
 const fs = require('fs');
 const { V, Q, B } = require('./pose.cjs');
-const C = '/home/claude/work/mo3d/cache';
+const C = (process.env.MO3D_CACHE || require('path').join(__dirname, 'cache'));
 const ld = (f, T) => new T(fs.readFileSync(C + '/' + f).buffer.slice(0));
 const POS = ld('pos.f32', Float32Array), NRM = ld('nrm.f32', Float32Array), IDX = ld('idx.u32', Uint32Array), PID = ld('pid.i32', Int32Array);
 const BI = ld('bi.u8', Uint8Array), BW = ld('bw.f32', Float32Array);
@@ -131,8 +131,13 @@ function render(sc) {
   }
   // 軀幹內層：只蓋在深層肌肉、骨頭上，或補空隙；淺層肌肉在 3 公分內就保留
   const mc = new Float32Array(W * H); for (let k = 0; k < W * H; k++) mc[k] = id[k] >= 0 ? 1 : 0;
-  const mcb = blur(mc, W, H, 7 * H / 1200);
+  const mcb = blur(mc, W, H, Math.max(4, (sc.underR || 14) * H / 1200));
+  // 內層的鋸齒邊：可見的內層先做一次模糊再取半，凸出去的細齒就會被削掉
+  const uc = new Float32Array(W * H); for (let k = 0; k < W * H; k++) uc[k] = ui[k] >= 0 && ud[k] < depth[k] ? 1 : 0;
+  const ucb = blur(uc, W, H, Math.max(2, (sc.underE || 9) * H / 1200));
   for (let k = 0; k < W * H; k++) { if (ui[k] < 0 || ud[k] >= depth[k]) continue;
+    if (ucb[k] < 0.5) continue;
+    if (id[k] < 0 && mcb[k] < (sc.underT || 0.62)) continue;   // 內層只補身體輪廓裡的空隙，伸到輪廓外的破片（腋下、背側）不畫
     if (id[k] >= 0 && SUPP[id[k]] && depth[k] - ud[k] < 0.03) continue;
 
     depth[k] = ud[k]; id[k] = ui[k]; for (let j = 0; j < 3; j++) { nb[k * 3 + j] = un[k * 3 + j]; rb[k * 3 + j] = ur[k * 3 + j]; wb[k * 3 + j] = uw[k * 3 + j]; } }
@@ -194,6 +199,7 @@ function render(sc) {
     for (const o of [1, -1, W, -W]) { const j = k + o; if (id[j] >= 0 && id[j] !== id[k] && depth[j] > depth[k] + 0.7 / pxm) { edge[k] = 1; break; } } }
   const edgeB = blur(edge, W, H, 1.0 * sc_);
   const out = new Float32Array(W * H * 3);
+  const sstepR = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const fsp = Math.max(0.0068, 3.4 / pxm);
   const Hh = V.norm(V.add(L, V.mul(f, -1)));
   const hi = sc.hi || {}; const HL = new Float32Array(256); for (const k in hi) if (REG[k]) HL[REG[k]] = hi[k];
@@ -212,7 +218,11 @@ function render(sc) {
         const fl = sc.floor || [0.86, 0.865, 0.87];
         const fade = Math.min(1, Math.max(0, (dc - 1.6) / 1.6));
         const sh = shadowAt(fx, 0, fz, 0.01, 3);
-        const fc = fl.map((c, j) => (c * (1 - 0.42 * sh)) * (1 - fade) + b[j] * fade);
+        let mk = 0;   // 地上的點位記號：實心圓點，中心是圓圈
+        if (sc.marks) for (const m of sc.marks) { const d = Math.hypot(fx - m.x, fz - m.z), R = m.r || 0.11, aa = 1.2 / pxm;
+          mk = Math.max(mk, m.ring ? Math.min(sstepR(R + aa, R - aa, d), sstepR(R - 0.035 - aa, R - 0.035 + aa, d)) : sstepR(R + aa, R - aa, d)); }
+        const fadeM = Math.min(1, Math.max(0, (dc - 2.6) / 1.4));
+        const fc = fl.map((c, j) => { const base = (c * (1 - 0.42 * sh)) * (1 - fade) + b[j] * fade; const mc = [0.62, 0.66, 0.70][j] * (1 - 0.3 * sh); return base * (1 - mk * (1 - fadeM)) + mc * mk * (1 - fadeM); });
         b = fc;
       }
       col = b;

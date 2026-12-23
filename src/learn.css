@@ -20,3 +20,18 @@ main h1 { font-size: 28px; line-height: 1.3; margin: 6px 0 4px; font-weight: 800
 .toc b { color: var(--ink); font-size: 17px; }
 .toc span { color: var(--ink-2); font-size: 14px; }
 .lf { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
+/* ---- 介紹頁 ---- */
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+.shots figure { margin: 0; }
+.shots img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.shots figcaption { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+.feat { list-style: none; padding: 0; display: grid; gap: 10px; }
+.feat li { display: grid; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.feat b { font-size: 17px; }
+.feat span { color: var(--ink-2); line-height: 1.7; }
+.feat a, .steps a, .faq a { color: var(--court-text); }
+.steps { padding-left: 1.3em; display: grid; gap: 8px; line-height: 1.7; }
+.faq dt { font-weight: 700; margin-top: 14px; }
+.faq dd { margin: 4px 0 0; color: var(--ink-2); line-height: 1.7; }
+main h2 { font-size: 21px; margin: 32px 0 10px; }
+main > p > .btn { text-decoration: none; }

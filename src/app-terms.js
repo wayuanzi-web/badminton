@@ -16,7 +16,7 @@ const TERMS = {
   '啟動步': '對手擊球的瞬間做一個小跳步，讓兩腳先準備好，往任何方向都能馬上出發。'
 };
 const TERM_RE = new RegExp('(' + Object.keys(TERMS).join('|') + ')');
-const TERM_SKIP = 'button, a, input, textarea, select, label, svg, h1, .term, .tbl thead, [contenteditable]';
+const TERM_SKIP = 'button, a, input, textarea, select, label, svg, h1, h2, h3, .term, .tbl thead, [contenteditable]';
 function markTerms(root) {
   const seen = {}, walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: n => (n.nodeValue && TERM_RE.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest(TERM_SKIP)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP)

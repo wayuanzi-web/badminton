@@ -1,6 +1,6 @@
 // 每個動作代碼 → 用哪一段動畫；肌肉上色依 App 的 ANAT 資料
 const fs = require('fs'), vm = require('vm');
-const SRC = '/home/claude/badminton/src/';
+const SRC = (process.env.BMT_SRC || require('path').join(__dirname, '..', '..', 'src')) + '/';
 const ctx = {}; vm.createContext(ctx);
 for (const f of ['data-ex.js', 'data-anat.js']) vm.runInContext(fs.readFileSync(SRC + f, 'utf8').replace(/^const /gm, 'var '), ctx);
 const m3 = fs.readFileSync(SRC + 'data-anat3d.js', 'utf8'); const mapSrc = m3.slice(m3.indexOf('const ANAT3D_MAP'));

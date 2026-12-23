@@ -8,7 +8,19 @@ BodyParts3D, © The Database Center for Life Science, CC BY 4.0
 （https://creativecommons.org/licenses/by/4.0/，資料：https://dbarchive.biosciencedbc.jp/en/bodyparts3d/）
 經 Human Atlas 與 Dagno 整理成 npm 套件 `@dagno/anatomy-model` 0.1.2。
 模型檔很大（約 34MB），沒有放進 repo：用 `npm pack @dagno/anatomy-model@0.1.2` 下載後解開，
-把 `package/model` 放到 `mesh.cjs`、`joints.cjs` 裡寫的 `MD` 路徑。只讀資料檔，不執行套件裡的程式。
+把 `package/model` 放到這個資料夾的 `model/`（或用環境變數 `BODYPARTS_MODEL` 指定位置）。只讀資料檔，不執行套件裡的程式。
+
+## 需要的工具
+
+- Node.js 20 以上（只用內建模組，不用另外安裝套件）
+- ffmpeg，要有 libx264 和 libvpx-vp9（輸出 mp4、webm）
+- `build/anat3d/select.py` 先跑一次，產生 `select.json`（Python 3、numpy、Pillow）
+
+## 路徑
+
+所有路徑都相對於這個資料夾，不寫死在程式裡：
+`model/`（人體資料，可用 `BODYPARTS_MODEL` 改）、`cache/`（mesh、權重，可用 `MO3D_CACHE` 改）、
+`../anat3d/select.json`、App 原始碼 `../../src/`（可用 `BMT_SRC` 改）。`model/`、`cache/`、影片輸出都不進 repo。
 
 ## 流程
 
@@ -18,6 +30,8 @@ BodyParts3D, © The Database Center for Life Science, CC BY 4.0
 4. `pose.cjs`：姿勢 → 每根骨頭的旋轉（手、腳可以用目標位置反解；肩胛會跟著手臂抬起）。
 5. `acts1.cjs`～`acts3.cjs`：每個動作的關鍵姿勢、秒數和提示字。
 6. `render.cjs`：蒙皮、透視投影、z-buffer，著色和肌肉位置圖一樣（漫射、高光、環境遮蔽、交界暗線、肌纖維），加上地面陰影和目標肌群的紅色。
+   - 內層（補背闊肌、腹直肌的那層皮膚）只畫在身體輪廓裡面，邊緣先模糊再取半，手舉高時腋下、背側不會露出鋸齒破片。
+   - 步法和場上擊球（`acts3.cjs` 的 `go()`）用跟拍：鏡頭跟著骨盆平滑移動，距離逐段計算，平常人放大、跳起揮拍時拉遠；步法地上標出中心和六個點。
 7. `node runall.cjs <第幾個> <共幾個>`：分成幾個程序一起渲染，每個動作輸出 mp4、webm 和封面 jpg。
 8. `node gen_js.cjs`：產生 `src/data-mo3d.js`（影片長度、提示字時間）。
 

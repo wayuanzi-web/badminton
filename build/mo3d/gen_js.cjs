@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm');
 const { jobs, acts } = require('./all.cjs');
 const { total } = require('./anim.cjs');
-const SRC = '/home/claude/badminton/src/';
+const SRC = (process.env.BMT_SRC || require('path').join(__dirname, '..', '..', 'src')) + '/';
 const ctx = {}; vm.createContext(ctx);
 for (const f of ['data-ex.js', 'data-motion.js']) vm.runInContext(fs.readFileSync(SRC + f, 'utf8').replace(/^const /gm, 'var '), ctx);
 const TEMPO = { tc_clear: '轉身、引拍、最高點擊球、收拍', tc_smash: '最高點前方擊球，往下壓', tc_dropshot: '準備和高遠球一樣，擊球時放慢', tc_net: '跨步到位，輕托', tc_lift: '跨步到位，由下往上挑',

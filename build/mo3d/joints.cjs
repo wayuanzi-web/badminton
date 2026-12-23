@@ -1,6 +1,6 @@
 // 由骨頭網格估計關節中心（靜止姿勢，公尺；+x 是身體左側、+y 上、+z 前）
 const fs = require('fs'), zlib = require('zlib'), path = require('path');
-const MD = '/home/claude/work/model';
+const MD = (process.env.BODYPARTS_MODEL || require('path').join(__dirname, 'model'));
 const atlas = JSON.parse(fs.readFileSync(path.join(MD, 'atlas.json'), 'utf8'));
 const chunks = atlas.chunks.map(c => zlib.gunzipSync(fs.readFileSync(path.join(MD, c.gzip))));
 const P = atlas.parts;

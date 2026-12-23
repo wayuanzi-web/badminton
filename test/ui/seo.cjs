@@ -6,7 +6,7 @@ const dir = path.join(root, 'learn');
 const pages = fs.readdirSync(dir).filter(f => f.endsWith('.html'));
 assert.ok(pages.length >= 17, 'pages ' + pages.length);
 const sm = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
-for (const f of pages) {
+for (const f of pages.concat(['../about.html'])) {
   const html = fs.readFileSync(path.join(dir, f), 'utf8'), d = new JSDOM(html).window.document;
   assert.ok(d.querySelector('h1') && d.title.includes('羽球'), f + ' title');
   const desc = d.querySelector('meta[name="description"]').content;
@@ -16,11 +16,12 @@ for (const f of pages) {
   const scripts = [...d.querySelectorAll('script')];
   assert.ok(scripts.every(s => /cloudflareinsights/.test(s.src)), f + ' only analytics script');
   assert.ok(!/data-act=/.test(html), f + ' no app buttons');
-  assert.ok(d.querySelector('a[href="../"]'), f + ' links back to app');
+  assert.ok(d.querySelector('a[href="../"]') || d.querySelector('a[href="./"]'), f + ' links back to app');
   for (const a of d.querySelectorAll('a[href]')) {
     const h = a.getAttribute('href');
     if (/^(https?:)?\/\//.test(h) || h.startsWith('#')) continue;
-    const target = path.resolve(dir, h.split('#')[0] || f);
+    const base = path.dirname(path.join(dir, f));
+    const target = path.resolve(base, h.split('#')[0] || path.basename(f));
     const file = h.endsWith('/') ? path.join(target, 'index.html') : target;
     assert.ok(fs.existsSync(file), f + ' broken link ' + h);
   }
