@@ -46,7 +46,12 @@ const AX = new Float32Array(pidList.length * 12);
 }
 const SUPER = /pectoralis major|external oblique|serratus anterior|deltoid|trapezius|teres major|infraspinatus|teres minor|gluteus|triceps|biceps|brachi|carpi|digit|pollicis|anconeus|pronator|supinator|tensor fasciae|palmaris|Skin|ear|vastus|rectus femoris|sartorius|gracilis|adductor|semitend|semimem|iliotibial|latissimus/i;
 const SUPP = new Uint8Array(pidList.length + 8), UNDERP = new Uint8Array(pidList.length + 8);
-pidList.forEach((p, i) => { const nm = (partInfo[p] || {}).name || ''; SUPP[i] = SUPER.test(nm) && p < 900002 ? 1 : 0; if (p >= 900002 && p <= 900006) { SUPP[i] = 0; UNDERP[i] = 1; } if (p === 900001) SUPP[i] = 1; });
+// 前鋸肌在手舉高時會被拉成一片片鋸齒，讓皮膚層蓋住（MO3D_SERR=1 可看原本的樣子）
+const XA = +(process.env.MO3D_XA || 0.15), YA = +(process.env.MO3D_YA || 1.04), PXC = !process.env.MO3D_TRICLIP;
+const UNI = !process.env.MO3D_NOUNI;   // 補皮各塊之間不畫輪廓線、不畫肌纖維，看起來是同一層皮
+const DEEPER = process.env.MO3D_SERR ? /^$/ : /serratus anterior/i;
+const SOFT = new Uint8Array(pidList.length), SOFTX = new Uint8Array(pidList.length + 8); pidList.forEach((p, i) => { if (/serratus anterior/i.test((partInfo[p] || {}).name || '')) SOFTX[i] = 1; }); const SOFTRE = process.env.MO3D_SOFT ? /serratus anterior/i : /^$/; pidList.forEach((p, i) => { if (SOFTRE.test((partInfo[p] || {}).name || '')) SOFT[i] = 1; });
+pidList.forEach((p, i) => { const nm = (partInfo[p] || {}).name || ''; SUPP[i] = SUPER.test(nm) && !DEEPER.test(nm) && p < 900002 ? 1 : 0; if (p >= 900002 && p <= 900006) { SUPP[i] = 0; UNDERP[i] = 1; } if (p === 900001) SUPP[i] = 1; });
 const PR = new Float32Array(pidList.length); pidList.forEach((p, i) => PR[i] = partInfo['_r' + i]);
 
 function skin(G) {
@@ -93,7 +98,7 @@ function render(sc) {
   const cx = W / 2 + (cam.sx || 0) * W, cy = H / 2 + (cam.sy || 0) * H;
   const depth = new Float32Array(W * H).fill(1e9), id = new Int32Array(W * H).fill(-1);
   const nb = new Float32Array(W * H * 3), rb = new Float32Array(W * H * 3), wb = new Float32Array(W * H * 3);
-  const ud = new Float32Array(W * H).fill(1e9), ui = new Int32Array(W * H).fill(-1), un = new Float32Array(W * H * 3), ur = new Float32Array(W * H * 3), uw = new Float32Array(W * H * 3), us = new Float32Array(W * H);
+  const FILL = new Uint8Array(W * H); const ud = new Float32Array(W * H).fill(1e9), ui = new Int32Array(W * H).fill(-1), un = new Float32Array(W * H * 3), ur = new Float32Array(W * H * 3), uw = new Float32Array(W * H * 3), us = new Float32Array(W * H);
   // 道具：材質編號從 60000 起
   const extra = []; (sc.props || []).forEach((p, k) => extra.push(p));
   function rasterTri(ax, ay, az, bx, by, bz, cx_, cy_, cz, cb, dep) { /* z 是視線深度 */
@@ -119,6 +124,8 @@ function render(sc) {
     const a = IDX[t * 3], b = IDX[t * 3 + 1], c = IDX[t * 3 + 2];
     const pid = VP[a];
     if (UNDERP[pid]) {
+      // 腋下皮膚皺摺：靜止姿勢時被手臂蓋住、離身體中線較遠的那一片外層皮，手一舉高就變成白色鋸齒破片，不畫
+      if (XA > 0 && !PXC) { const cxr = Math.abs(POS[a * 3] + POS[b * 3] + POS[c * 3]) / 3, cyr = (POS[a * 3 + 1] + POS[b * 3 + 1] + POS[c * 3 + 1]) / 3; if (cyr > YA && cxr > XA) continue; }
       // 這塊內層三角形被骨架拉長了多少：手舉高時腋下的補皮會被拉成長條破片
       let st = 0; for (const [m, n] of [[a, b], [b, c], [c, a]]) { const L0 = Math.hypot(POS[m * 3] - POS[n * 3], POS[m * 3 + 1] - POS[n * 3 + 1], POS[m * 3 + 2] - POS[n * 3 + 2]), L1 = Math.hypot(P[m * 3] - P[n * 3], P[m * 3 + 1] - P[n * 3 + 1], P[m * 3 + 2] - P[n * 3 + 2]); if (L0 > 1e-6) st = Math.max(st, L1 / L0); }
       rasterTri(SX[a], SY[a], SZ[a], SX[b], SY[b], SZ[b], SX[c], SY[c], SZ[c], (k, w0, w1, w2) => { ui[k] = pid; us[k] = st;
@@ -150,7 +157,20 @@ function render(sc) {
     const er = blur(sil, W, H, rr); for (let k = 0; k < W * H; k++) er[k] = er[k] > 0.8 ? 1 : 0;
     opn = blur(er, W, H, rr);
   }
+  const uAny = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) uAny[k] = ui[k] >= 0 ? 1 : 0;   // 切之前的皮膚輪廓
+  // 腋下外層皺摺：用每個像素的靜止位置切，邊緣是平滑曲線而不是三角形鋸齒
+  if (XA > 0 && PXC) for (let k = 0; k < W * H; k++) { if (ui[k] < 0) continue; const ax = Math.abs(ur[k * 3]), ay = ur[k * 3 + 1]; if ((ay > YA && ax > XA - 0.01 * Math.min(1, (ay - YA) / 0.06)) || (ay > 1.24 && ax > 0.11 && ur[k * 3 + 2] < -0.06)) { ui[k] = -1; ud[k] = 1e9; } }
+  const drawU = new Uint8Array(W * H);
+  for (let pass = 0; pass < 2; pass++) {
+  let ub2 = null;
+  if (pass === 1) { if (UV !== 'fix' || process.env.MO3D_NOEDGESM) break;
+    // 皮膚層蓋在肌肉上的那條邊：模糊再取半，三角形的鋸齒變成圓滑的弧線
+    let dmin = 1e9; for (let k = 0; k < W * H; k++) if (drawU[k] && ud[k] < dmin) dmin = ud[k];
+    const r2 = Math.max(1.5, +(process.env.MO3D_ESM || 0.015) * foc / Math.max(0.3, dmin + 0.1));
+    const t = new Float32Array(W * H); for (let k = 0; k < W * H; k++) t[k] = drawU[k] || (id[k] < 0 && false) ? 1 : 0; ub2 = blur(t, W, H, r2); }
   for (let k = 0; k < W * H; k++) { if (ui[k] < 0 || ud[k] >= depth[k]) continue;
+    if (pass === 1) { if (!drawU[k]) continue; if (id[k] >= 0 && ub2[k] < 0.5 && pidList[ui[k]] !== 900002 && Math.abs(ur[k * 3]) > 0.06) continue; }
+    else {
     if (UV !== 'old') {
       if (ucb[k] < 0.5) continue;
       // 輪廓外的破片只出在腋下：只對靜止姿勢高度在腋下附近的內層做這個檢查，腰側照畫
@@ -158,8 +178,41 @@ function render(sc) {
       else if (id[k] < 0 && mcb[k] < (sc.underT || 0.62) && (UV === 'v4' || (UV === 'fixy' ? ur[k * 3 + 1] > YC : us[k] > SC))) continue;
     }
     if (id[k] >= 0 && SUPP[id[k]] && depth[k] - ud[k] < 0.03) continue;
+    drawU[k] = 1; if (UV === 'fix' && !process.env.MO3D_NOEDGESM) continue; }
 
     depth[k] = ud[k]; id[k] = ui[k]; for (let j = 0; j < 3; j++) { nb[k * 3 + j] = un[k * 3 + j]; rb[k * 3 + j] = ur[k * 3 + j]; wb[k * 3 + j] = uw[k * 3 + j]; } }
+  }
+  // 合併後再清一次：身體輪廓先縮再放，凸出去的細條如果是補皮或前鋸肌，就不畫（手臂、手指不受影響）
+  if (UV === 'fix' && !process.env.MO3D_NOPOST) {
+    let dmin = 1e9; for (let k = 0; k < W * H; k++) if (id[k] >= 0 && depth[k] < dmin) dmin = depth[k];
+    const rr = Math.max(1.5, +(process.env.MO3D_OPM2 || 0.03) * foc / Math.max(0.3, dmin + 0.1));
+    const sil = new Float32Array(W * H); for (let k = 0; k < W * H; k++) sil[k] = id[k] >= 0 ? 1 : 0;
+    const er = blur(sil, W, H, rr); for (let k = 0; k < W * H; k++) er[k] = er[k] > 0.85 ? 1 : 0;
+    const op2 = blur(er, W, H, rr * 1.15);
+    for (let k = 0; k < W * H; k++) if (id[k] >= 0 && (UNDERP[id[k]] || SOFTX[id[k]]) && op2[k] < 0.12) { id[k] = -1; depth[k] = 1e9; }
+    // 前鋸肌伸出皮膚輪廓外的尖齒不畫
+    if (process.env.MO3D_SERRCUT) { const ua = blur(Float32Array.from(uAny), W, H, Math.max(1.5, rr * 0.4)); for (let k = 0; k < W * H; k++) if (id[k] >= 0 && SOFTX[id[k]] && ua[k] < 0.5) { id[k] = -1; depth[k] = 1e9; } }
+    // 前鋸肌一齒一齒之間的縫（露出肋骨、肋間肌）用旁邊的皮膚和前鋸肌補起來，看起來是連續的一片
+    if (!process.env.MO3D_NOCLOSE) {
+      const rc = Math.max(1.5, +(process.env.MO3D_CLM || 0.05) * foc / Math.max(0.3, dmin + 0.1));
+      const M = new Float32Array(W * H); for (let k = 0; k < W * H; k++) M[k] = id[k] >= 0 && (UNDERP[id[k]] || (process.env.MO3D_MSERR && SOFTX[id[k]])) ? 1 : 0;
+      const Mb = blur(M, W, H, rc);
+      // 補的表面用旁邊皮膚層的深度和法向量（有皮膚就只看皮膚），接縫才不會有一圈陰影
+      const MU = new Float32Array(W * H); for (let k = 0; k < W * H; k++) MU[k] = id[k] >= 0 && UNDERP[id[k]] ? 1 : 0;
+      const MUb = blur(MU, W, H, rc * 1.6);
+      const src = k => MUb[k] > 0.08 ? MU[k] : M[k];
+      const SW = new Float32Array(W * H); for (let k = 0; k < W * H; k++) SW[k] = MU[k];
+      const SWb = MUb;
+      const acc = [0, 1, 2, 3].map(j => { const t = new Float32Array(W * H); for (let k = 0; k < W * H; k++) if (MU[k]) t[k] = j < 3 ? nb[k * 3 + j] : depth[k]; return blur(t, W, H, rc * 1.6); });
+      const racc = [0, 1, 2].map(j => { const t = new Float32Array(W * H); for (let k = 0; k < W * H; k++) if (MU[k]) t[k] = rb[k * 3 + j]; return blur(t, W, H, rc * 1.6); });
+      const wacc = [0, 1, 2].map(j => { const t = new Float32Array(W * H); for (let k = 0; k < W * H; k++) if (MU[k]) t[k] = wb[k * 3 + j]; return blur(t, W, H, rc * 1.6); });
+      let sid = pidList.indexOf(900006);
+      for (let k = 0; k < W * H; k++) { if (M[k] || id[k] < 0 || Mb[k] < +(process.env.MO3D_CLT || 0.5) || UNDERP[id[k]] || SUPP[id[k]] || Math.abs(rb[k * 3]) < 0.07) continue;
+        if (SWb[k] < 0.05) continue; const d = acc[3][k] / SWb[k]; if (d > depth[k] + 0.004) continue;   // 只補在後面的縫，不蓋前面的東西
+        id[k] = sid; FILL[k] = 1; depth[k] = d; const nn = [acc[0][k], acc[1][k], acc[2][k]], l = Math.hypot(...nn) || 1;
+        for (let j = 0; j < 3; j++) { nb[k * 3 + j] = nn[j] / l; rb[k * 3 + j] = racc[j][k] / SWb[k]; wb[k * 3 + j] = wacc[j][k] / SWb[k]; } }
+    }
+  }
   // 道具
   const PROP0 = 60000;
   extra.forEach((pr, pi) => {
@@ -215,8 +268,9 @@ function render(sc) {
   }
   const edge = new Float32Array(W * H);
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; if (id[k] < 0) continue;
-    for (const o of [1, -1, W, -W]) { const j = k + o; if (id[j] >= 0 && id[j] !== id[k] && depth[j] > depth[k] + 0.7 / pxm) { edge[k] = 1; break; } } }
+    for (const o of [1, -1, W, -W]) { const j = k + o; if (id[j] >= 0 && id[j] !== id[k] && !FILL[j] && !FILL[k] && !(UNI && (UNDERP[id[j]] || SOFT[id[j]]) && (UNDERP[id[k]] || SOFT[id[k]])) && depth[j] > depth[k] + 0.7 / pxm) { edge[k] = 1; break; } } }
   const edgeB = blur(edge, W, H, 1.0 * sc_);
+  if (sc.idOut) sc.idOut.push({ id: Int32Array.from(id), depth: Float32Array.from(depth), nb: Float32Array.from(nb), rb: Float32Array.from(rb), W, H, name: k => k < 0 ? 'bg' : k >= 60000 ? 'prop' : ((partInfo[pidList[k]] || {}).name || '?') + ' [' + pidList[k] + ' ' + ((partInfo[pidList[k]] || {}).kind || '') + ']' });
   const out = new Float32Array(W * H * 3);
   const sstepR = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const fsp = Math.max(0.0068, 3.4 / pxm);
@@ -269,7 +323,7 @@ function render(sc) {
         const rx = rb[k * 3], ry = rb[k * 3 + 1], rz = rb[k * 3 + 2];
         if (pidList[pi] === 900002) { let g = 0; for (const yl of [1.185, 1.105, 1.02]) { const wv = yl + 0.004 * Math.sin(Math.abs(rx) * 90); g = Math.max(g, Math.exp(-(((ry - wv) * 684 / 2.6) ** 2))); } g = Math.max(g, Math.exp(-((rx * 684 / 2.2) ** 2))); a = Math.min(0.95, a + 0.55 * g); }
         c = albedo * (0.2 + 0.68 * lam * (1 - 0.75 * shd) + 0.14 * fill) * (1 - 0.72 * a) + 0.13 * spec * (1 - shd);
-        if (kind === 0 && pidList[pi] !== 900006) { // 肌纖維
+        if (kind === 0 && pidList[pi] !== 900006 && !SOFT[pi] && !(UNI && UNDERP[pi] && pidList[pi] !== 900002)) { // 肌纖維
           const o = pi * 12, qx = rx - AX[o], qy = ry - AX[o + 1], qz = rz - AX[o + 2];
           const along = qx * AX[o + 3] + qy * AX[o + 4] + qz * AX[o + 5];
           const ang = Math.atan2(qx * AX[o + 9] + qy * AX[o + 10] + qz * AX[o + 11], qx * AX[o + 6] + qy * AX[o + 7] + qz * AX[o + 8]);
@@ -281,6 +335,7 @@ function render(sc) {
         rgb = [c * 0.99, c * 0.99, c];
         if (kind === 1) rgb = [rgb[0] * 1.02, rgb[1] * 0.99, rgb[2] * 0.93];
         const reg = PREG[pi]; tint = reg ? HL[reg] : 0;
+        if (process.env.MO3D_DBG2) { if (edge[k]) rgb = [1, 0, 0]; else if (FILL[k]) rgb = [0, 0.8, 0]; else if (UNDERP[pi]) rgb = [0.3, 0.5, 1]; }
         if (process.env.MO3D_DBG && UNDERP[pi]) rgb = [0.2, 0.4 + 0.3 * Math.min(1, (us[k] || 0) - 1), 1];
         if (tint > 0) {
           const lum = c, red = [1.0, 0.16, 0.08], pale = [1.0, 0.55, 0.45];
