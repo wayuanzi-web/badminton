@@ -1,7 +1,7 @@
 // 在 3D 裡把每塊肌肉轉成距離場，依部位加厚，再用平滑聯集合成一個連續的身體；輸出正、背面的深度、法向量、部位
 // node fuse3d.cjs <out dir>
 const fs = require('fs'), zlib = require('zlib'), path = require('path');
-const MD = process.env.MD || '/tmp/bp3d_dl/x/package/model', R3 = process.env.R3 || __dirname, OUT = process.argv[2] || 'out';
+const MD = '/tmp/bp3d_dl/x/package/model', R3 = '/home/claude/work/r3d', OUT = process.argv[2] || 'out';
 fs.mkdirSync(OUT, { recursive: true });
 const atlas = JSON.parse(fs.readFileSync(path.join(MD, 'atlas.json'), 'utf8'));
 const chunks = atlas.chunks.map(c => zlib.gunzipSync(fs.readFileSync(path.join(MD, c.gzip))));
@@ -137,9 +137,12 @@ for (const s of sel) {
   if (only && !only.test(p.name)) continue;
   if (p.bounds && p.bounds.max && p.bounds.max[1] < ylo) continue;
   const m = mesh(s.i); const vox = voxelize(m); const isB = s.k === 'b';
-  const infl = isB ? (/sternum|xiphoid|manubrium|costal cartilage|rib|vertebra|sacrum|coccyx|hip bone|ilium|intervertebral|hyoid|thyroid|cricoid/i.test(p.name) ? -0.003 : 0) : inflOf(p.name);
+  const infl = isB ? (process.env.V7 !== '0' && /sacrum|coccyx/i.test(p.name) ? -0.008 : /sternum|xiphoid|manubrium|costal cartilage|rib|vertebra|sacrum|coccyx|hip bone|ilium|intervertebral|hyoid|thyroid|cricoid/i.test(p.name) ? -0.003 : 0) : inflOf(p.name);
   const sd = sdfOf(vox, Math.ceil((0.012 + infl) / h)); if (!sd) continue;
   if (/trapezius|rhomboid|infraspinatus|levator scapulae|splenius/i.test(p.name)) blur3(sd.s, sd.W, sd.H, sd.D, 4);
+  // 第七版：臀部、大腿後側、前臂表面另外抹平（原本有一片片稜角、小凹洞）
+  if (process.env.V7 !== '0' && /gluteus maximus|gluteus medius|biceps femoris|semitendinosus|semimembranosus/i.test(p.name)) blur3(sd.s, sd.W, sd.H, sd.D, 5);
+  if (process.env.V7 !== '0' && /brachioradialis|carpi|digitorum|pollicis|anconeus|palmaris/i.test(p.name)) blur3(sd.s, sd.W, sd.H, sd.D, 3);
   const lab = parts.length; parts.push({ id: s.id != null ? s.id : s.i, name: p.name, k: s.k });
   merge(sd, lab, infl, isB ? 0.0015 : 0.004);
   if (++done % 50 === 0) console.log(done, ((Date.now() - t0) / 1000).toFixed(0) + 's');
@@ -187,6 +190,9 @@ shellPart('Latissimus dorsi (patch)', 900003, (x, y, z) => { if (z >= 0.02) retu
 // 喉部：氣管、甲狀腺那一帶模型是空的，用皮膚往內縮 3mm 的形體補起來（算皮膚，不上色）
 shellPart('Throat (patch)', 900001, (x, y, z) => { if (z <= 0.0 || y < 1.36 || y > 1.53) return null; return taper(0.05 - Math.abs(x), 0.03, 0.003, 0.012); }, 0.0, 0.006);
 shellPart('Thoracolumbar fascia (patch)', 900004, (x, y, z) => { if (z >= 0) return null; return taper(polyDist(Math.abs(x), y, FAS), 0.02, 0.003, 0.008); }, 0.0, 0.006);
+// 第七版：薦骨、尾骨那一塊（臀溝上方）用皮膚內縮的形體蓋起來，不再露出骨頭和小洞
+const SAC = [[0, 0.975], [0.035, 0.97], [0.04, 0.935], [0.026, 0.895], [0.008, 0.872], [0, 0.867]];
+if (process.env.V7 !== '0') shellPart('Sacral fascia (patch)', 900004, (x, y, z) => { if (z >= 0) return null; return taper(polyDist(Math.abs(x), y, SAC), 0.015, 0.006, 0.010); }, 0.0, 0.006);
 // 頭、手、腳：皮膚
 {
   const { s, gx0, gy0, gz0, W, H, D } = sks; const occ = new Uint8Array(W * H * D);
@@ -221,6 +227,28 @@ for (const s2 of sel) { if (s2.k !== 's') continue; const p2 = P[s2.i]; if (p2.n
   const bl = Float32Array.from(sub); blur3(bl, NX, Hs, NZ, passes);
   for (let z = 0; z < NZ; z++) for (let y = 0; y < Hs; y++) { const yy = Y0 + (y + y0 + .5) * h; const wgt = Math.max(0, Math.min(1, (yy - 1.32) / 0.08));
     for (let x = 0; x < NX; x++) { const k = idx(x, y + y0, z), b = bl[(z * Hs + y) * NX + x] + 0.0006; if (b < G[k]) G[k] = G[k] * (1 - wgt) + b * wgt; } }
+}
+// 第七版：局部抹平。mode 'min' 只填凹處；'blend' 同時磨掉凸起的稜角
+function regionSmooth(yLo, yHi, wfn, passes, mode, off) {
+  const y0 = Math.max(0, Math.floor((yLo - Y0) / h)), y1 = Math.min(NY - 1, Math.ceil((yHi - Y0) / h));
+  const Hs = y1 - y0 + 1, sub = new Float32Array(NX * Hs * NZ);
+  for (let z = 0; z < NZ; z++) for (let y = 0; y < Hs; y++) for (let x = 0; x < NX; x++) sub[(z * Hs + y) * NX + x] = G[idx(x, y + y0, z)];
+  const bl = Float32Array.from(sub); blur3(bl, NX, Hs, NZ, passes);
+  for (let z = 0; z < NZ; z++) for (let y = 0; y < Hs; y++) for (let x = 0; x < NX; x++) {
+    const xx = X0 + (x + .5) * h, yy = Y0 + (y + y0 + .5) * h, zz = Z0 + (z + .5) * h; const w = wfn(xx, yy, zz); if (w <= 0) continue;
+    const k = idx(x, y + y0, z), b = bl[(z * Hs + y) * NX + x] + off;
+    if (mode === 'min') { if (b < G[k]) G[k] = G[k] * (1 - w) + b * w; } else G[k] = G[k] * (1 - w) + b * w;
+  }
+}
+const ramp = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+if (process.env.V7 !== '0') {
+  // 後腦：皮膚網格後面有缺口，留下一道橫的台階
+  regionSmooth(1.48, 1.76, (x, y, z) => ramp(y, 1.50, 1.56) * ramp(-z, -0.005, 0.02), 40, 'min', 0.0005);
+  regionSmooth(1.48, 1.76, (x, y, z) => 0.85 * ramp(y, 1.52, 1.58) * ramp(-z, 0.0, 0.03), 16, 'blend', 0.0);
+  // 臀部：表面一片片的稜角
+  regionSmooth(0.74, 1.00, (x, y, z) => 0.85 * ramp(-z, -0.01, 0.03) * Math.min(ramp(y, 0.75, 0.79), ramp(0.99 - y, 0, 0.03)) * ramp(0.2 - Math.abs(x), 0, 0.03), 8, 'blend', 0.0);
+  // 前臂（手肘到手腕）：小凹洞
+  regionSmooth(0.82, 1.12, (x, y, z) => ramp(Math.abs(x), 0.15, 0.17) * Math.min(ramp(y, 0.835, 0.85), ramp(1.11 - y, 0, 0.02)), 9, 'min', 0.0003);
 }
 console.log('all', ((Date.now() - t0) / 1000).toFixed(0) + 's');
 fs.writeFileSync(path.join(OUT, 'G.f32'), Buffer.from(G.buffer));

@@ -13,14 +13,8 @@ for v in ('f', 'b'):
         if k < 0: continue
         r = RG.vis_of(SH.NAME.get(int(k), ''))
         if r: vis[i == k] = r
-    deep = np.zeros((H, W), np.uint8)
-    for di, (dname, rx) in enumerate(RG.DEEP):
-        if (dname == 'iliopsoas_d') != (v == 'f'): continue
-        ids = [k for k, s in SH.sel.items() if re.search(rx, SH.NAME.get(k, ''), re.I)]
-        json.dump([SH.sel[k] for k in ids], open('dselect.json', 'w'))
-        subprocess.run(['node', 'raster.cjs', M, '.', str(H), 'd'], check=True, capture_output=True)
-        di_ = np.fromfile('d' + v + '_id.i32', np.int32).reshape(H, W)
-        deep[(di_ >= 0) & (deep == 0)] = di + 1
+    # 第七版：深層標籤跟 3D 重建無關（直接光柵化原始模型），沿用第六版
+    deep = np.asarray(Image.open('/home/claude/work/r3d4/full4/out_' + v + '_lab.png'))[..., 1].copy()
     # 豎脊肌只標下背（胸椎中段以下），上背被斜方肌蓋住的部分不標
     yrow = SH.Y1 - (np.arange(H)[:, None] + .5) / SH.S
     hi = (yrow > 1.29) * np.ones((1, W), bool)

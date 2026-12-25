@@ -6,6 +6,11 @@ def load(v):
     d = np.fromfile(v + '_depth.f32', np.float32).reshape(H, W)
     i = np.fromfile(v + '_id.i32', np.int32).reshape(H, W)
     n = np.fromfile(v + '_nrm.f32', np.float32).reshape(H, W, 3)
+    # 第七版：斜方肌上緣在後頸露出皮膚外的小島（後腦兩側像耳朵的輪廓），一律算皮膚
+    yrow = m['Y1'] - (np.arange(H)[:, None] + .5) / m['S']
+    import shade as _SH
+    musc = [k for k in np.unique(i) if 0 <= k < 900000 and _SH.KIND.get(int(k), 'm') == 'm']
+    i = np.where((yrow > 1.535) & np.isin(i, musc), 900001, i)
     return d, i, n
 def shade4(v, opt=None):
     o = dict(wrap=0.15, gamma=1.6, ao_s=0.3, ao_m=0.4, ao_w=0.25, spec=0.16, sp=18, rim=0.10, white=0.7, groove=0.35, fib=0.03, tendon=0.8)
@@ -21,10 +26,10 @@ def shade4(v, opt=None):
     n = np.where(pit[..., None], np.stack([blur(n[..., k] * ok, 2 * r) for k in range(3)], 2) / ws[..., None], n)
     d = np.where(pit, blur(np.where(cov & ~pit, d, 0), 2 * r) / ws, d)
     n = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
-    L = np.array([-0.5 if v == 'f' else 0.5, 0.7, 0.55]); L /= np.linalg.norm(L)
+    L = np.array([-0.5 if v == 'f' else o.get('lxb', 0.0), 0.7, 0.55]); L /= np.linalg.norm(L)
     nl = (n * L).sum(2)
     lam = np.clip((nl + o['wrap']) / (1 + o['wrap']), 0, 1) ** o['gamma']
-    fill = np.clip((n * np.array([0.35 if v == 'f' else -0.35, -0.15, 1.0])).sum(2), 0, 1)
+    fill = np.clip((n * np.array([0.35 if v == 'f' else -0.7 * o.get('lxb', 0.0), -0.15, 1.0])).sum(2), 0, 1)
     Hh = L + np.array([0, 0, 1.0]); Hh /= np.linalg.norm(Hh)
     spec = np.clip((n * Hh).sum(2), 0, 1) ** o['sp']
     rim = (1 - np.clip(n[..., 2], 0, 1)) ** 3
