@@ -14,7 +14,7 @@ for v in ('f', 'b'):
         r = RG.vis_of(SH.NAME.get(int(k), ''))
         if r: vis[i == k] = r
     # 第七版：深層標籤跟 3D 重建無關（直接光柵化原始模型），沿用第六版
-    deep = np.asarray(Image.open('/home/claude/work/r3d4/full4/out_' + v + '_lab.png'))[..., 1].copy()
+    deep = np.asarray(Image.open('../r3d4/full4/out_' + v + '_lab.png'))[..., 1].copy()
     # 豎脊肌只標下背（胸椎中段以下），上背被斜方肌蓋住的部分不標
     yrow = SH.Y1 - (np.arange(H)[:, None] + .5) / SH.S
     hi = (yrow > 1.29) * np.ones((1, W), bool)

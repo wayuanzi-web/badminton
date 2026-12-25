@@ -11,6 +11,14 @@ def load(v):
     import shade as _SH
     musc = [k for k in np.unique(i) if 0 <= k < 900000 and _SH.KIND.get(int(k), 'm') == 'm']
     i = np.where((yrow > 1.535) & np.isin(i, musc), 900001, i)
+    # 第八版：手腕附近光線穿過去的一兩個像素小洞，用旁邊的像素補上（腳踝那排是腳趾間的空隙，不動）
+    from holes import small_holes
+    hz = small_holes(i >= 0, 50) & (yrow > 0.80) & (yrow < 1.0)
+    for y, x in zip(*np.where(hz)):
+        for dy, dx in ((0, -1), (0, 1), (-1, 0), (1, 0), (0, -2), (0, 2), (-2, 0), (2, 0)):
+            yy, xx = y + dy, x + dx
+            if 0 <= yy < H and 0 <= xx < W and i[yy, xx] >= 0 and not hz[yy, xx]:
+                i[y, x] = i[yy, xx]; d[y, x] = d[yy, xx]; n[y, x] = n[yy, xx]; break
     return d, i, n
 def shade4(v, opt=None):
     o = dict(wrap=0.15, gamma=1.6, ao_s=0.3, ao_m=0.4, ao_w=0.25, spec=0.16, sp=18, rim=0.10, white=0.7, groove=0.35, fib=0.03, tendon=0.8)
@@ -26,6 +34,17 @@ def shade4(v, opt=None):
     n = np.where(pit[..., None], np.stack([blur(n[..., k] * ok, 2 * r) for k in range(3)], 2) / ws[..., None], n)
     d = np.where(pit, blur(np.where(cov & ~pit, d, 0), 2 * r) / ws, d)
     n = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
+    # 第八版：手腕外側（拇長展肌斜跨過伸腕肌的地方）有個小凹洞，在畫面上把那一小段的法向量和深度抹平，也不畫白線
+    yr = SH.Y1 - (np.arange(H)[:, None] + .5) / S; xr = np.abs((np.arange(W)[None, :] + .5) / S + SH.X0)
+    wz = np.clip((yr - 0.851) / 0.01, 0, 1) * np.clip((0.95 - yr) / 0.015, 0, 1) * np.clip((xr - 0.215) / 0.01, 0, 1) * np.ones((H, W))
+    wz = wz * np.clip((blur(cf, 4 * SC) - 0.8) / 0.12, 0, 1) if (o.get('wrist', 1) and v == 'b') else wz * 0
+    if wz.any():
+        rr = 6 * SC; wsum = np.maximum(blur(cf, rr), 1e-3)
+        nb = np.stack([blur(n[..., k] * cf, rr) for k in range(3)], 2) / wsum[..., None]
+        n = n * (1 - wz[..., None]) + nb * wz[..., None]
+        d = d * (1 - wz) + (blur(np.where(cov, d, 0), rr) / wsum) * wz
+    n = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
+    wrist = wz > 0.3
     L = np.array([-0.5 if v == 'f' else o.get('lxb', 0.0), 0.7, 0.55]); L /= np.linalg.norm(L)
     nl = (n * L).sum(2)
     lam = np.clip((nl + o['wrap']) / (1 + o['wrap']), 0, 1) ** o['gamma']
@@ -54,7 +73,7 @@ def shade4(v, opt=None):
         if k >= 0:
             m = i == k
             if m.sum() < 500: small |= m
-    e = e * ~small
+    e = e * ~small * ~wrist
     white = np.clip(blur(e, 0.7 * SC) * 1.5, 0, 1) * o['white']
     fib = 0
     if o['fib'] > 0:
@@ -82,7 +101,7 @@ def shade4(v, opt=None):
             ax = vv[:, 1]; al = (px - px.mean()) * ax[0] + (py - py.mean()) * ax[1]
             a = np.abs(al) / max(np.abs(al).max(), 1)
             t = np.clip((a - 0.72) / 0.22, 0, 1); tw[msk] = t * t * (3 - 2 * t)
-        tw = blur(tw, 1.5 * SC) * o.get('tendon', 0.5)
+        tw = blur(tw, 1.5 * SC) * o.get('tendon', 0.5) * (1 - wz)
     albedo = np.select([kind == 'b', kind == 's'], [0.9, 0.9], 0.9)
     c = albedo * (0.17 + 0.73 * lam + 0.1 * fill) * (1 - 0.7 * ao) + o['spec'] * spec + o['rim'] * rim * lam
     c = c * (1 + o['fib'] * fib * lam)

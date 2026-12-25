@@ -246,9 +246,12 @@ if (process.env.V7 !== '0') {
   regionSmooth(1.48, 1.76, (x, y, z) => ramp(y, 1.50, 1.56) * ramp(-z, -0.005, 0.02), 40, 'min', 0.0005);
   regionSmooth(1.48, 1.76, (x, y, z) => 0.85 * ramp(y, 1.52, 1.58) * ramp(-z, 0.0, 0.03), 16, 'blend', 0.0);
   // 臀部：表面一片片的稜角
-  regionSmooth(0.74, 1.00, (x, y, z) => 0.85 * ramp(-z, -0.01, 0.03) * Math.min(ramp(y, 0.75, 0.79), ramp(0.99 - y, 0, 0.03)) * ramp(0.2 - Math.abs(x), 0, 0.03), 8, 'blend', 0.0);
+  // 第八版：只抹臀部中間。第七版抹到外側，把很薄的髂脛束磨穿，露出底下的股外側肌、股直肌和股骨碎片
+  regionSmooth(0.74, 1.00, (x, y, z) => 0.85 * ramp(-z, 0.03, 0.06) * Math.min(ramp(y, 0.76, 0.80), ramp(0.99 - y, 0, 0.03)) * ramp(0.13 - Math.abs(x), 0, 0.03), 8, 'blend', 0.0);
   // 前臂（手肘到手腕）：小凹洞
   regionSmooth(0.82, 1.12, (x, y, z) => ramp(Math.abs(x), 0.15, 0.17) * Math.min(ramp(y, 0.835, 0.85), ramp(1.11 - y, 0, 0.02)), 9, 'min', 0.0003);
+  // 第八版：手腕外側（尺骨頭旁）的小凹洞，再填一次、範圍大一點
+  regionSmooth(0.80, 0.98, (x, y, z) => ramp(Math.abs(x), 0.16, 0.18) * Math.min(ramp(y, 0.835, 0.848), ramp(0.96 - y, 0, 0.03)), 18, 'min', 0.0002);
 }
 console.log('all', ((Date.now() - t0) / 1000).toFixed(0) + 's');
 fs.writeFileSync(path.join(OUT, 'G.f32'), Buffer.from(G.buffer));
