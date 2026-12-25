@@ -1,6 +1,6 @@
 /* ============================================================
    肌肉位置圖：BodyParts3D 3D 模型渲染的寫實人體（data-anat3d.js）
-   先放 canvas，畫面插進頁面後再上色：主要部位鮮紅加一圈光暈，協同部位淡紅，
+   先放 canvas，畫面插進頁面後再上色：主要部位依明暗由深紅漸變到橘，協同部位淡紅，邊緣淡入、不畫光暈，
    被蓋住的深層肌肉（菱形肌、棘上肌、髂腰肌、豎脊肌）用稍淡的紅透出來。
    ============================================================ */
 /* views：'fb' 正背面都畫（預設），'f'、'b' 只畫一面；crop：'u' 只畫上半身、'l' 只畫下半身 */
@@ -10,6 +10,14 @@ function anatSVG(p, s, label, views, crop) {
   const cv = v => '<canvas class="an3d" width="' + ANAT3D.w + '" height="' + (H[1] - H[0]) + '" data-v="' + v + '" data-p="' + p.join(' ') + '" data-s="' + s.join(' ') + '" data-y="' + H[0] + '" aria-hidden="true"></canvas>';
   return '<div class="an3d-fig' + (views.length > 1 ? ' two' : '') + '" role="img" aria-label="' + esc(label) + '">' +
     views.split('').map(v => '<div class="an3d-v">' + cv(v) + (views.length > 1 ? '<span class="an-cap">' + (v === 'f' ? '正面' : '背面') + '</span>' : '') + '</div>').join('') + '</div>';
+}
+/* 主要部位都在上半身就只畫上半身（頭到大腿中段），都在下半身就只畫下半身，人物比較大 */
+const AN3D_LOW = ['quad', 'hamstring', 'glute', 'gmed', 'calf', 'adductor', 'tib', 'hipflex'];
+function anatCrop(p) {
+  if (!p || !p.length) return '';
+  if (p.every(m => AN3D_LOW.indexOf(m) >= 0)) return 'l';
+  if (p.every(m => AN3D_LOW.indexOf(m) < 0)) return 'u';
+  return '';
 }
 let AN3D_SRC = null;
 function an3dLoad() {
@@ -26,37 +34,71 @@ function an3dRegions(codes) {
   codes.forEach(c => (ANAT3D_MAP[c] || []).forEach(r => { const a = ANAT3D.vis.indexOf(r), b = ANAT3D.deep.indexOf(r); if (a >= 0) vis.add(a + 1); if (b >= 0) deep.add(b + 1); }));
   return { vis, deep };
 }
+/* 方框模糊（三次近似高斯），用在遮罩淡入和明暗取樣 */
+function an3dBlur(a, W, H, r) {
+  if (r < 0.5) return a;
+  const R = Math.max(1, Math.round(r * 0.58)), n = 2 * R + 1, t = new Float32Array(W * H); let s = a;
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < H; y++) { const o = y * W; let acc = 0;
+      for (let x = -R; x <= R; x++) acc += s[o + Math.min(W - 1, Math.max(0, x))];
+      for (let x = 0; x < W; x++) { t[o + x] = acc / n; acc += s[o + Math.min(W - 1, x + R + 1)] - s[o + Math.max(0, x - R)]; } }
+    const u = new Float32Array(W * H);
+    for (let x = 0; x < W; x++) { let acc = 0;
+      for (let y = -R; y <= R; y++) acc += t[Math.min(H - 1, Math.max(0, y)) * W + x];
+      for (let y = 0; y < H; y++) { u[y * W + x] = acc / n; acc += t[Math.min(H - 1, y + R + 1) * W + x] - t[Math.max(0, y - R) * W + x]; } }
+    s = u;
+  }
+  return s;
+}
+/* 依明暗的漸層：主要部位深紅→紅→橘，協同部位暗鮭魚→淡鮭魚 */
+const AN3D_RED = [[0.08, [0.30, 0.02, 0.02]], [0.42, [0.62, 0.05, 0.035]], [0.64, [0.86, 0.11, 0.05]], [0.80, [0.98, 0.27, 0.09]], [0.92, [1.0, 0.47, 0.18]], [1.0, [1.0, 0.62, 0.32]]];
+const AN3D_PALE = [[0.05, [0.35, 0.14, 0.12]], [0.4, [0.68, 0.32, 0.28]], [0.7, [0.92, 0.52, 0.45]], [0.9, [1.0, 0.68, 0.6]], [1.0, [1.0, 0.8, 0.74]]];
+function an3dRamp(st, x, j) {
+  if (x <= st[0][0]) return st[0][1][j];
+  for (let i = 1; i < st.length; i++) if (x <= st[i][0]) { const t = (x - st[i - 1][0]) / (st[i][0] - st[i - 1][0]); return st[i - 1][1][j] * (1 - t) + st[i][1][j] * t; }
+  return st[st.length - 1][1][j];
+}
 function an3dPaint(cv, src) {
   const ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
   const v = cv.getAttribute('data-v'), y0 = +cv.getAttribute('data-y'), W = cv.width, H = cv.height;
   const base = src[v], lab = src[v + 'l'], words = a => (a || '').split(' ').filter(Boolean);
   const P = an3dRegions(words(cv.getAttribute('data-p'))), S = an3dRegions(words(cv.getAttribute('data-s')));
-  const out = ctx.createImageData(W, H), glow = ctx.createImageData(W, H), o = out.data, g = glow.data, bd = base.data, ld = lab.data;
-  const RED = [255, 42, 20], PALE = [255, 140, 115];
-  let any = false;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const k = ((y + y0) * W + x) * 4, q = (y * W + x) * 4;
-    let r = bd[k], gg = bd[k + 1], b = bd[k + 2];
-    const a = bd[k + 3], vr = ld[k], dr = ld[k + 1];
-    let col = null, w = 0;
-    if (P.vis.has(vr)) { col = RED; w = 1; } else if (P.deep.has(dr)) { col = RED; w = .72; }
-    else if (S.vis.has(vr)) { col = PALE; w = .85; } else if (S.deep.has(dr)) { col = PALE; w = .6; }
-    if (col) {
-      const L = (r + gg + b) / 765, lit = Math.min(1, L * 1.2), hi = Math.max(0, L - .82) * 1.3;
-      r = r * (1 - w) + Math.min(255, col[0] * lit + 255 * hi) * w;
-      gg = gg * (1 - w) + Math.min(255, col[1] * lit + 255 * hi) * w;
-      b = b * (1 - w) + Math.min(255, col[2] * lit + 255 * hi) * w;
-      if (col === RED) { g[q] = 255; g[q + 1] = 40; g[q + 2] = 16; g[q + 3] = Math.round(a * w); any = true; }
+  const out = ctx.createImageData(W, H), o = out.data, bd = base.data, ld = lab.data, N = W * H;
+  const L = new Float32Array(N), wp = new Float32Array(N), ws = new Float32Array(N);
+  for (let q = 0; q < N; q++) {
+    const k = (y0 * W + q) * 4, vr = ld[k], dr = ld[k + 1];
+    L[q] = (bd[k] + bd[k + 1] + bd[k + 2]) / 765;
+    if (P.vis.has(vr)) wp[q] = 1; else if (P.deep.has(dr)) wp[q] = 0.65;
+    else if (S.vis.has(vr)) ws[q] = 0.7; else if (S.deep.has(dr)) ws[q] = 0.45;
+  }
+  const rgb = new Float32Array(N * 3);
+  for (let q = 0; q < N; q++) { const k = (y0 * W + q) * 4; rgb[q * 3] = bd[k] / 255; rgb[q * 3 + 1] = bd[k + 1] / 255; rgb[q * 3 + 2] = bd[k + 2] / 255; }
+  const feather = Math.max(3, W / 56);
+  for (const [w, st] of [[ws, AN3D_PALE], [wp, AN3D_RED]]) {
+    // 只在有上色的範圍（加邊）裡做模糊，手機上比較快
+    let x0 = W, x1 = -1, yA = H, yB = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (w[y * W + x] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < yA) yA = y; if (y > yB) yB = y; }
+    if (x1 < 0) continue;
+    const pad = Math.ceil(feather * 2) + 2;
+    x0 = Math.max(0, x0 - pad); x1 = Math.min(W - 1, x1 + pad); yA = Math.max(0, yA - pad); yB = Math.min(H - 1, yB + pad);
+    const sw = x1 - x0 + 1, sh = yB - yA + 1, sn = sw * sh, ww = new Float32Array(sn), LL = new Float32Array(sn);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const q = (y + yA) * W + x + x0; ww[y * sw + x] = w[q]; LL[y * sw + x] = L[q]; }
+    const b = an3dBlur(ww, sw, sh, feather), b1 = an3dBlur(ww, sw, sh, 1), Lb = an3dBlur(LL, sw, sh, 1.5);
+    const wb = new Float32Array(sn); let sum = 0, cnt = 0;
+    for (let i = 0; i < sn; i++) {                                    // 邊緣淡入，不往外漏，也不畫光暈
+      let t = Math.min(1, Math.max(0, (b[i] - 0.05) / 0.85)); t = t * t * (3 - 2 * t);
+      wb[i] = Math.min(t, Math.max(ww[i], b1[i]));
+      if (wb[i] > 0.3) { sum += LL[i]; cnt++; }
     }
-    o[q] = r; o[q + 1] = gg; o[q + 2] = b; o[q + 3] = a;
+    const mu = cnt ? sum / cnt : 0.62;
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const i = y * sw + x, a = wb[i]; if (a <= 0) continue;
+      const q = (y + yA) * W + x + x0;
+      const Ls = Math.min(0.84, Math.max(0.25, 0.6 + (Lb[i] - mu) * 1.1)), m = Math.min(1.25, Math.max(0.62, Math.pow(LL[i] / Math.max(mu, 1e-3), 0.7)));
+      for (let j = 0; j < 3; j++) rgb[q * 3 + j] = rgb[q * 3 + j] * (1 - a) + Math.min(1, an3dRamp(st, Ls, j) * m) * a; }
   }
+  for (let q = 0; q < N; q++) { const k = (y0 * W + q) * 4; o[q * 4] = rgb[q * 3] * 255; o[q * 4 + 1] = rgb[q * 3 + 1] * 255; o[q * 4 + 2] = rgb[q * 3 + 2] * 255; o[q * 4 + 3] = bd[k + 3]; }
   ctx.clearRect(0, 0, W, H);
-  if (any) {                                            // 光暈：紅色區域模糊後墊在底下
-    const t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').putImageData(glow, 0, 0);
-    ctx.save(); ctx.filter = 'blur(' + Math.round(W / 40) + 'px)'; ctx.globalAlpha = .75; ctx.drawImage(t, 0, 0); ctx.restore();
-  }
-  const t2 = document.createElement('canvas'); t2.width = W; t2.height = H; t2.getContext('2d').putImageData(out, 0, 0);
-  ctx.drawImage(t2, 0, 0);
+  ctx.putImageData(out, 0, 0);
   cv.setAttribute('data-done', '1');
 }
 function an3dPaintAll() {
@@ -80,7 +122,7 @@ function anatHTML(id) {
   if (a.p.length) {
     const label = '主要用到：' + a.p.map(m => MUSCLES[m].n).join('、') + (a.s.length ? '；協同：' + a.s.map(m => MUSCLES[m].n).join('、') : '');
     html += '<h3 class="h-sub">用到的肌肉</h3><figure class="anat-fig">' +
-      anatSVG(a.p, a.s, label) +
+      anatSVG(a.p, a.s, label, 'fb', anatCrop(a.p)) +
       '<figcaption><span class="an-key"><i class="k-p"></i>主要</span><span class="an-key"><i class="k-s"></i>協同</span>' +
       '<span class="an-credit">人體：BodyParts3D © DBCLS（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>），本 App 重新渲染上色</span></figcaption></figure>' +
       '<dl class="anat-list"><dt>主要</dt><dd>' + names(a.p) + '</dd>' + (a.s.length ? '<dt>協同</dt><dd>' + names(a.s) + '</dd>' : '') + '</dl>';

@@ -1,6 +1,6 @@
 /* 羽球訓練手冊：離線快取 */
 const PREFIX = 'badminton-handbook-';
-const CACHE = PREFIX + '8ef41fde183f';
+const CACHE = PREFIX + 'c70046c39425';
 const SHELL = './';
 const FILES = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const PAGES = ["about.html","legal.html","learn/","learn/style.css","learn/rules.html","learn/court.html","learn/grip.html","learn/strokes.html","learn/footwork.html","learn/singles.html","learn/doubles.html","learn/gear.html","learn/injury.html","learn/training.html","learn/hyper.html","learn/safety.html","learn/matchday.html","learn/find.html","learn/manners.html","learn/terms.html"];      // 有就存，缺一頁不影響 App 安裝
