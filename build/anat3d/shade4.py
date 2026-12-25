@@ -20,8 +20,72 @@ def load(v):
             if 0 <= yy < H and 0 <= xx < W and i[yy, xx] >= 0 and not hz[yy, xx]:
                 i[y, x] = i[yy, xx]; d[y, x] = d[yy, xx]; n[y, x] = n[yy, xx]; break
     return d, i, n
+import re as _re
+# 扇形肌肉的收束點（肌肉止點，身體座標 |x|, y，公尺）：紋路從這一點放射出去
+FAN = [(r'pectoralis major', (0.165, 1.325)), (r'latissimus', (0.160, 1.300)), (r'descending part of .*trapezius', (0.175, 1.425)),
+       (r'transverse part of .*trapezius', (0.185, 1.405)), (r'ascending part of .*trapezius', (0.095, 1.360)), (r'deltoid', (0.222, 1.215)),
+       (r'gluteus maximus', (0.150, 0.800)), (r'infraspinatus|teres minor', (0.190, 1.385)), (r'teres major', (0.150, 1.290)), (r'gluteus medius', (0.165, 0.905))]
+def fibers(i, kind, H, W, SC, o):
+    """第九版：肌肉纖維紋路，順著每塊肌肉的走向。
+    扇形肌肉（胸大肌往肩膀、背闊肌往腋下、斜方肌上中下三個方向、三角肌往上臂、臀大肌）：從止點放射；
+    其他長條肌肉：沿主軸切片，用「離中線多遠 / 這一段的半寬」當座標，紋路順著外形走。
+    用 cos 對中線對稱，左右同名肌肉紋路對稱；太細的地方淡掉，避免縮小後變雜點。"""
+    sp = o.get('fsp', 6.0) * SC / 1.333; S = SH.S
+    out = np.zeros((H, W), np.float32)
+    rng = np.random.default_rng(7); R = rng.standard_normal((H, W)).astype(np.float32)
+    R = (R + R[:, ::-1]) / 2; R = blur(R, 2.5 * SC); R = R / (R.std() + 1e-6)
+    yy, xx = np.mgrid[0:H, 0:W]; cc = (0 - SH.X0) * S - 0.5          # 身體中線的欄位
+    pmin = 3.0 * SC / 1.333
+    def stripe(msk, nm):
+        px = xx[msk].astype(np.float32); py = yy[msk].astype(np.float32); rv = R[msk]
+        mx, my = px.mean(), py.mean()
+        apex = next((ap for rx, ap in FAN if _re.search(rx, nm, _re.I)), None)
+        if apex is not None:
+            ax_ = cc + (apex[0] if mx > cc else -apex[0]) * S; ay_ = (SH.Y1 - apex[1]) * S
+            dx, dy = px - ax_, py - ay_; r = np.hypot(dx, dy)
+            m0 = np.arctan2(dy.mean(), dx.mean())
+            th = np.angle(np.exp(1j * (np.arctan2(dy, dx) - m0)))
+            rm = float(np.median(r))
+            if mx < cc: th = -th                                     # 左右鏡像
+            f = np.cos(2 * np.pi * (th * rm / sp + 0.08 * rv))
+            per = sp * r / max(rm, 1)
+        else:
+            w_, vv = np.linalg.eigh(np.cov(np.vstack([px - mx, py - my]))); ax = vv[:, 1]
+            u = (px - mx) * ax[0] + (py - my) * ax[1]; v = (px - mx) * -ax[1] + (py - my) * ax[0]
+            L = u.max() - u.min(); nb = int(max(4, min(40, L / (6 * SC))))
+            edges = np.linspace(u.min(), u.max() + 1e-3, nb + 1); bi = np.clip(np.digitize(u, edges) - 1, 0, nb - 1)
+            cen = np.full(nb, np.nan); hw = np.full(nb, np.nan)
+            for b in range(nb):
+                vb = v[bi == b]
+                if len(vb) >= 3: lo, hi = np.percentile(vb, [4, 96]); cen[b] = (lo + hi) / 2; hw[b] = (hi - lo) / 2
+            ok = ~np.isnan(hw)
+            if ok.sum() < 2: return None
+            ix = np.arange(nb); cen = np.interp(ix, ix[ok], cen[ok]); hw = np.interp(ix, ix[ok], hw[ok])
+            ker = np.ones(3) / 3
+            cen = np.convolve(np.pad(cen, 1, mode='edge'), ker, 'valid'); hw = np.convolve(np.pad(hw, 1, mode='edge'), ker, 'valid')
+            uc = (edges[:-1] + edges[1:]) / 2
+            cu = np.interp(u, uc, cen); hu = np.maximum(np.interp(u, uc, hw), 2.0)
+            hm = float(np.median(hw))
+            if hm < 1.25 * sp: return None
+            f = np.cos(2 * np.pi * ((v - cu) / hu * hm / sp + 0.08 * rv))
+            per = sp * hu / hm
+        amp = np.clip((per - pmin) / pmin, 0, 1) * (0.7 + 0.3 * np.clip(rv, -1, 1))
+        return f * amp
+    for k in np.unique(i):
+        if k < 0 or k == 900001 or SH.KIND.get(int(k), 'm') != 'm': continue
+        msk = i == k
+        if msk.sum() < 300: continue
+        nm = SH.NAME.get(int(k), '')
+        parts = [msk]
+        if k >= 900000: parts = [msk & (xx < cc), msk & (xx >= cc)]   # 補上的形體左右是同一塊，分開算
+        for pm in parts:
+            if pm.sum() < 300: continue
+            r = stripe(pm, nm)
+            if r is not None: out[pm] = r
+    return blur(out, 0.6 * SC)
+
 def shade4(v, opt=None):
-    o = dict(wrap=0.15, gamma=1.6, ao_s=0.3, ao_m=0.4, ao_w=0.25, spec=0.16, sp=18, rim=0.10, white=0.7, groove=0.35, fib=0.03, tendon=0.8)
+    o = dict(wrap=0.15, gamma=1.6, ao_s=0.3, ao_m=0.4, ao_w=0.25, spec=0.16, sp=18, rim=0.10, white=0.7, groove=0.35, fib=0.13, fsp=6.0, tendon=0.8)
     o.update(opt or {})
     d, i, n = load(v); H, W = i.shape; S = SH.S; SC = H / 1200
     cov = i >= 0; cf = cov.astype(np.float32)
@@ -36,8 +100,10 @@ def shade4(v, opt=None):
     n = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
     # 第八版：手腕外側（拇長展肌斜跨過伸腕肌的地方）有個小凹洞，在畫面上把那一小段的法向量和深度抹平，也不畫白線
     yr = SH.Y1 - (np.arange(H)[:, None] + .5) / S; xr = np.abs((np.arange(W)[None, :] + .5) / S + SH.X0)
-    wz = np.clip((yr - 0.851) / 0.01, 0, 1) * np.clip((0.95 - yr) / 0.015, 0, 1) * np.clip((xr - 0.215) / 0.01, 0, 1) * np.ones((H, W))
-    wz = wz * np.clip((blur(cf, 4 * SC) - 0.8) / 0.12, 0, 1) if (o.get('wrist', 1) and v == 'b') else wz * 0
+    wz = np.clip((yr - 0.851) / 0.01, 0, 1) * np.clip((0.95 - yr) / 0.015, 0, 1) * np.clip((xr - 0.215) / 0.01, 0, 1) * np.ones((H, W)) * (v == 'b')
+    if v == 'f':   # 第九版：正面腋下肋骨旁，前鋸肌末端翹起來的小碎片，同樣抹平
+        wz = np.maximum(wz, np.clip((yr - 1.19) / 0.008, 0, 1) * np.clip((1.258 - yr) / 0.008, 0, 1) * np.clip((xr - 0.106) / 0.007, 0, 1) * np.clip((0.166 - xr) / 0.007, 0, 1))
+    wz = wz * np.clip((blur(cf, 4 * SC) - 0.8) / 0.12, 0, 1) if o.get('wrist', 1) else wz * 0
     if wz.any():
         rr = 6 * SC; wsum = np.maximum(blur(cf, rr), 1e-3)
         nb = np.stack([blur(n[..., k] * cf, rr) for k in range(3)], 2) / wsum[..., None]
@@ -77,16 +143,7 @@ def shade4(v, opt=None):
     white = np.clip(blur(e, 0.7 * SC) * 1.5, 0, 1) * o['white']
     fib = 0
     if o['fib'] > 0:
-        fibm = np.zeros((H, W), np.float32); yy, xx = np.mgrid[0:H, 0:W]; rng = np.random.default_rng(5)
-        for k in np.unique(i):
-            if k < 0 or SH.KIND.get(int(k)) != 'm': continue
-            msk = i == k
-            if msk.sum() < 60: continue
-            px, py = xx[msk].astype(np.float32), yy[msk].astype(np.float32)
-            w_, vv = np.linalg.eigh(np.cov(np.vstack([px - px.mean(), py - py.mean()]))); ax = vv[:, 1]
-            perp = (px - px.mean()) * -ax[1] + (py - py.mean()) * ax[0]
-            fibm[msk] = np.sin(perp * 2 * np.pi / (4.0 * SC) + rng.uniform(0, 6.28))
-        fib = blur(fibm, 0.8) * mus
+        fib = fibers(i, kind, H, W, SC, o)
     # 肌腱：細長肌肉兩端偏白（像參考圖手肘、手腕、膝蓋附近的白色肌腱）
     tw = np.zeros((H, W), np.float32)
     if o.get('tendon', 0.5) > 0:
@@ -104,7 +161,7 @@ def shade4(v, opt=None):
         tw = blur(tw, 1.5 * SC) * o.get('tendon', 0.5) * (1 - wz)
     albedo = np.select([kind == 'b', kind == 's'], [0.9, 0.9], 0.9)
     c = albedo * (0.17 + 0.73 * lam + 0.1 * fill) * (1 - 0.7 * ao) + o['spec'] * spec + o['rim'] * rim * lam
-    c = c * (1 + o['fib'] * fib * lam)
+    c = c * (1 + o['fib'] * fib * (1 - tw) * (1 - white) * (0.45 + 0.55 * lam))
     c = c * (1 - white) + white * np.clip(c * 1.2 + 0.18, 0, 1)
     c = c * (1 - tw) + tw * np.clip(c * 1.12 + 0.14, 0, 1)
     rgb = np.stack([c * 0.985, c * 0.99, c * 1.0], 2)

@@ -83,7 +83,7 @@ function an3dPaint(cv, src) {
     x0 = Math.max(0, x0 - pad); x1 = Math.min(W - 1, x1 + pad); yA = Math.max(0, yA - pad); yB = Math.min(H - 1, yB + pad);
     const sw = x1 - x0 + 1, sh = yB - yA + 1, sn = sw * sh, ww = new Float32Array(sn), LL = new Float32Array(sn);
     for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const q = (y + yA) * W + x + x0; ww[y * sw + x] = w[q]; LL[y * sw + x] = L[q]; }
-    const b = an3dBlur(ww, sw, sh, feather), b1 = an3dBlur(ww, sw, sh, 1), Lb = an3dBlur(LL, sw, sh, 3.5);
+    const b = an3dBlur(ww, sw, sh, feather), b1 = an3dBlur(ww, sw, sh, 1), Lb = an3dBlur(LL, sw, sh, 3.5), Lm = an3dBlur(LL, sw, sh, 1.5);
     const wb = new Float32Array(sn); let sum = 0, cnt = 0;
     for (let i = 0; i < sn; i++) {                                    // 邊緣淡入，不往外漏，也不畫光暈
       let t = Math.min(1, Math.max(0, (b[i] - 0.05) / 0.85)); t = t * t * (3 - 2 * t);
@@ -93,7 +93,7 @@ function an3dPaint(cv, src) {
     const mu = cnt ? sum / cnt : 0.62;
     for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const i = y * sw + x, a = wb[i]; if (a <= 0) continue;
       const q = (y + yA) * W + x + x0;
-      const Ls = Math.min(0.84, Math.max(0.25, 0.6 + (Lb[i] - mu) * 0.75)), m = Math.min(1.25, Math.max(0.62, Math.pow(LL[i] / Math.max(mu, 1e-3), 0.55)));
+      const Ls = Math.min(0.84, Math.max(0.25, 0.6 + (Lb[i] - mu) * 0.75)), m = Math.min(1.25, Math.max(0.62, Math.pow(LL[i] / Math.max(mu, 1e-3), 0.55))) * Math.min(1.3, Math.max(0.7, 1 + 2.4 * (LL[i] - Lm[i]) / Math.max(mu, 1e-3)));   // 保留纖維紋路
       for (let j = 0; j < 3; j++) rgb[q * 3 + j] = rgb[q * 3 + j] * (1 - a) + Math.min(1, an3dRamp(st, Ls, j) * m) * a; }
   }
   for (let q = 0; q < N; q++) { const k = (y0 * W + q) * 4; o[q * 4] = rgb[q * 3] * 255; o[q * 4 + 1] = rgb[q * 3 + 1] * 255; o[q * 4 + 2] = rgb[q * 3 + 2] * 255; o[q * 4 + 3] = bd[k + 3]; }

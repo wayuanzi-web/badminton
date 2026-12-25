@@ -25,6 +25,11 @@ for v in ('f', 'b'):
     xcol = np.abs((np.arange(W)[None, :] + .5) / SH.S + SH.X0) * np.ones((H, 1))
     hand = (yrow < 0.85) & (xcol > 0.19)
     vis[hand] = 0; deep[hand] = 0
+    # 第九版：手腕外側露出一小點橈骨（沒有標籤，前臂上色時留下灰點），算進前臂
+    fa = RG.VIS.index(next(r for r in RG.VIS if r[0] == ('forearm_ext' if v == 'b' else 'forearm_flex'))) + 1
+    bone = np.isin(i, [k for k in np.unique(i) if k >= 0 and re.search(r'radius|ulna', SH.NAME.get(int(k), ''), re.I)])
+    wr = (yrow > 0.85) & (yrow < 0.95) & (xcol > 0.19) & (vis == 0) & bone
+    vis[wr] = fa
     out[v] = (rgb, cov, vis, deep)
     # 縮成一半：底圖平均，標籤取點
     img = Image.fromarray(np.dstack([rgb * 255, cov * 255]).astype(np.uint8), 'RGBA')
