@@ -93,7 +93,7 @@ function an3dPaint(cv, src) {
     const mu = cnt ? sum / cnt : 0.62;
     for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const i = y * sw + x, a = wb[i]; if (a <= 0) continue;
       const q = (y + yA) * W + x + x0;
-      const Ls = Math.min(0.84, Math.max(0.25, 0.6 + (Lb[i] - mu) * 0.75)), m = Math.min(1.25, Math.max(0.62, Math.pow(LL[i] / Math.max(mu, 1e-3), 0.55))) * Math.min(1.3, Math.max(0.7, 1 + 2.4 * (LL[i] - Lm[i]) / Math.max(mu, 1e-3)));   // 保留纖維紋路
+      const Ls = Math.min(0.84, Math.max(0.25, 0.6 + (Lb[i] - mu) * 0.75)), dd = LL[i] - Lm[i], m = Math.min(1.25, Math.max(0.72, Math.pow(LL[i] / Math.max(mu, 1e-3), 0.55))) * Math.min(1.3, Math.max(0.85, 1 + (dd > 0 ? 2.4 : 1.4) * dd / Math.max(mu, 1e-3)));   // 保留纖維紋路；暗的一側收斂，溝不會太黑
       for (let j = 0; j < 3; j++) rgb[q * 3 + j] = rgb[q * 3 + j] * (1 - a) + Math.min(1, an3dRamp(st, Ls, j) * m) * a; }
   }
   for (let q = 0; q < N; q++) { const k = (y0 * W + q) * 4; o[q * 4] = rgb[q * 3] * 255; o[q * 4 + 1] = rgb[q * 3 + 1] * 255; o[q * 4 + 2] = rgb[q * 3 + 2] * 255; o[q * 4 + 3] = bd[k + 3]; }

@@ -36,21 +36,29 @@ def fibers(i, kind, H, W, SC, o):
     R = (R + R[:, ::-1]) / 2; R = blur(R, 2.5 * SC); R = R / (R.std() + 1e-6)
     yy, xx = np.mgrid[0:H, 0:W]; cc = (0 - SH.X0) * S - 0.5          # 身體中線的欄位
     pmin = 3.0 * SC / 1.333
+    def hsh(n, k, seed):
+        x = np.sin(n * 12.9898 + k * 78.233 + seed * 3.137) * 43758.5453
+        return x - np.floor(x)
     def stripe(msk, nm):
+        # 第十版：手繪感。每條纖維是一條細線，各自有粗細、深淺、輕微偏移和斷續；線本身微微彎曲。
+        # 左邊的肌肉先鏡射到右邊再算，左右同名肌肉畫出來完全對稱。
         px = xx[msk].astype(np.float32); py = yy[msk].astype(np.float32); rv = R[msk]
+        mir = px.mean() < cc
+        if mir: px = 2 * cc - px
         mx, my = px.mean(), py.mean()
+        seed = float(sum(ord(ch) for ch in _re.sub(r'\b(left|right)\b', '', nm.lower())) % 997)
         apex = next((ap for rx, ap in FAN if _re.search(rx, nm, _re.I)), None)
         if apex is not None:
-            ax_ = cc + (apex[0] if mx > cc else -apex[0]) * S; ay_ = (SH.Y1 - apex[1]) * S
+            ax_ = cc + apex[0] * S; ay_ = (SH.Y1 - apex[1]) * S
             dx, dy = px - ax_, py - ay_; r = np.hypot(dx, dy)
             m0 = np.arctan2(dy.mean(), dx.mean())
             th = np.angle(np.exp(1j * (np.arctan2(dy, dx) - m0)))
             rm = float(np.median(r))
-            if mx < cc: th = -th                                     # 左右鏡像
-            f = np.cos(2 * np.pi * (th * rm / sp + 0.08 * rv))
+            c = th * rm / sp; t = r
             per = sp * r / max(rm, 1)
         else:
             w_, vv = np.linalg.eigh(np.cov(np.vstack([px - mx, py - my]))); ax = vv[:, 1]
+            if ax[1] < 0 or (abs(ax[1]) < 1e-3 and ax[0] < 0): ax = -ax
             u = (px - mx) * ax[0] + (py - my) * ax[1]; v = (px - mx) * -ax[1] + (py - my) * ax[0]
             L = u.max() - u.min(); nb = int(max(4, min(40, L / (6 * SC))))
             edges = np.linspace(u.min(), u.max() + 1e-3, nb + 1); bi = np.clip(np.digitize(u, edges) - 1, 0, nb - 1)
@@ -67,10 +75,22 @@ def fibers(i, kind, H, W, SC, o):
             cu = np.interp(u, uc, cen); hu = np.maximum(np.interp(u, uc, hw), 2.0)
             hm = float(np.median(hw))
             if hm < 1.25 * sp: return None
-            f = np.cos(2 * np.pi * ((v - cu) / hu * hm / sp + 0.08 * rv))
+            c = (v - cu) / hu * hm / sp; t = u - u.min()
             per = sp * hu / hm
-        amp = np.clip((per - pmin) / pmin, 0, 1) * (0.7 + 0.3 * np.clip(rv, -1, 1))
-        return f * amp
+        tt = t / (SC / 1.333)
+        c = c + 0.22 * np.sin(2 * np.pi * tt / 55 + seed) + 0.10 * np.sin(2 * np.pi * tt / 23 + 2 * seed) + 0.06 * rv   # 線條微彎
+        n = np.floor(c + 0.5)
+        jit = (hsh(n, 1, seed) - 0.5) * 0.36                     # 每條線的位置偏移
+        wid = 0.10 + 0.16 * hsh(n, 2, seed)                      # 粗細
+        stg = 0.35 + 0.65 * hsh(n, 3, seed) ** 0.7               # 深淺
+        Ld = 22 + 55 * hsh(n, 4, seed)                           # 一段線的長度
+        dash = np.sin(2 * np.pi * tt / Ld + 6.28 * hsh(n, 5, seed))
+        dash = np.clip((dash + 0.35) / 0.7, 0, 1); dash = dash * dash * (3 - 2 * dash)   # 斷續
+        g = np.exp(-((c - n - jit) / wid) ** 2)
+        a = stg * (0.25 + 0.75 * dash)
+        f = (0.28 - g) * a
+        amp = np.clip((per - pmin) / pmin, 0, 1)
+        return f * amp * 2.0
     for k in np.unique(i):
         if k < 0 or k == 900001 or SH.KIND.get(int(k), 'm') != 'm': continue
         msk = i == k
@@ -85,7 +105,7 @@ def fibers(i, kind, H, W, SC, o):
     return blur(out, 0.6 * SC)
 
 def shade4(v, opt=None):
-    o = dict(wrap=0.15, gamma=1.6, ao_s=0.3, ao_m=0.4, ao_w=0.25, spec=0.16, sp=18, rim=0.10, white=0.7, groove=0.35, fib=0.13, fsp=6.0, tendon=0.8)
+    o = dict(wrap=0.15, gamma=1.6, ao_s=0.3, ao_m=0.4, ao_w=0.25, spec=0.16, sp=18, rim=0.10, white=0.7, groove=0.35, fib=0.17, fsp=6.0, tendon=0.8)
     o.update(opt or {})
     d, i, n = load(v); H, W = i.shape; S = SH.S; SC = H / 1200
     cov = i >= 0; cf = cov.astype(np.float32)
@@ -124,6 +144,10 @@ def shade4(v, opt=None):
         bl = blur(dz, rr) / np.maximum(blur(cf, rr), 1e-3)
         ao = ao + w * np.clip((bl - dz) * S / (rr * 1.6), 0, 1)
     ao = np.clip(ao, 0, 0.85)
+    # 第十版：大腿後側（和大腿前側）肌肉之間的溝在手機上太黑：大腿那一段的陰影減半
+    yr2 = SH.Y1 - (np.arange(H)[:, None] + .5) / S
+    thigh = np.clip((yr2 - 0.42) / 0.05, 0, 1) * np.clip((0.86 - yr2) / 0.05, 0, 1) * np.ones((1, W))
+    ao = ao * (1 - o.get('thigh_ao', 0.5) * thigh)
     kind = np.full((H, W), 'x', dtype='<U1')
     for k in np.unique(i):
         if k >= 0: kind[i == k] = SH.KIND.get(int(k), 'm')
