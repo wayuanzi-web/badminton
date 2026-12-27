@@ -92,12 +92,13 @@ function openEx(x, rx, note, specJson) {
 
 /* ---------- 課表預覽 ---------- */
 function openPreview(sid, w, date) {
-  const sess = getSession(sid); if (!sess) return;
-  const lv = S.set.level, ti = todayInfo();
+  if (!getSession(sid)) return;
+  const lv = S.set.level, ti = todayInfo(), hds = date || ti.ds, sess = sid === HY_SID ? hySess(hds) : getSession(sid);
   const ww = (w === undefined || w === null || w === '') ? ti.w : +w, f = ctxFactor(sid, ww);
   const isToday = ti.sid === sid && (!date || date === ti.ds);
-  const body = '<p class="lede">' + esc(sess.goal) + '</p><div class="pills">' + kindPill(sess.kind) + '<span class="pill">約 ' + sessionMinutes(sess, lv, f) + ' 分鐘</span><span class="pill">' + pplLabel(sess.ppl) + '</span>' +
-    '<span class="pill">' + LEVELS[lv].n + '</span></div>' + rowsHTML(sess, lv, f, { live: false });
+  const hy = sid === HY_SID ? hyRowsAt(hds, null, ww) : null;
+  const body = '<p class="lede">' + esc(sess.goal) + '</p><div class="pills">' + kindPill(sess.kind) + '<span class="pill">約 ' + (hy ? hyMinutes(Object.values(hy)) : sessionMinutes(sess, lv, f)) + ' 分鐘</span><span class="pill">' + pplLabel(sess.ppl) + '</span>' +
+    '<span class="pill">' + LEVELS[lv].n + '</span></div>' + rowsHTML(sess, lv, f, { live: false, hy });
   const foot = isToday
     ? '<button class="btn" type="button" data-act="goToday">到「今日」開始練</button>'
     : '<button class="btn" type="button" data-act="do" data-sid="' + sid + '">今天做這份</button>';

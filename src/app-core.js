@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-27 肌肉圖第十二版 修正胸腹交界';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-28 增肌訓練修正版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -51,7 +51,7 @@ function defaultState() {
     chk: {},        // chk[日期] = 練前自我檢查 { ill, pain, sleep, tired, res }
     screen: null,   // 健康自評 { at: 日期, yes: 答「是」的題數 }
     lift: {},       // lift[日期] = 增肌訓練每組的紀錄 { eq, ex: [{ x, sets: [{ w, r, rir, ok }], pain }] }
-    read: { safety: false, hyOff: false }
+    read: { safety: false, hyOff: false, hy1: false }
   };
 }
 /* 不管來源是儲存空間還是貼上的備份，一律逐欄清洗，型別不對就用預設值 */
