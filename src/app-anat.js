@@ -42,10 +42,10 @@ function an3dBlur(a, W, H, r) {
     for (let y = 0; y < H; y++) { const o = y * W; let acc = 0;
       for (let x = -R; x <= R; x++) acc += s[o + Math.min(W - 1, Math.max(0, x))];
       for (let x = 0; x < W; x++) { t[o + x] = acc / n; acc += s[o + Math.min(W - 1, x + R + 1)] - s[o + Math.max(0, x - R)]; } }
-    const u = new Float32Array(W * H);
-    for (let x = 0; x < W; x++) { let acc = 0;
-      for (let y = -R; y <= R; y++) acc += t[Math.min(H - 1, Math.max(0, y)) * W + x];
-      for (let y = 0; y < H; y++) { u[y * W + x] = acc / n; acc += t[Math.min(H - 1, y + R + 1) * W + x] - t[Math.max(0, y - R) * W + x]; } }
+    const u = new Float32Array(W * H), acc = new Float64Array(W);       // 直向也一列一列掃（每欄各一個累加器），記憶體連續存取，比逐欄快
+    for (let y = -R; y <= R; y++) { const o = Math.min(H - 1, Math.max(0, y)) * W; for (let x = 0; x < W; x++) acc[x] += t[o + x]; }
+    for (let y = 0; y < H; y++) { const o = y * W, a1 = Math.min(H - 1, y + R + 1) * W, a0 = Math.max(0, y - R) * W;
+      for (let x = 0; x < W; x++) { u[o + x] = acc[x] / n; acc[x] += t[a1 + x] - t[a0 + x]; } }
     s = u;
   }
   return s;
@@ -83,7 +83,7 @@ function an3dPaint(cv, src) {
     x0 = Math.max(0, x0 - pad); x1 = Math.min(W - 1, x1 + pad); yA = Math.max(0, yA - pad); yB = Math.min(H - 1, yB + pad);
     const sw = x1 - x0 + 1, sh = yB - yA + 1, sn = sw * sh, ww = new Float32Array(sn), LL = new Float32Array(sn);
     for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const q = (y + yA) * W + x + x0; ww[y * sw + x] = w[q]; LL[y * sw + x] = L[q]; }
-    const b = an3dBlur(ww, sw, sh, feather), b1 = an3dBlur(ww, sw, sh, 1), Lb = an3dBlur(LL, sw, sh, 3.5), Lm = an3dBlur(LL, sw, sh, 1.5);
+    const k = W / 337, b = an3dBlur(ww, sw, sh, feather), b1 = an3dBlur(ww, sw, sh, k), Lb = an3dBlur(LL, sw, sh, 3.5 * k), Lm = an3dBlur(LL, sw, sh, 1.5 * k);   // 半徑跟著圖寬放大，換解析度時樣子不變
     const wb = new Float32Array(sn); let sum = 0, cnt = 0;
     for (let i = 0; i < sn; i++) {                                    // 邊緣淡入，不往外漏，也不畫光暈
       let t = Math.min(1, Math.max(0, (b[i] - 0.05) / 0.85)); t = t * t * (3 - 2 * t);
