@@ -446,7 +446,7 @@ const LEARN = [
 <h3>太多也不好</h3>
 <p>同一個肌群每週超過 20 個有效組，多數人恢復不過來：痠痛拖好幾天、重量不升反降，打球的腳步也會變重。週帳會把超過 20 組標成「太多」。加組數要一次加一點，例如一週多 2 組，觀察兩週再決定。</p>
 <h3>減量週</h3>
-<p>羽球計畫每 4 週有一週減量。那一週重訓也跟著減：每個動作少做 1 組、重量不加，讓關節和肌腱喘口氣，下一週通常反而更有力。</p>
+<p>羽球計畫每 4 週有一週減量。那一週重訓也跟著減：每個動作少做 1 組、重量不加，讓關節和肌腱喘口氣。減量的好處主要是恢復和少受傷，不要期待下一週力量突然變好：有研究讓人完全停練一週，肌肉沒有少長，力量反而略差，所以這裡用減量，不是全停。</p>
 <h3>停練之後回來</h3>
 <ul>
 <li>停 2 週以內：照原本的重量做，前一兩次多留 1 下餘力。</li>
@@ -470,9 +470,10 @@ const LEARN = [
 <li>揮拍讓身體前側很緊，拉的動作（划船）組數不要少於推的動作（臥推）。</li>
 </ul>
 <h3>出處</h3>
-<p><a href="https://sportrxiv.org/index.php/server/preprint/view/460" target="_blank" rel="noopener">Pelland 等人 2024：每週組數與頻率的劑量反應</a>、
+<p><a href="https://doi.org/10.1007/s40279-025-02344-w" target="_blank" rel="noopener">Pelland 等人（Sports Medicine）：每週組數與頻率的劑量反應</a>、
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9935748" target="_blank" rel="noopener">Refalo 等人 2023：接近力竭的程度與肌肥大</a>、
-<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9474354" target="_blank" rel="noopener">Lundberg 等人 2022：有氧與肌力合併訓練對肌纖維肥大</a>。內容是一般性建議，不能取代教練或醫師的評估。</p>`
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9474354" target="_blank" rel="noopener">Lundberg 等人 2022：有氧與肌力合併訓練對肌纖維肥大</a>、
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/" target="_blank" rel="noopener">Coleman 等人 2024：中間停練一週對肌肉和力量的影響</a>。內容是一般性建議，不能取代教練或醫師的評估。</p>`
   },
   {
     id: 'safety', n: '安全訓練的依據', sub: '這個 App 怎麼排課、怎麼闖關、怎麼避免受傷',

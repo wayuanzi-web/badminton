@@ -164,7 +164,7 @@ function viewToday() {
       html += '<p class="small muted">今天找不到人陪你練？去球團打球就<button class="link" type="button" data-act="do" data-sid="m_play">換成打球日</button>，一個人到球場就<button class="link" type="button" data-act="do" data-sid="m_solo_court">改成一個人練</button>。</p>';
     }
     /* 今天的課表要儘快看得到：只有跟「今天能不能練」有關的提醒放在前面，其他放到課表後面 */
-    html += alertsHTML() + hint + hyMissHTML(ti) + hyTodayHTML(ti) + readyHTML(ti);
+    html += alertsHTML(ti) + hint + sys15HTML() + hyMissHTML(ti) + hyTodayHTML(ti) + vitHTML(ti) + readyHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2, hy: ti.sid === HY_SID ? hyRows(ti) : null });
     if (lg) {
       const nxd = nextPlanned(t);
@@ -191,7 +191,7 @@ function viewToday() {
         (nx ? '<button class="btn sm ghost" type="button" data-act="do" data-sid="' + nx.sid + '">今天改練下一堂</button>' : '') +
         '<button class="btn sm ghost" type="button" data-act="do" data-sid="m_play">臨時去打球</button></div>') + weekStrip(ti) + '</section>';
     }
-    html += alertsHTML() + hint + hyMissHTML(ti) + extras(ti);
+    html += alertsHTML(ti) + hint + sys15HTML() + hyMissHTML(ti) + vitHTML(ti) + extras(ti);
     if (nx) {
       const nds = ymd(nx.dt), hyn = nx.sid === HY_SID ? hyRowsAt(nds, null, nx.w) : null, ns = hyn ? hySess(nds) : getSession(nx.sid), nf = ctxFactor(nx.sid, nx.w);
       html += '<div class="head"><div><h2 class="h-sec">' + esc(ns.n) + '</h2>' +
@@ -205,7 +205,7 @@ function viewToday() {
 
   html += '<section class="stack"><h2 class="h-sec">工具</h2><div class="tools">' +
     '<button class="tool" type="button" data-act="timer">' + icon('timer') + '<b>間歇計時</b><span>動、休、回數</span></button>' +
-    '<button class="tool" type="button" data-act="caller">' + icon('steps') + '<b>步法點位</b><span>隨機喊六個點</span></button>' +
+    '<button class="tool" type="button" data-act="caller">' + icon('steps') + '<b>步法點位</b><span>隨機或單雙打路線</span></button>' +
     '<button class="tool" type="button" data-act="score">' + icon('score') + '<b>計分板</b><span>誰發球、站哪邊</span></button>' +
     '<button class="tool" type="button" data-act="preview" data-sid="' + HY_SID + '">' + icon('lift') + '<b>增肌訓練</b><span>語音帶你一組一組做</span></button>' +
     '</div></section>';
@@ -254,7 +254,7 @@ function viewPlan() {
     const stat = '<span class="day-s">' + (done ? '<span class="done">' + icon('check') + '</span>' : today ? '今天' : '') + (sess ? icon('chev') : '') + '</span>';
     if (!sess) return '<div class="day is-rest' + (today ? ' is-today' : '') + '">' + dcol + '<span class="day-m"><b>休息</b></span>' + stat + '</div>';
     return '<button class="day' + (today ? ' is-today' : '') + '" type="button" data-act="preview" data-sid="' + e.sid + '" data-w="' + sel + '" data-date="' + ds + '">' + dcol +
-      '<span class="day-m"><b>' + esc(sess.n) + '</b><span class="pills">' + kindPill(sess.kind) + '<span class="pill">約 ' + sessionMinutes(sess, lv, pos.load.f) + ' 分鐘</span></span></span>' + stat + '</button>';
+      '<span class="day-m"><b>' + esc(sess.n) + '</b><span class="pills">' + kindPill(sess.kind) + '<span class="pill">約 ' + (e.sid === HY_SID ? hyMinutes(Object.values(hyRowsAt(ds, null, sel))) : sessionMinutes(sess, lv, ctxFactor(e.sid, sel))) + ' 分鐘</span></span></span>' + stat + '</button>';
   }).join('') + '</div>';
   const tp = sel === 0 ? TEST_POINTS[0] : TEST_POINTS.find(p => p.w === sel);
   if (tp) {
@@ -405,7 +405,7 @@ function viewLog() {
   }
   html += '</section>';
 
-  html += hyLogHTML();
+  html += hyLogHTML() + hyTrendHTML() + kgHTML();
   html += '<section class="stack"><div class="head"><div><h2 class="h-sec">檢測</h2><p class="small muted">每四週測一次，同一個項目的數字放在一起比。</p></div>' +
     '<button class="btn sm ghost" type="button" data-act="tests" data-k="">輸入檢測</button></div>' + testsTableHTML() + '</section>';
 

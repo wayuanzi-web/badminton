@@ -96,7 +96,66 @@ function cleanScreen(s) {
   const n = isFinite(yes) ? Math.min(SCREEN_Q.length, Math.max(0, yes)) : 0;
   return { at: s.at, yes: n, red: n > 0 && (s.red === true || s.red === 1) };
 }
-function cleanRead(r) { return { safety: !!(isObj(r) && r.safety), hyOff: !!(isObj(r) && r.hyOff), hy1: !!(isObj(r) && r.hy1) }; }
+function cleanRead(r) { return { safety: !!(isObj(r) && r.safety), hyOff: !!(isObj(r) && r.hyOff), hy1: !!(isObj(r) && r.hy1), sys15: !!(isObj(r) && r.sys15) }; }
+
+/* ---------- 體重紀錄：日期 → 公斤 ---------- */
+function cleanKgLog(v) {
+  const out = {}; if (!isObj(v)) return out;
+  Object.keys(v).filter(isYmd).sort().slice(-600).forEach(ds => { const n = Math.round(Number(v[ds]) * 10) / 10; if (n >= 30 && n <= 200) out[ds] = n; });
+  return out;
+}
+/* ---------- 晨間數據：日期 → { hrv 心率變異（毫秒）、rhr 靜止心率、sleep 睡眠時數 }，只跟自己的平常值比 ---------- */
+const VIT = { hrv: [5, 300], rhr: [25, 150], sleep: [0, 16] };
+const vitNum = (k, v) => { const n = Math.round(Number(v) * 10) / 10; return v !== '' && v != null && isFinite(n) && n >= VIT[k][0] && n <= VIT[k][1] ? n : null; };
+function cleanVit(v) {
+  const out = {}; if (!isObj(v)) return out;
+  Object.keys(v).filter(isYmd).sort().slice(-400).forEach(ds => {
+    if (!isObj(v[ds])) return;
+    const o = {}; Object.keys(VIT).forEach(k => { const n = vitNum(k, v[ds][k]); if (n !== null) o[k] = n; });
+    if (Object.keys(o).length) out[ds] = o;
+  });
+  return out;
+}
+/* 讀捷徑複製的文字：「心率變異 45、靜止心率 52、睡眠 6.5」或英文代號都可以，一行一個或寫在一起都行 */
+function parseVit(text) {
+  const t = String(text || '').slice(0, 500), o = {}, num = '[^0-9]{0,12}([0-9]+(?:[.][0-9]+)?)';
+  const pick = (k, names) => { const m = t.match(new RegExp('(?:' + names + ')' + num, 'i')), n = m ? vitNum(k, m[1]) : null; if (n !== null) o[k] = n; };
+  pick('hrv', 'hrv|心率變異性?|心率变异性?'); pick('rhr', 'rhr|靜止心率|静息心率|安靜心率|resting heart rate'); pick('sleep', 'sleep|睡眠|睡了');
+  const hm = t.match(/(?:sleep|睡眠|睡了)[^0-9]{0,12}([0-9]{1,2}) ?(?:小時|h|:|：) ?([0-9]{1,2}) ?(?:分|m)?/i);
+  if (hm && +hm[2] < 60) { const n = vitNum('sleep', +hm[1] + +hm[2] / 60); if (n !== null) o.sleep = n; }
+  return Object.keys(o).length ? o : null;
+}
+/* 跟前 30 天自己的平常值比；少於 7 天不判斷。回傳 { base, flags, easy }：兩項以上不好才建議輕量版 */
+function vitCheck(vit, ds) {
+  const cur = vit[ds]; if (!cur) return null;
+  const from = ymd(addDays(parseYmd(ds), -30)), days = Object.keys(vit).filter(d => d < ds && d >= from), base = {}, flags = [];
+  ['hrv', 'rhr'].forEach(k => {
+    const a = days.map(d => vit[d][k]).filter(x => x != null); if (a.length < 7) return;
+    const m = a.reduce((x, y) => x + y, 0) / a.length, sd = Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / a.length);
+    base[k] = Math.round(m);
+    if (cur[k] == null) return;
+    if (k === 'hrv' && cur.hrv < m - Math.max(sd, m * 0.1)) flags.push('心率變異 ' + Math.round(cur.hrv) + '，比平常的 ' + base.hrv + ' 低');
+    if (k === 'rhr' && cur.rhr > m + Math.max(sd, 4)) flags.push('靜止心率 ' + Math.round(cur.rhr) + '，比平常的 ' + base.rhr + ' 高');
+  });
+  if (cur.sleep != null && cur.sleep < 6) flags.push('只睡了 ' + cur.sleep + ' 小時');
+  const n = days.filter(d => vit[d].hrv != null || vit[d].rhr != null).length;
+  return { base, flags, easy: flags.length >= 2, need: Math.max(0, 7 - n) };
+}
+/* ---------- 單次練太多：和近 30 天最長的一次比 ----------
+   Frandsen 等人 2025 追蹤 5,205 位跑者：單次比近 30 天最長的多一成以上，受傷率明顯較高；每週比值則看不出來。
+   對象是跑者，所以只提醒、不擋，而且多三成、又多 15 分鐘以上才說。planMin：今天還沒做的這堂要練多久 */
+function longAlert(logs, ts, planMin) {
+  const by = {}, from = ymd(addDays(parseYmd(ts), -30));
+  dedupPlay(logs).forEach(l => { if (isYmd(l.date) && l.date <= ts && l.date >= from && +l.min > 0) by[l.date] = (by[l.date] || 0) + +l.min; });
+  const over = (m, max) => m > max * 1.3 && m - max >= 15;
+  const maxBefore = ds => { const p = Object.keys(by).filter(d => d < ds); return p.length >= 3 ? Math.max.apply(null, p.map(d => by[d])) : 0; };
+  if (planMin && !by[ts]) {
+    const max = maxBefore(ts);
+    return max && over(planMin, max) ? { k: 'plan', n: '今天這堂比平常長很多', d: '這堂約 ' + planMin + ' 分鐘，你近 30 天最長的一次是 ' + max + ' 分鐘。建議先練到 ' + Math.max(max, Math.round(max * 1.1 / 5) * 5) + ' 分鐘左右就好，之後再慢慢拉長。' } : null;
+  }
+  const ds = by[ts] ? ts : ymd(addDays(parseYmd(ts), -1)), max = by[ds] ? maxBefore(ds) : 0;
+  return max && over(by[ds], max) ? { k: 'done', n: (ds === ts ? '今天' : '昨天') + '練得比平常久很多', d: '練了 ' + by[ds] + ' 分鐘，之前 30 天最長的一次是 ' + max + ' 分鐘。單次突然拉長比較容易受傷，下一次先回到平常的長度，有痛就休息。' } : null;
+}
 
 /* ---------- 訓練負荷：每次的分鐘數 × 自覺強度（session-RPE） ----------
    沒記強度的那一次用 5 分估算。這週和前四週的平均比，加得太快就提醒。 */

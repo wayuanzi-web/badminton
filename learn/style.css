@@ -829,6 +829,17 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .spark.good polyline { stroke: var(--viz-court); }
 .spark.good circle { fill: var(--viz-court); }
 .wr-line { fill: none; stroke: var(--viz-court); stroke-width: 2.5; stroke-linejoin: round; }
+.tr-line { fill: none; stroke: var(--viz-lift); stroke-width: 2.5; stroke-linejoin: round; }
+.tr-dot { fill: var(--viz-lift); stroke: var(--surface); stroke-width: 2; }
+.tr-dot.best { fill: var(--surface); stroke: var(--viz-lift); stroke-width: 3; }
+.tr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tr-list li { display: flex; justify-content: space-between; gap: 10px; font-size: calc(14px * var(--fs)); }
+.tr-list b { font-weight: 700; }
+.tr-list span { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: right; }
+.add-row { display: flex; gap: 8px; align-items: center; }
+.add-row .inp { flex: 1; min-width: 0; }
+.add-row .btn { flex: none; }
+.vit-steps { padding-left: 1.4em; display: grid; gap: 6px; }
 .wr-dot { fill: var(--viz-court); stroke: var(--surface); stroke-width: 2; }
 .term { all: unset; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .term:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; border-radius: 2px; }

@@ -39,9 +39,12 @@ function gameCardHTML() {
 }
 
 /* ---------- 今日：負荷提醒、健康自評提醒 ---------- */
-function alertsHTML() {
+function alertsHTML(ti) {
   let html = '';
   const al = loadAlert(S.logs, todayStr());
+  const plan = ti && ti.sess && !sessLog(ti.ds, ti.sid) ? (ti.sid === HY_SID ? hyMinutes(Object.values(hyRows(ti))) : sessionMinutes(ti.sess, S.set.level, ti.f)) : 0;
+  const lg = al && (al.k === 'spike' || al.k === 'back') ? null : longAlert(S.logs, todayStr(), plan);
+  if (lg) html += '<div class="note-box warn" role="status"><div><b>' + esc(lg.n) + '</b><span>' + esc(lg.d) + '</span></div></div>';
   if (al) html += '<div class="note-box warn" role="status"><div><b>' + esc(al.n) + '</b><span>' + esc(al.d) + '</span></div></div>';
   if (S.screen && S.screen.red) {
     html += '<div class="note-box warn" role="status"><div><b>先看醫師，再開始訓練</b><span>' + esc(SCREEN_RED_TXT) + '</span>' +
@@ -59,12 +62,56 @@ function readyHTML(ti) {
   if (!ti.sess || sessLog(ti.ds, ti.sid) || (S.screen && S.screen.red)) return '';      // 還沒看醫師：不問今天練多少
   if (!ti.chk) {
     return '<div class="note-box ready"><div><b>練之前，30 秒自我檢查</b><span>回答 4 個問題：有沒有生病、哪裡痛、睡得好不好、累不累。App 會告訴你今天照練、練輕量版，還是休息。</span>' +
-      '<div><button class="btn sm" type="button" data-act="check">開始檢查</button></div></div></div>';
+      '<div class="btn-row"><button class="btn sm" type="button" data-act="check">開始檢查</button>' + (Object.keys(S.vit).length ? '' : '<button class="btn sm quiet" type="button" data-act="vit">加上睡眠和心率</button>') + '</div></div></div>';
   }
   const r = READY[ti.chk.res];
   return '<div class="note-box' + RES_CLS[ti.chk.res] + '"><div><b>今日檢查：' + esc(r.n) + '</b><span>' + esc(r.d) + '</span>' +
     '<div class="btn-row">' + (ti.chk.res === 'recover' && ti.sid !== 'm_recover' ? '<button class="btn sm" type="button" data-act="do" data-sid="m_recover">改做恢復伸展</button>' : '') +
     '<button class="btn sm ghost" type="button" data-act="check">重新檢查</button></div></div></div>';
+}
+
+/* ---------- 晨間數據：從 Apple 健康複製過來或自己填，只跟自己的平常值比 ---------- */
+const VIT_LBL = { hrv: ['心率變異', '毫秒'], rhr: ['靜止心率', '下／分'], sleep: ['睡眠', '小時'] };
+function vitHTML(ti) {
+  if (!Object.keys(S.vit).length) return '';
+  const v = own(S.vit, ti.ds) ? S.vit[ti.ds] : null;
+  if (!v) return '<div class="note-box ready"><div><b>今早的身體數據</b><span>執行捷徑之後按「貼上」，或自己填。</span><div class="btn-row"><button class="btn sm" type="button" data-act="vitPaste">貼上今早數據</button><button class="btn sm ghost" type="button" data-act="vit">自己填</button></div></div></div>';
+  const c = vitCheck(S.vit, ti.ds), line = Object.keys(VIT_LBL).filter(k => v[k] != null).map(k => VIT_LBL[k][0] + ' ' + v[k] + ' ' + VIT_LBL[k][1]).join('、');
+  const easyOk = c.easy && ti.sess && !sessLog(ti.ds, ti.sid) && (!ti.chk || ti.chk.res === 'go');
+  const txt = c.flags.length ? c.flags.join('；') + '。' + (c.easy ? '兩項以上比平常差，今天建議練輕量版。' : '只有一項，照課表練，覺得累就提早收。')
+    : c.need ? '再記 ' + c.need + ' 天，就能和你自己的平常值比。' : '和你的平常值差不多，照課表練。';
+  return '<div class="note-box' + (c.easy ? ' warn' : ' ready') + '"><div><b>今早：' + esc(line) + '</b><span>' + esc(txt) + '</span><div class="btn-row">' +
+    (easyOk ? '<button class="btn sm" type="button" data-act="vitEasy">今天練輕量版</button>' : '') + '<button class="btn sm ghost" type="button" data-act="vit">修改</button></div></div></div>';
+}
+function openVit(pre) {
+  const ds = todayStr(), v = Object.assign({}, own(S.vit, ds) ? S.vit[ds] : {}, pre || {});
+  const d = openSheet({ title: '今早的身體數據', body: '<div class="form"><div class="field"><button class="btn sm ghost" type="button" data-act="vitPaste">從剪貼板貼上</button></div>' +
+    Object.keys(VIT_LBL).map(k => '<div class="field"><label for="vit-' + k + '">' + VIT_LBL[k][0] + '（' + VIT_LBL[k][1] + '）</label><input class="inp" id="vit-' + k + '" type="number" inputmode="decimal" step="0.1" value="' + esc(v[k] == null ? '' : v[k]) + '" placeholder="' + { hrv: '例如 45', rhr: '例如 55', sleep: '例如 7' }[k] + '"></div>').join('') +
+    '<p class="small muted">有哪個填哪個。心率變異和靜止心率要記滿 7 天，才會和你自己的平常值比。數據只存在這台手機，只用來建議練多練少，不能判斷有沒有生病。</p>' +
+    '<details class="field credits"><summary class="lbl">用 iPhone「捷徑」自動複製（設定一次）</summary><ol class="small vit-steps"><li>打開「捷徑」，按右上角的＋新增一個捷徑。</li><li>加入「尋找健康樣本」：類型選「心率變異性」，照開始日期排序、最新的在前，只取 1 個。</li><li>再加一次「尋找健康樣本」：類型改成「靜止心率」，其他一樣。</li><li>加入「文字」：打「心率變異」後面放第一個結果，換行打「靜止心率」後面放第二個結果。</li><li>最後加入「拷貝到剪貼板」。</li><li>每天起床執行一次，回到這裡按「從剪貼板貼上」。睡眠自己填。</li></ol><p class="small muted">按鈕的名稱可能因為 iOS 版本略有不同。</p></details></div>',
+    foot: '<button class="btn" type="button" data-act="vitSave">儲存</button>' });
+  d.setAttribute('data-ds', ds);
+}
+function vitSave(d) {
+  const o = {}; let bad = false;
+  Object.keys(VIT_LBL).forEach(k => { const raw = $('#vit-' + k, d).value.trim(); if (!raw) return; const n = vitNum(k, raw); if (n === null) bad = true; else o[k] = n; });
+  if (bad) { toast('有數字超出合理範圍，請再看一次'); return; }
+  const ds = d.getAttribute('data-ds'); if (Object.keys(o).length) S.vit[ds] = o; else delete S.vit[ds];
+  save(); closeSheet(d); render(true); toast(Object.keys(o).length ? '已記下今早的數據' : '已清掉今天的數據');
+}
+/* 貼上：成功就把數字放進表單讓使用者看過再存；讀不到剪貼板就改成自己填 */
+function vitPaste(el) {
+  const open = o => { const d = el.closest('dialog'); if (d) closeSheet(d); openVit(o); };
+  const fail = () => { open(null); toast('讀不到剪貼板，請自己填'); };
+  try {
+    navigator.clipboard.readText().then(t => { const o = parseVit(t); if (o) { open(o); toast('已貼上，看過沒錯就按儲存'); } else { open(null); toast('剪貼板裡沒有看得懂的數據，請自己填'); } }).catch(fail);
+  } catch (e) { fail(); }
+}
+/* 2027/1/4 起國際賽改 15 分制：問一次要不要跟著改 */
+function sys15HTML() {
+  if (todayStr() < '2027-01-04' || S.set.sys === 15 || S.read.sys15 || !(S.setup || S.logs.length)) return '';
+  return '<div class="note-box"><div><b>國際賽改成 15 分制了</b><span>2027 年 1 月 4 日起，世界羽聯的比賽每局打 15 分。國內的球隊和聯賽還是可以打 21 分。你的計分板要用哪一種？</span><div class="btn-row">' +
+    '<button class="btn sm" type="button" data-act="sys15" data-v="15">改成 15 分</button><button class="btn sm ghost" type="button" data-act="sys15" data-v="21">維持 21 分</button></div></div></div>';
 }
 
 /* ---------- 練前檢查的面板 ---------- */
@@ -177,6 +224,13 @@ const GAME_ACT = {
     $$('button', el.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === el)));
   },
   chkSave: el => chkSave(el.closest('dialog')),
+  vit: () => openVit(null),
+  vitPaste: el => vitPaste(el),
+  vitSave: el => vitSave(el.closest('dialog')),
+  vitEasy: () => {
+    const ds = todayStr(), o = { ill: false, pain: 0, sleep: 0, tired: 2 }; o.res = readiness(o);
+    S.chk[ds] = o; save(); render(true); toast('今天改成輕量版');
+  },
   screen: () => { closeAllSheets(); openScreen(); },
   screenOk: el => { if (!S.screen || !armed(el, '再按一次，確定醫師同意了')) return; S.screen.red = false; save(); render(true); },
   sqPick: el => {
