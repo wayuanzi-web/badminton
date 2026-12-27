@@ -516,5 +516,43 @@ t('增肌：停練越久建議越輕，不會叫人加重；減量週後不誤�
   const h3 = [{ ds: 'c', sets: [set(19, 11), set(19, 11)] }, { ds: 'b', sets: [set(19, 11), set(19, 11), set(19, 11)] }, { ds: 'a', sets: [set(19, 10), set(19, 10), set(19, 10)] }];
   assert.ok(!A.hySuggest(h3, p, 'adj').stall);
 });
-
+t('增肌：停練回來不校準、太輕就加重、停練前後不混著比、每組各自加重、徒手換難度', () => {
+  const A = vm.runInContext('({ hySuggest, hyPlan, hyCtx, hyVarOf, hyMissed, hySetsText, cleanLift, HY_EX })', ctx);
+  const P = (x, o) => A.hyPlan(10, null, o || {}).find(p => p.x === x), set = (w, r, rir) => ({ w, r, rir, ok: true });
+  /* 校準：停練回來那次不排，延到下一次；身體狀況不好的輕量版也不排 */
+  assert.ok(!A.hyPlan(8, null, { cal: true, back: 1 }).some(p => p.cal)); assert.ok(!A.hyPlan(8, 'easy', { cal: true }).some(p => p.cal));
+  const lift = {}, rec = { eq: 'db', ex: [{ x: 'hy_row', sets: [set(20, 10, 2)] }] };
+  ['2026-10-01', '2026-10-04', '2026-10-08', '2026-10-11', '2026-10-15', '2026-10-18', '2026-10-22', '2026-10-25'].forEach(d => { lift[d] = rec; });
+  assert.ok(A.hyCtx(lift, '2026-10-29', {}, -1).cal, '第 9 次要校準');
+  assert.ok(!A.hyCtx(lift, '2026-11-13', {}, -1).cal, '停 19 天回來不校準');
+  lift['2026-11-13'] = rec; assert.ok(A.hyCtx(lift, '2026-11-16', {}, -1).cal, '延到下一次');
+  /* 每組都還剩 4 下以上：直接加重 */
+  let sg = A.hySuggest([{ ds: '2026-12-17', sets: [set(20, 10, 4), set(20, 10, 4)] }], P('hy_squat'), 'db');
+  assert.equal(sg.w, 22); assert.ok(sg.up && sg.light && /太輕/.test(sg.msg));
+  /* 停練前後不拿來比 */
+  const h = [['2026-12-20', 18], ['2026-12-17', 18], ['2026-11-28', 20]].map(a => ({ ds: a[0], sets: [set(a[1], 9, 2)] }));
+  assert.ok(!A.hySuggest(h, P('hy_squat'), 'db').stall, '停練前後不算沒進步');
+  h[2].ds = '2026-12-13'; assert.ok(A.hySuggest(h, P('hy_squat'), 'db').stall, '真的沒進步還是要提醒');
+  /* 每組重量不同：各自加 */
+  sg = A.hySuggest([{ ds: '2026-12-17', sets: [set(10, 12, 2), set(14, 12, 2), set(16, 12, 2)] }], P('hy_squat'), 'db');
+  assert.deepEqual([...sg.ws], [12, 16, 18]); assert.equal(sg.w, 12);
+  assert.equal(A.hySetsText([set(10, 12, 2), set(14, 12, 2)], 'db'), '10 公斤 × 12、14 公斤 × 12 下');
+  /* 徒手：做到上限就指出下一個做法，不會同時說沒進步；做到最後一個就停在那裡 */
+  const top = vr => ['2026-12-20', '2026-12-17', '2026-12-13'].map(ds => ({ ds, vr, sets: [set(0, 12, 2), set(0, 12, 2)] }));
+  sg = A.hySuggest(top(0), P('hy_press'), 'none'); assert.equal(sg.vr, 1); assert.ok(!sg.stall); assert.ok(sg.msg.includes(A.hyVarOf('hy_press', 'none', 1).n));
+  sg = A.hySuggest(top(3), P('hy_press'), 'none'); assert.equal(sg.vr, 3); assert.ok(/最難/.test(sg.msg));
+  /* 保養動作：有器材也不叫人加重 */
+  for (const eq of ['pack', 'db', 'adj', 'gym']) { sg = A.hySuggest([{ ds: '2026-12-17', sets: [set(1, 15, 2), set(1, 15, 2)] }], P('st_ytw'), eq); assert.equal(sg.w, 1, eq); assert.equal(sg.vr, 1); }
+  A.HY_EX.forEach(e => (e.lad || []).forEach((l, i) => assert.equal(A.hyVarOf(e.x, 'none', i + 1).n, l.n)));
+  assert.equal(A.hyVarOf('hy_press', 'db', 2).n, '啞鈴地板臥推', '有器材的不受徒手難度影響');
+  /* 舊紀錄照常讀取；做法存得住，亂填的收回範圍內 */
+  const old = { '2026-12-17': { eq: 'none', ex: [{ x: 'hy_press', sets: [{ w: 0, r: 10, rir: 2, ok: true }], pain: false, skip: false }], sec: 1800 } };
+  assert.deepEqual(JSON.parse(JSON.stringify(A.cleanLift(old))), old, '舊格式不變');
+  const c = A.cleanLift({ '2026-12-17': { eq: 'none', nl: 1, ex: [{ x: 'hy_press', vr: 99, sets: [] }] }, '2026-12-18': { eq: 'db', ex: [{ x: 'hy_press', vr: 2, sets: [] }] } });
+  assert.equal(c['2026-12-17'].ex[0].vr, 3); assert.equal(c['2026-12-17'].nl, 1); assert.equal(c['2026-12-18'].ex[0].vr, undefined);
+  /* 沒按完成的那一天 */
+  let m = A.hyMissed(old, [], '2026-12-19'); assert.equal(m.ds, '2026-12-17'); assert.equal(m.sets, 1); assert.equal(m.min, 30);
+  assert.equal(A.hyMissed(old, [], '2026-12-17'), null, '今天的不問'); assert.equal(A.hyMissed(old, [{ date: '2026-12-17', kind: 'lift' }], '2026-12-19'), null);
+  assert.equal(A.hyMissed(old, [], '2027-01-05'), null, '超過兩週不問');
+});
 console.log('\n' + n + ' 組測試通過');

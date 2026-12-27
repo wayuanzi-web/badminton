@@ -96,7 +96,7 @@ function cleanScreen(s) {
   const n = isFinite(yes) ? Math.min(SCREEN_Q.length, Math.max(0, yes)) : 0;
   return { at: s.at, yes: n, red: n > 0 && (s.red === true || s.red === 1) };
 }
-function cleanRead(r) { return { safety: !!(isObj(r) && r.safety), hyOff: !!(isObj(r) && r.hyOff) }; }
+function cleanRead(r) { return { safety: !!(isObj(r) && r.safety), hyOff: !!(isObj(r) && r.hyOff), hy1: !!(isObj(r) && r.hy1) }; }
 
 /* ---------- 訓練負荷：每次的分鐘數 × 自覺強度（session-RPE） ----------
    沒記強度的那一次用 5 分估算。這週和前四週的平均比，加得太快就提醒。 */
