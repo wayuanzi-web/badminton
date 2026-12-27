@@ -144,7 +144,7 @@ function tmPause(st) {
 /* ================= 步法點位 ================= */
 let CL = null;
 function openCaller(spec) {
-  const cfg = Object.assign({ gap: 2.5, n: 20, sets: 3, setRest: 60, prep: 5 }, spec || {});
+  const cfg = Object.assign({ gap: 2.5, n: 20, sets: 3, setRest: 60, prep: 5, pat: 'rand', vary: false }, spec || {});
   delete cfg.t;
   const st = { cfg, active: [1, 2, 3, 4, 5, 6], eng: null, cur: 0, lastIdx: -1, lastSec: null };
   CL = st;
@@ -174,13 +174,16 @@ function callerCourt(st, live) {
 }
 function clRenderCfg(st) {
   const c = st.cfg, total = c.sets * c.n * c.gap + (c.sets - 1) * c.setRest;
+  const pat = CALL_PATS.find(p => p.k === c.pat) || CALL_PATS[0], used = pat.seqs ? [1, 2, 3, 4, 5, 6].filter(id => pat.seqs.some(s => s.indexOf(id) >= 0)) : null;
   setSheetBody(st.d, '<div class="caller">' +
-    '<p class="muted small">把手機放在球網的方向。聽到或看到點位就移動過去、做揮拍動作，再回到中間的白點。點一下圓圈可以關掉不想練的點。</p>' +
-    '<div class="caller-court">' + callerCourt(st, false) + '</div>' +
+    '<p class="muted small">把手機放在球網的方向。聽到或看到點位就移動過去、做揮拍動作，再回到中間的白點。' + (used ? '' : '點一下圓圈可以關掉不想練的點。') + '</p>' +
+    '<div class="field"><span class="lbl" id="l-pat">跑哪種路線</span><div class="chips" role="group" aria-labelledby="l-pat">' + CALL_PATS.map(p => '<button class="chip" type="button" data-act="clPat" data-v="' + p.k + '" aria-pressed="' + (p === pat) + '">' + p.n + '</button>').join('') + '</div><span class="small muted">' + pat.d + '</span></div>' +
+    '<div class="caller-court">' + (used ? callerCourt({ active: used, cur: 0 }, true) : callerCourt(st, false)) + '</div>' +
     '<div class="tm-cfg">' + stepperHTML('gap', '每點間隔', c.gap, '秒') + stepperHTML('n', '每組點數', c.n, '點') +
     stepperHTML('sets', '組數', c.sets, '組') + stepperHTML('setRest', '組間休息', fmtStep(c.setRest), stepUnit(c.setRest)) + '</div>' +
     '<p class="tm-sum">全部做完約 ' + fmtDur(Math.round(total)) + '。</p>' +
     '<button class="btn block" type="button" data-act="clStart">開始</button>' +
+    '<label class="toggle" for="clVary"><span>快慢交錯（像真的來回，總時間一樣）</span><input type="checkbox" id="clVary" data-chg="vary"' + (c.vary ? ' checked' : '') + '></label>' +
     '<label class="toggle" for="clVoice"><span>語音喊點位' + (canSpeak() ? '' : '（這個瀏覽器不支援，改用高低不同的提示音）') + '</span><input type="checkbox" id="clVoice" data-chg="voice"' + (S.set.voice && canSpeak() ? ' checked' : '') + (canSpeak() ? '' : ' disabled') + '></label>' +
     '<label class="toggle" for="clSound"><span>提示音</span><input type="checkbox" id="clSound" data-chg="sound"' + (S.set.sound ? ' checked' : '') + '></label>' +
     '</div>');
@@ -218,15 +221,17 @@ function clStart(st) {
   st.eng = Engine(seq, {
     phase(e, p) {
       st.lastIdx = -1; st.lastSec = null;
+      if (p.ph === 'call') st.list = callList(c.pat, st.active, c.n, c.gap, c.vary);
       if (p.ph !== 'call') { st.cur = 0; elCourt.innerHTML = callerCourt(st, true); }
       if (p.ph === 'setrest') { beep(587, 420, 0.5); buzz([80, 60, 80]); }
     },
     tick(e, p) {
       if (p.ph === 'call') {
-        const idx = Math.min(c.n - 1, Math.floor((p.dur - e.left) / c.gap + 1e-6));
+        const at = p.dur - e.left + 1e-6; let idx = Math.max(0, st.lastIdx);
+        while (idx < c.n - 1 && st.list[idx + 1].at <= at) idx++;
         if (idx !== st.lastIdx) {
           st.lastIdx = idx;
-          st.cur = nextCall(st.active, st.cur);
+          st.cur = st.list[idx].id;
           elCourt.innerHTML = callerCourt(st, true);
           const nm = CALL_POINTS[st.cur - 1].n;
           elNow.textContent = nm;

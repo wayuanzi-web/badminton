@@ -555,4 +555,56 @@ t('增肌：停練回來不校準、太輕就加重、停練前後不混著比�
   assert.equal(A.hyMissed(old, [], '2026-12-17'), null, '今天的不問'); assert.equal(A.hyMissed(old, [{ date: '2026-12-17', kind: 'lift' }], '2026-12-19'), null);
   assert.equal(A.hyMissed(old, [], '2027-01-05'), null, '超過兩週不問');
 });
+t('增肌：只建議手上有的啞鈴；差太多先多做幾下；進步走勢', () => {
+  const A = vm.runInContext('({ hySuggest, hyPlan, cleanKgs, hyNextKg, hyPrevKg, hyTrend })', ctx);
+  const P = x => A.hyPlan(10, null, {}).find(p => p.x === x), H = (w, r, rir) => [{ ds: '2026-12-17', sets: [{ w, r, rir: rir == null ? 2 : rir, ok: true }, { w, r, rir: rir == null ? 2 : rir, ok: true }] }];
+  assert.deepEqual([...A.cleanKgs([10, '5', 5, -1, 'x', 7.4, 300])], [5, 7.5, 10]); assert.deepEqual([...A.cleanKgs(null)], []);
+  assert.equal(A.hyNextKg(10, 2, [5, 10, 15]), 15); assert.equal(A.hyNextKg(15, 2, [5, 10, 15]), 15); assert.equal(A.hyPrevKg(10, 2, [5, 10, 15]), 5); assert.equal(A.hyNextKg(10, 2, []), 12);
+  /* 小肌群 6 → 8 公斤多三分之一：先做到 15 下再換 */
+  let s = A.hySuggest(H(6, 12), P('hy_curl'), 'db'); assert.equal(s.w, 6); assert.deepEqual([...s.reps], [13, 13]); assert.ok(/做到 15 下再換/.test(s.msg));
+  s = A.hySuggest(H(6, 15), P('hy_curl'), 'db'); assert.equal(s.w, 8); assert.equal(s.reps[0], 8);
+  s = A.hySuggest(H(6, 12, 4), P('hy_curl'), 'db'); assert.equal(s.w, 8, '太輕就直接換');
+  /* 有填重量：只會落在拿得到的重量 */
+  s = A.hySuggest(H(16, 12), P('hy_squat'), 'db', [10, 16, 20]); assert.equal(s.w, 20); assert.ok(/加 4 公斤/.test(s.msg));
+  s = A.hySuggest(H(20, 12), P('hy_squat'), 'db', [10, 16, 20]); assert.equal(s.w, 20); assert.equal(s.reps[0], 13); assert.ok(/沒有更重/.test(s.msg));
+  s = A.hySuggest(H(20, 10), A.hyPlan(10, null, { back: 1 })[0], 'db', [10, 16, 20]); assert.equal(s.w, 16, '停練回來也選有的重量');
+  s = A.hySuggest(H(16, 12), P('hy_squat'), 'pack', [10, 16, 20]); assert.equal(s.w, 17, '背包不受啞鈴清單影響');
+  /* 走勢：重量不變、次數變多也算進步；徒手看次數 */
+  const day = (w, r) => ({ eq: 'db', ex: [{ x: 'hy_squat', sets: [{ w, r, rir: 2, ok: true }] }] });
+  let t = A.hyTrend({ '2026-12-01': day(20, 8), '2026-12-04': day(20, 10), '2026-12-08': day(18, 8) }, 'hy_squat', 'db', '2027-01-01');
+  assert.equal(t.pts.length, 3); assert.ok(t.pts[1].v > t.pts[0].v); assert.equal(t.best.ds, '2026-12-04'); assert.ok(t.loaded);
+  assert.equal(A.hyTrend({}, 'hy_squat', 'db', '2027-01-01'), null);
+  t = A.hyTrend({ '2026-12-01': { eq: 'none', ex: [{ x: 'hy_press', sets: [{ w: 0, r: 9, rir: 2, ok: true }, { w: 0, r: 11, rir: 1, ok: true }] }] } }, 'hy_press', 'none', '2027-01-01'); assert.equal(t.pts[0].v, 11); assert.ok(!t.loaded);
+});
+t('步法路線：點位都在路線裡、不原地重複、總時間不變', () => {
+  const A = vm.runInContext('({ CALL_PATS, callList })', ctx); let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  A.CALL_PATS.forEach(p => {
+    for (const vary of [false, true]) for (let k = 0; k < 20; k++) {
+      const l = A.callList(p.k, [1, 2, 3, 4, 5, 6], 20, 2.5, vary, rnd); assert.equal(l.length, 20); assert.equal(l[0].at, 0);
+      for (let i = 1; i < 20; i++) { assert.notEqual(l[i].id, l[i - 1].id, p.k); const g = l[i].at - l[i - 1].at; assert.ok(g > 1.2 && g < 5, p.k + ' ' + g); }
+      assert.ok(l[19].at < 50); if (p.seqs) { const ok = new Set([].concat(...p.seqs)); assert.ok(l.every(o => ok.has(o.id))); }
+      if (!vary) assert.ok(Math.abs(l[19].at - 47.5) < 1e-6);
+    }
+  });
+  assert.ok(A.callList('rand', [1, 6], 10, 2, false, rnd).every(o => o.id === 1 || o.id === 6), '隨機只喊選的點');
+});
+t('單次練太多：和近 30 天最長的比，新手和差一點點的不吵', () => {
+  const f = vm.runInContext('longAlert', ctx), L3 = (d, min) => ({ date: d, kind: 'court', min }), b = [L3('2026-12-05', 40), L3('2026-12-10', 50), L3('2026-12-15', 45)];
+  assert.equal(f(b, '2026-12-20', 60), null); assert.equal(f(b, '2026-12-20', 90).k, 'plan'); assert.ok(/55 分鐘左右/.test(f(b, '2026-12-20', 90).d));
+  assert.equal(f(b.slice(0, 2), '2026-12-20', 90), null, '紀錄太少不判斷');
+  assert.equal(f(b.concat(L3('2026-12-20', 120)), '2026-12-20', 0).k, 'done'); assert.equal(f(b.concat(L3('2026-12-20', 120)), '2026-12-21', 0).k, 'done'); assert.equal(f(b.concat(L3('2026-12-20', 120)), '2026-12-23', 0), null);
+});
+t('晨間數據：看得懂捷徑的文字，只跟自己的平常值比，壞資料清掉', () => {
+  const A = vm.runInContext('({ parseVit, cleanVit, vitCheck, cleanKgLog })', ctx), J = o => JSON.parse(JSON.stringify(o));
+  assert.deepEqual(J(A.parseVit('心率變異 45.3 ms\n靜止心率 52 次/分')), { hrv: 45.3, rhr: 52 });
+  assert.deepEqual(J(A.parseVit('hrv=38;rhr=60;sleep=6.5')), { hrv: 38, rhr: 60, sleep: 6.5 });
+  assert.deepEqual(J(A.parseVit('心率變異性：41\n睡眠 7 小時 30 分')), { hrv: 41, sleep: 7.5 });
+  assert.equal(A.parseVit('今天天氣很好'), null); assert.equal(A.parseVit('hrv 9999'), null); assert.equal(A.parseVit(null), null);
+  const v = {}; for (let i = 1; i <= 8; i++) v['2026-12-0' + i] = { hrv: 48 + (i % 3) * 2, rhr: 52 + (i % 2) };
+  v['2026-12-10'] = { hrv: 30, rhr: 62, sleep: 7 }; let c = A.vitCheck(v, '2026-12-10'); assert.ok(c.easy); assert.equal(c.flags.length, 2);
+  v['2026-12-10'] = { hrv: 49, rhr: 53, sleep: 5 }; c = A.vitCheck(v, '2026-12-10'); assert.ok(!c.easy); assert.equal(c.flags.length, 1);
+  c = A.vitCheck({ '2026-12-01': { hrv: 50 }, '2026-12-02': { hrv: 20 } }, '2026-12-02'); assert.equal(c.flags.length, 0, '不到 7 天不判斷'); assert.equal(c.need, 6);
+  assert.deepEqual(J(A.cleanVit({ '2026-12-01': { hrv: 45, rhr: 'x', sleep: 99 }, bad: { hrv: 1 }, '2026-12-02': {} })), { '2026-12-01': { hrv: 45 } });
+  assert.deepEqual(J(A.cleanKgLog({ '2026-12-01': 70.55, '2026-12-02': 5, x: 70 })), { '2026-12-01': 70.6 });
+});
 console.log('\n' + n + ' 組測試通過');

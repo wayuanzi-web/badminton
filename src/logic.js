@@ -147,6 +147,30 @@ function nextCall(active, prev, rnd) {
   return from[Math.floor((rnd || Math.random)() * from.length)];
 }
 
+/* 步法路線：單打、雙打常見的跑法，一串是一個來回裡依序要到的點 */
+const CALL_PATS = [
+  { k: 'rand', n: '隨機', d: '六個點隨機喊，練反應。' },
+  { k: 's4', n: '單打四角', d: '後場、前場的對角來回跑，練單打最累的大範圍移動。', seqs: [[5, 2, 6, 1], [6, 1, 5, 2], [5, 1, 6, 2], [6, 2, 5, 1]] },
+  { k: 'spull', n: '單打拉吊', d: '先被壓在後場兩邊，再突然被吊到網前。', seqs: [[5, 6, 1], [6, 5, 2], [5, 6, 5, 2], [6, 5, 6, 1], [5, 6, 2], [6, 5, 1]] },
+  { k: 'datt', n: '雙打進攻', d: '後場左右連續進攻，接著上網封網。', seqs: [[5, 6, 1], [6, 5, 2], [5, 6, 5, 2], [6, 5, 6, 1], [6, 2, 1], [5, 1, 2]] },
+  { k: 'ddef', n: '雙打防守', d: '左右接殺，抓機會上網或退後反攻。', seqs: [[3, 4, 1], [4, 3, 2], [3, 4, 3, 5], [4, 3, 4, 6], [3, 4, 6], [4, 3, 1]] }
+];
+/* 排好一整組要喊的點和每一點停多久：總時間不變；vary 時快慢交錯，像真的來回 */
+function callList(pat, active, n, gap, vary, rnd) {
+  rnd = rnd || Math.random;
+  const def = CALL_PATS.find(p => p.k === pat), ids = [];
+  const seqs = def && def.seqs ? def.seqs : null;
+  while (ids.length < n) {
+    const prev = ids[ids.length - 1] || 0;
+    if (!seqs) { ids.push(nextCall(active, prev, rnd)); continue; }
+    const pool = seqs.filter(s => s[0] !== prev), s = pool[Math.floor(rnd() * pool.length)];
+    s.forEach(id => { if (ids.length < n) ids.push(id); });
+  }
+  const f = ids.map(() => (vary ? [0.75, 1, 1, 1.35][Math.floor(rnd() * 4)] : 1)), k = n / f.reduce((a, x) => a + x, 0);
+  let at = 0;
+  return ids.map((id, i) => { const o = { id, at }; at += f[i] * k * gap; return o; });
+}
+
 /* ---------- 計分 ---------- */
 function sbTarget(sys) { return sys === 15 ? { to: 15, cap: 21, mid: 8 } : { to: 21, cap: 30, mid: 11 }; }
 function sbWon(a, b, sys) {

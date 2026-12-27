@@ -240,11 +240,17 @@ function settingsBody() {
     '<div class="field"><span class="lbl">重訓用的器材</span><div class="opt" role="group" aria-label="重訓用的器材">' + HY_EQ.map(e =>
       '<button type="button" data-act="setEq" data-v="' + e.k + '" aria-pressed="' + (st.eq === e.k) + '"><b>' + e.n + '</b><span>' + e.d + '</span></button>').join('') + '</div>' +
       '<span class="small muted">每個增肌動作都有沒有器材時的做法。重量不用先猜公斤數，照「還剩幾下」來選：目標還剩 2 下，前 4 次還剩 3 下。</span></div>' +
+    (hyOwnOk(st.eq) ? '<div class="field"><span class="lbl" id="l-kgs">你有哪些啞鈴重量（公斤，選填）</span><div class="pick-q" role="group" aria-labelledby="l-kgs">' +
+      Array.from(new Set(HY_KGS.concat(st.kgs))).sort((a, b) => a - b).map(k => '<button type="button" data-act="setKgs" data-v="' + k + '" aria-pressed="' + (st.kgs.indexOf(k) >= 0) + '">' + k + '</button>').join('') + '</div>' +
+      '<div class="add-row"><input class="inp" id="s-kg" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" placeholder="其他重量，例如 7.5" aria-label="其他重量"><button class="btn sm ghost" type="button" data-act="addKg">加入</button></div>' +
+      '<span class="small muted">選了之後，加重只會建議你拿得到的重量。兩手各一顆時選一顆的重量。</span></div>' : '') +
     '<label class="toggle" for="s-calf"><span>增肌課加做提踵（練小腿，蹬跨和起跳更有力）</span><input type="checkbox" id="s-calf" data-chg="calf"' + (st.calf ? ' checked' : '') + '></label>' +
     '<div class="field"><label for="s-start">計畫從哪一週開始</label><input class="inp" id="s-start" type="date" value="' + st.start + '" data-chg="start"><span class="small muted">選任何一天，會自動對齊到那一週的週一。</span></div>' +
     '<div class="field"><span class="lbl">平常打的計分制</span><div class="seg wide" role="group" aria-label="計分制"><button type="button" data-act="setSys" data-v="21" aria-pressed="' + (st.sys === 21) + '">21 分制</button><button type="button" data-act="setSys" data-v="15" aria-pressed="' + (st.sys === 15) + '">15 分制</button></div></div>' +
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
+    (isIOS() || navigator.audioSession ? '<label class="toggle" for="s-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="s-loud" data-chg="loud"' + (st.loud ? ' checked' : '') + '></label>' : '') +
+    '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button></div>' +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">文字大小</span><div class="seg wide" role="group" aria-label="文字大小">' +
@@ -414,7 +420,8 @@ function restoreApply(btn) {
   if (!isObj(obj) || !isObj(obj.set) || !Array.isArray(obj.logs)) { toast('這不是有效的備份文字，請確認有完整貼上'); return; }
   if (!armed(btn, '再按一次，確定取代')) return;
   S = normalize(obj); GS = null; save(); UI.planWeek = null; SBG = null; sbKeep();
-  closeSheet(d); render(); toast('已還原 ' + S.logs.length + ' 筆紀錄');
+  const nl = Object.keys(S.lift).length;
+  closeSheet(d); render(); toast('已還原 ' + S.logs.length + ' 筆訓練紀錄' + (nl ? '、' + nl + ' 天的重訓組數' : ''));
 }
 
 /* ---------- 操作處理 ---------- */
@@ -602,6 +609,15 @@ const ACT = {
     settingsChanged(el);
   },
   setEq: el => { const v = el.getAttribute('data-v'); S.set.eq = HY_EQ_K.indexOf(v) >= 0 ? v : 'none'; settingsChanged(el); },
+  setKgs: el => { const v = +el.getAttribute('data-v'), a = S.set.kgs, i = a.indexOf(v); S.set.kgs = cleanKgs(i >= 0 ? a.filter(x => x !== v) : a.concat(v)); settingsChanged(el); },
+  addKg: el => {
+    const i = $('#s-kg', el.closest('dialog')), v = i ? parseFloat(i.value) : NaN;
+    if (!(v >= 0.5 && v <= 100)) { toast('填 0.5 到 100 公斤'); return; }
+    S.set.kgs = cleanKgs(S.set.kgs.concat(v)); settingsChanged(el); toast('已加入 ' + fmtKg(Math.round(v * 2) / 2));
+  },
+  tryAudio: () => { audioCtx(); beep(1175, 300, 0.6); setTimeout(() => { if (!speak('試聽，聽得到嗎')) toast('這台裝置沒有中文語音，訓練時會用提示音'); }, 500); },
+  sys15: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; S.read.sys15 = true; save(); render(true); toast('計分板用 ' + S.set.sys + ' 分制，之後在設定可以改'); },
+  clPat: el => { if (!CL) return; const k = el.getAttribute('data-v'); CL.cfg.pat = CALL_PATS.some(p => p.k === k) ? k : 'rand'; CL.cfg.vary = CL.cfg.pat !== 'rand'; clRenderCfg(CL); },
   setSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; settingsChanged(el); },
   /* 計時器與步法點位 */
   step: el => { const f = el.getAttribute('data-f'), dd = +el.getAttribute('data-d'); if (el.closest('.caller') && CL) clStep(CL, f, dd); else if (TM) tmStep(TM, f, dd); },
@@ -673,6 +689,8 @@ document.addEventListener('change', e => {
   }
   const chg = el.getAttribute('data-chg');
   if (chg === 'calf') { S.set.calf = !!el.checked; save(); render(); return; }
+  if (chg === 'loud') { S.set.loud = !!el.checked; save(); if (!S.set.loud) audioLoud(false); return; }
+  if (chg === 'vary') { if (CL) { CL.cfg.vary = !!el.checked; clRenderCfg(CL); } return; }
   if (chg === 'sound' || chg === 'voice') { S.set[chg] = !!el.checked; save(); if (el.checked && chg === 'sound') { audioCtx(); beep(880, 120, 0.4); } return; }
   if (chg === 'start') {
     /* 只更新資料，不重繪面板：用鍵盤逐段輸入日期時每一段都會觸發 change，重繪會打斷輸入。對齊週一等離開欄位時再顯示 */
@@ -693,7 +711,7 @@ document.addEventListener('input', e => {
   if (k === 'exQ') { UI.exQ = el.value; const l = $('#exList'); if (l) l.innerHTML = exListHTML(); }
   else if (k === 'kg') {
     const v = parseFloat(el.value);
-    S.set.kg = (v >= 30 && v <= 200) ? v : null; saveSoon();
+    S.set.kg = (v >= 30 && v <= 200) ? v : null; if (S.set.kg) S.kgLog[todayStr()] = Math.round(v * 10) / 10; saveSoon();
     const o = $('#calcOut'); if (o) o.innerHTML = dietCalcHTML();
   } else if (k === 'sbName') {
     const side = +el.getAttribute('data-side'), p = +el.getAttribute('data-p');

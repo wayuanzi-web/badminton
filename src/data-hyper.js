@@ -246,6 +246,19 @@ function hyMissed(lift, logs, today) {
   const sets = lift[ds].ex.reduce((a, e) => a + (e.sets || []).length, 0), m = Math.round((lift[ds].sec || 0) / 60);
   return { ds, sets, min: m >= 5 && m <= 180 ? m : Math.max(10, Math.round((600 + sets * 165) / 300) * 5) };      // 沒有可用的時間就照組數估
 }
+/* 一個動作的進步走勢：每次取最好的一組。有重量的換算成「最多能舉一次的重量」（Epley 公式，次數加上餘力），徒手的看次數 */
+function hyTrend(lift, x, eq, upto) {
+  const all = hyHistory(lift, x, eq, upto).reverse(); if (!all.length) return null;
+  const loaded = eq !== 'none' && all.some(h => hyTopW(h.sets) > 0), vr = all[all.length - 1].vr || 0;
+  const use = loaded ? all : all.filter(h => (h.vr || 0) === vr);
+  const pts = use.map(h => {
+    const v = s => (loaded ? (+s.w || 0) * (1 + (s.r + Math.min(3, s.rir)) / 30) : s.r);
+    const b = h.sets.filter(s => s.ok !== false && s.r > 0 && (!loaded || s.w > 0)).sort((a, c) => v(c) - v(a))[0];
+    return b ? { ds: h.ds, v: Math.round(v(b) * 10) / 10, w: +b.w || 0, r: b.r } : null;
+  }).filter(Boolean);
+  if (!pts.length) return null;
+  return { loaded, vr, pts, best: pts.reduce((a, p) => (p.v > a.v ? p : a), pts[0]) };
+}
 /* 某一週（週一的日期）各肌群的有效組數 */
 function hyWeek(lift, monStr) {
   const mon = parseYmd(monStr), end = ymd(addDays(mon, 6));
@@ -278,8 +291,16 @@ function hySetsText(sets, eq) {
   if (eq !== 'none' && w > 0 && sets.some(s => (+s.w || 0) !== w)) return sets.map(s => fmtKg(+s.w || 0) + ' × ' + s.r).join('、') + ' 下';   // 每組重量不同：一組一組寫
   return (eq !== 'none' && w > 0 ? fmtKg(w) + '：' : '') + sets.map(s => s.r).join('、') + ' 下';
 }
+/* 使用者手上有的啞鈴重量（選填）：建議只會落在拿得到的重量上 */
+const HY_KGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 22, 24, 25, 28, 30];
+const hyOwnOk = eq => eq === 'db' || eq === 'adj';
+const cleanKgs = v => (Array.isArray(v) ? v : []).map(Number).filter((x, i, a) => isFinite(x) && x >= 0.5 && x <= 100 && a.indexOf(x) === i).map(x => Math.round(x * 2) / 2).sort((a, b) => a - b).slice(0, 40);
+/* 下一個比較重、比較輕的重量；沒有更重的就回傳原來的重量 */
+function hyNextKg(w, step, kgs) { if (kgs && kgs.length) { const n = kgs.find(x => x > w); return n === undefined ? w : n; } return Math.min(500, w + step); }
+function hyPrevKg(w, step, kgs) { if (kgs && kgs.length) { const l = kgs.filter(x => x < w); return l.length ? l[l.length - 1] : w; } return Math.max(0, w - step); }
 /* 這次的建議：重量（每組不同時另外給 ws）、每組目標次數、做法 vr、一句說明 */
-function hySuggest(hist, p, eq) {
+function hySuggest(hist, p, eq, own) {
+  const kgs = hyOwnOk(eq) && own && own.length ? own : null;
   const step = hyStep(p.x, eq), lad = hyLad(p.x, eq), lite = !!(HY_BY_X[p.x] && HY_BY_X[p.x].lite);
   if (!hist.length) {
     return { w: null, reps: [], first: true, vr: 0,
@@ -290,9 +311,10 @@ function hySuggest(hist, p, eq) {
   /* 每組重量不同（越做越重或最後減重）：每組照自己的重量調，不要全部跳到最重的那組 */
   const kg = f => (mixed ? { w: f(ws[0]), ws: ws.map(f) } : { w: f(w) });
   const bad = last.some(s => s.ok === false), allTop = last.every(s => s.r >= p.hi), light = last.every(s => s.rir >= 4 && s.r >= p.lo);
+  const up = x => hyNextKg(x, step, kgs), jump = step > 0 && w > 0 ? (up(w) - w) / w : 0;
   let out;
   if (p.back) {
-    const cut = x => (step > 0 ? Math.max(Math.min(x, step), Math.floor(x * 0.9 / step) * step) : x);
+    const cut = x => (kgs ? (kgs.filter(k => k <= x * 0.92).pop() || Math.min(x, kgs[0])) : step > 0 ? Math.max(Math.min(x, step), Math.floor(x * 0.9 / step) * step) : x);
     return step > 0 && w > 0
       ? Object.assign(kg(cut), { vr, reps: last.map(() => p.lo), back: true, msg: '停了兩週以上，今天重量先減 1 成，' + (mixed ? '每組都減' : '用 ' + fmtKg(cut(w))) + '，每組做到 ' + p.lo + ' 下以上就好。做順了再照原本的方式加。' })
       : { w, vr, reps: last.map(() => p.lo), back: true, msg: '停了兩週以上，今天每組少做 2 下、多留 1 下餘力，做順了再照原本的方式加。' };
@@ -301,13 +323,16 @@ function hySuggest(hist, p, eq) {
   const tooEasy = light ? '上次每組都還剩 4 下以上，太輕了' : '上次每組都做到 ' + p.hi + ' 下';
   if (bad) {
     out = Object.assign(kg(x => x), { reps: last.map(range), msg: '上次有一組動作沒守住，今天維持' + same + '，先把每一下做完整。' });
-  } else if ((allTop || light) && step > 0 && w < 500) {
-    const up = x => Math.min(500, x + step), reps = last.map(s => (light && s.r < p.hi ? range(s) : p.lo));
+  } else if (allTop && !light && jump > (HY_BY_X[p.x] && HY_BY_X[p.x].big ? 0.25 : 0.2) && last.some(s => s.r < p.hi + 3)) {
+    /* 下一個重量差太多（小肌群最常見）：先在原重量多做幾下，再換過去 */
+    out = Object.assign(kg(x => x), { reps: last.map(s => Math.min(p.hi + 3, s.r + 1)), more: true, msg: '上次每組都做到 ' + p.hi + ' 下。下一個重量 ' + fmtKg(up(w)) + '，一次跳得比較多，先用原來的重量做到 ' + (p.hi + 3) + ' 下再換。' });
+  } else if ((allTop || light) && step > 0 && up(w) > w) {
+    const reps = last.map(s => (light && s.r < p.hi ? range(s) : p.lo));
     out = Object.assign(kg(up), { reps, up: true, msg: tooEasy + '，今天' + (mixed ? '每組各' : '') + '加 ' + (up(w) - w) + ' 公斤，' + (light ? '做到還剩 ' + p.rir + ' 下就停。' : '每組做到 ' + p.lo + ' 下以上就好。') });
   } else if (allTop || light) {
     out = lad && vr < lad.length
       ? { w, vr: vr + 1, reps: last.map(() => p.lo), up: true, msg: tooEasy + '：今天換難一點的「' + lad[vr].n + '」，每組做到 ' + p.lo + ' 下以上就好。' }
-      : { w, reps: last.map(() => p.hi), up: true, msg: lite ? '這個動作已經做得很好，維持就好，不用再加難度。' : tooEasy + '，而且已經是最難的做法：可以多做幾下，或用背包加重。' };
+      : { w, reps: last.map(s => Math.max(p.hi, Math.min(20, s.r + 1))), up: true, msg: kgs && !lite ? tooEasy + '，手上沒有更重的啞鈴了：先用這個重量多做幾下（最多 20 下），或往下放數 3 秒。' : lite ? '這個動作已經做得很好，維持就好，不用再加難度。' : tooEasy + '，而且已經是最難的做法：可以多做幾下，或用背包加重。' };
   } else if (last.some(s => s.r < p.lo)) {
     out = Object.assign(kg(x => x), { reps: last.map(s => Math.max(p.lo, s.r)), msg: '上次有一組不到 ' + p.lo + ' 下，今天維持' + same + '。' + (vr > 0 && last.every(s => s.r < p.lo) ? '還是太難的話，換回上一個做法。' : '') });
   } else {

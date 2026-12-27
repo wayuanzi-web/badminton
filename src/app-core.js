@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-28 增肌訓練修正版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-28 進步圖與步法路線版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -41,7 +41,7 @@ function defaultStart() {
 function defaultState() {
   return {
     v: 2, setup: false,
-    set: { level: 0, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, kg: null, eq: 'none' },
+    set: { level: 0, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, loud: false, kg: null, eq: 'none', kgs: [] },
     day: {},        // day[日期][課表代碼] = { ck: { '段落-項目': 1 } }
     over: {},       // over[日期] = 當天改做的課表代碼
     logs: [],       // { id, date, kind, title, min, rpe, note, result, score, sid }
@@ -50,8 +50,10 @@ function defaultState() {
     sb: { names: cleanNames(null), mode: 'D', first: 0 },
     chk: {},        // chk[日期] = 練前自我檢查 { ill, pain, sleep, tired, res }
     screen: null,   // 健康自評 { at: 日期, yes: 答「是」的題數 }
+    kgLog: {},      // kgLog[日期] = 體重
+    vit: {},        // vit[日期] = 晨間數據 { hrv, rhr, sleep }
     lift: {},       // lift[日期] = 增肌訓練每組的紀錄 { eq, ex: [{ x, sets: [{ w, r, rir, ok }], pain }] }
-    read: { safety: false, hyOff: false, hy1: false }
+    read: { safety: false, hyOff: false, hy1: false, sys15: false }
   };
 }
 /* 不管來源是儲存空間還是貼上的備份，一律逐欄清洗，型別不對就用預設值 */
@@ -67,7 +69,7 @@ function normalize(s) {
       days: (Array.isArray(st.days) && st.days.length === 7) ? st.days.map(k => (k === 'court' || k === 'off' || k === 'lift') ? k : 'rest') : d.set.days,
       start: isYmd(st.start) ? ymd(mondayOf(parseYmd(st.start))) : d.set.start,
       sys: Number(st.sys) === 15 ? 15 : 21,
-      sound: st.sound !== false, voice: st.voice !== false,
+      sound: st.sound !== false, voice: st.voice !== false, loud: st.loud === true, kgs: cleanKgs(st.kgs),
       kg: (isFinite(kg) && kg >= 30 && kg <= 200) ? kg : null,
       eq: HY_EQ_K.indexOf(st.eq) >= 0 ? st.eq : 'none',
       focus: Array.isArray(st.focus) ? st.focus.filter((g, i, a) => HY_FOCUS_OK.indexOf(g) >= 0 && a.indexOf(g) === i).slice(0, 2) : [],
@@ -78,7 +80,7 @@ function normalize(s) {
     },
     day: cleanDays(s.day), over: cleanOver(s.over), logs: cleanLogs(s.logs), tests: cleanTests(s.tests), arch: cleanArch(s.arch),
     sb: { names: cleanNames(sb.names), mode: sb.mode === 'S' ? 'S' : 'D', first: Number(sb.first) === 1 ? 1 : 0 },
-    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read), lift: cleanLift(s.lift), bak: isYmd(s.bak) ? s.bak : null, nag: isYmd(s.nag) ? s.nag : null
+    chk: cleanChk(s.chk), screen: cleanScreen(s.screen), read: cleanRead(s.read), lift: cleanLift(s.lift), kgLog: cleanKgLog(s.kgLog), vit: cleanVit(s.vit), bak: isYmd(s.bak) ? s.bak : null, nag: isYmd(s.nag) ? s.nag : null
   };
 }
 const firstRead = store.read();
@@ -120,7 +122,7 @@ const mirror = {
   queue() { if (!this.on || !this.ready) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.put(), 300); },
   flush() { if (this.timer) { clearTimeout(this.timer); this.timer = null; this.put(); } }
 };
-const hasData = s => !!(s.setup || s.logs.length || s.arch.length || Object.keys(s.day).length || Object.keys(s.tests).length || Object.keys(s.over).length || Object.keys(s.chk).length || s.screen || Object.keys(s.lift).length);
+const hasData = s => !!(s.setup || s.logs.length || s.arch.length || Object.keys(s.day).length || Object.keys(s.tests).length || Object.keys(s.over).length || Object.keys(s.chk).length || s.screen || Object.keys(s.lift).length || Object.keys(s.kgLog || {}).length || Object.keys(s.vit || {}).length);
 let gameT = 0, gameTimer = null, fullWarned = false;
 function save() {
   const was = store.ok;
@@ -354,8 +356,16 @@ function toast(msg, act, ms) {
 }
 
 /* ---------- 聲音、語音、螢幕恆亮 ---------- */
-let AC = null;
+let AC = null, audT = null;
+/* iPhone 開靜音時，網頁合成的提示音預設不會響。使用者選了「靜音也要響」，訓練時就把聲音改成播放模式（正在放的音樂可能會停），用完還原 */
+function audioLoud(on) {
+  clearTimeout(audT);
+  try { const a = navigator.audioSession; if (a) { const t = on && S.set.loud ? 'playback' : 'auto'; if (a.type !== t) a.type = t; } } catch (e) { /* 不支援就照原本的方式 */ }
+}
+const audioRest = () => { clearTimeout(audT); audT = setTimeout(() => audioLoud(false), 3000); };
+function audioUse() { audioLoud(true); if (!wakeWant) audioRest(); }
 function audioCtx() {
+  audioUse();
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
   if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) { /* 忽略 */ } }
   return AC;
@@ -393,6 +403,7 @@ function speak(text, onFail) {
     const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
     u.lang = v && v.lang ? v.lang : 'zh-TW'; if (v) u.voice = v; u.rate = 1.15;
     if (onFail) u.onerror = ev => { if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') onFail(); };
+    audioUse();
     window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     return true;
   } catch (e) { return false; }
@@ -427,8 +438,8 @@ function wakeReq() {
     }).catch(() => {});
   } catch (e) { /* 忽略 */ }
 }
-function wakeOn() { wakeWant = true; wakeReq(); }
-function wakeOff() { wakeWant = false; wakeSeq++; try { if (wake) wake.release(); } catch (e) { /* 忽略 */ } wake = null; }
+function wakeOn() { wakeWant = true; clearTimeout(audT); wakeReq(); }
+function wakeOff() { wakeWant = false; audioRest(); wakeSeq++; try { if (wake) wake.release(); } catch (e) { /* 忽略 */ } wake = null; }
 
 /* ---------- 好按的數字與日期輸入：用 − ＋ 和常用值，不必叫出鍵盤 ---------- */
 /* id：輸入框的 id；o.step 每按一下加減多少；o.quick 常用值；o.max 上限 */
