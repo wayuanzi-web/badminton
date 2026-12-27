@@ -174,17 +174,35 @@ function shellPart(name, id, thickFn, infl, k, off) {
 }
 // 回傳「表面要比皮膚往內縮多少」：區域外回傳 null；越靠邊縮越多，中間貼近皮膚
 const taper = (d, f, o0, o1) => d <= 0 ? null : o0 + (o1 - o0) * (1 - Math.min(1, d / f)) ** 2;
-const lines = [0.905, 1.02, 1.105, 1.185, 1.262];
+// 第十二版腹肌：腱劃微斜、彎曲、左右錯開一點；上面兩塊短、往下漸高；肚臍以下一整片往下收窄
+// 腱劃高度 = 基準 + 斜率×(離中線) + 微彎；右側（x<0，畫面左）整條往上/下錯開一點，像真人不完全齊平
+const LINES = [[0.905, 0, 0], [1.025, -0.06, 0.0015], [1.110, 0.10, -0.002], [1.190, 0.16, 0.003], [1.262, 0, 0]];
+const lineY = (j, ax, sgn) => { const [b, sl, off] = LINES[j]; if (j === 0 || j === 4) return b; return b + sl * (ax - 0.02) + 0.004 * Math.sin(ax * 60 + j) + (sgn < 0 ? off : -off * 0.5); };
 // 腹直肌底層：整片往內縮 7mm，讓腹肌塊之間只是淺溝，不會露出洞
 shellPart('Rectus abdominis (patch)', 900002, (x, y, z) => { if (z <= 0) return null; const d = polyDist(Math.abs(x) + 0.002, y, RECT); return d > 0 ? 0.0075 : null; }, 0.0, 0.004);
 for (let sgn of [-1, 1]) for (let j = 0; j < 4; j++) {
-  const ya = lines[j] + 0.0035, yb = lines[j + 1] - 0.0035;
   shellPart('Rectus abdominis (patch)', 900002, (x, y, z) => {
     if (z <= 0 || x * sgn <= 0) return null; const ax = Math.abs(x);
-    const dx = Math.min(ax - 0.003, polyDist(ax, y, RECT) - 0.001), dy = Math.min(y - ya, yb - y);
-    const rc = 0.018; const dd = (dx < rc && dy < rc) ? rc - Math.hypot(rc - dx, rc - dy) : Math.min(dx, dy); return taper(dd, 0.04, 0.0, 0.011);
+    const ya = lineY(j, ax, sgn) + (j === 0 ? 0 : 0.003), yb = lineY(j + 1, ax, sgn) - (j === 3 ? 0 : 0.003);
+    const alba = j === 0 ? 0.0025 : 0.0045;                       // 白線肚臍以上寬、以下窄
+    const dx = Math.min(ax - alba, polyDist(ax, y, RECT) - 0.001), dy = Math.min(y - ya, yb - y);
+    if (j === 0) {                                                 // 肚臍以下：沒有方角，一整片往下收窄、圓弧隆起
+      const d = Math.min(dx * 1.4, yb - y + 0.012, y - ya + 0.03); return taper(d, 0.06, 0.0, 0.010);
+    }
+    const rx = 0.026, ry = 0.014;                                  // 橢圓圓角：橫向圓、縱向的腱劃溝窄
+    const ex = Math.max(0, rx - dx) / rx, ey = Math.max(0, ry - dy) / ry;
+    const dd = (dx < rx && dy < ry) ? Math.min(rx, ry) * (1 - Math.hypot(ex, ey)) : Math.min(dx, dy * 1.6);
+    return taper(dd, 0.035, 0.0, 0.0125);
   }, 0.003, 0.004);
 }
+// 腹外斜肌：上外側邊緣做成鋸齒，和前鋸肌的肌齒交錯（4 齒）
+const OBL_TEETH = (ax, y) => {
+  const ux = 0.163 - 0.10, uy = 1.10 - 1.25, L = Math.hypot(ux, uy);   // 沿肋骨側從 (0.10,1.25) 到 (0.163,1.10)
+  const t = ((ax - 0.10) * ux + (y - 1.25) * uy) / (L * L); if (t < -0.1 || t > 1.1) return 0;
+  const nrm = ((ax - 0.10) * -uy + (y - 1.25) * ux) / L;             // 往外上為正
+  const w = Math.max(0, Math.min(1, 1 - Math.abs(nrm + 0.01) / 0.035));
+  return w * 0.016 * (0.5 + 0.5 * Math.cos(2 * Math.PI * 4 * t));
+};
 shellPart('External oblique (patch)', 900005, (x, y, z) => { if (z <= 0) return null; const ax = Math.abs(x); const d = Math.min(polyDist(ax, y, ABD), -polyDist(ax, y, RECT) + 0.002); return taper(d, 0.03, 0.0015, 0.008); }, 0.0, 0.006);
 shellPart('Latissimus dorsi (patch)', 900003, (x, y, z) => { if (z >= 0.02) return null; const o = taper(polyDist(Math.abs(x), y, LAT), 0.05, 0.0, 0.012); return o == null ? null : o + 0.014 * Math.max(0, Math.min(1, (y - 1.235) / 0.05)) * Math.max(0, Math.min(1, (Math.abs(x) - 0.11) / 0.03)); }, 0.0, 0.006);
 // 喉部：氣管、甲狀腺那一帶模型是空的，用皮膚往內縮 3mm 的形體補起來（算皮膚，不上色）

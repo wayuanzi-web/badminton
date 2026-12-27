@@ -125,6 +125,7 @@ def fiber_field(i, kind, H, W, SC):
             apex = next((ap for rx, ap in FAN if _re.search(rx, nm, _re.I)), None)
             if apex is not None:
                 dx = px - (cc + apex[0] * S); dy = py - (SH.Y1 - apex[1]) * S
+                if _re.search(r'pectoralis major', nm, _re.I): dy = dy * 0.6   # 第十二版：胸大肌收在一段肌腱上，不是一個點，纖維比較平行、微彎
             else:
                 w_, vv = np.linalg.eigh(np.cov(np.vstack([px - mx, py - my]))); ax = vv[:, 1]
                 if ax[1] < 0 or (abs(ax[1]) < 1e-3 and ax[0] < 0): ax = -ax
@@ -181,6 +182,108 @@ def lic(i, DX, DY, OK, H, W, SC, steps=None, seed=11):
     sd = out[OK].std() if OK.any() else 1
     return np.where(OK, out / (sd + 1e-6), 0).astype(np.float32)
 
+def _ss(t):
+    t = np.clip(t, 0, 1); return t * t * (3 - 2 * t)
+
+def face_muscles(H, W):
+    """第十二版：臉部肌肉層次（模型的臉只有皮膚，沒有表情肌）。用身體座標定出每塊肌肉的範圍、隆起高度和纖維方向，
+    左右對稱、邊緣寬而柔，彼此接在一起。回傳 [(名稱, 強度 0–1, 隆起公尺, 纖維 dx, dy)]，畫面座標 y 向下。"""
+    S = SH.S
+    yr = SH.Y1 - (np.arange(H)[:, None] + .5) / S + np.zeros((1, W)); xw = (np.arange(W)[None, :] + .5) / S + SH.X0 + np.zeros((H, 1)); ax = np.abs(xw); sg = np.where(xw < 0, -1.0, 1.0)
+    one = np.ones((H, W)); M = []
+    def ell(cx, cy, rx, ry): return np.hypot((ax - cx) / rx, (yr - cy) / ry)
+    def band(x0, y0, x1, y1, w):
+        ux, uy = x1 - x0, y1 - y0; L2 = ux * ux + uy * uy
+        t = ((ax - x0) * ux + (yr - y0) * uy) / L2; tc = np.clip(t, 0, 1)
+        return np.hypot(ax - x0 - tc * ux, yr - y0 - tc * uy) / w, t, ux / np.sqrt(L2), uy / np.sqrt(L2)
+    bump = lambda e: np.clip(1 - e * e, 0, 1) ** 1.5
+    # 額肌：整個額頭，中線一條很淺的溝，往上淡入頭頂
+    e = ell(0.030, 1.665, 0.040, 0.050); st = _ss((1 - e) / 0.6) * _ss((ax - 0.002) / 0.012)
+    M.append(('frontalis', st, 0.0007 * bump(e), 0 * one, one))
+    # 眼輪匝肌：繞眼眶，內圈很細、外圈淡出
+    cx, cy = 0.033, 1.598; e = ell(cx, cy, 0.031, 0.024); ring = _ss((1 - e) / 0.5) * _ss((e - 0.35) / 0.3)
+    tx = -(yr - cy) / 0.024; ty = (ax - cx) / 0.031; nn = np.maximum(np.hypot(tx, ty), 1e-6)
+    M.append(('orb_oculi', ring, 0.0006 * np.sin(np.clip((e - 0.35) / 0.65, 0, 1) * np.pi), tx / nn * sg, -ty / nn))
+    # 顴大肌：顴骨往嘴角斜下
+    dd, t, ux, uy = band(0.064, 1.585, 0.026, 1.546, 0.010); st = _ss((1 - dd) / 0.8) * _ss(t / 0.3) * _ss((1 - t) / 0.3)
+    M.append(('zygomaticus', st, 0.0006 * bump(dd), ux * sg * one, -uy * one))
+    # 提上唇肌：眼下往上唇
+    dd, t, ux, uy = band(0.026, 1.584, 0.013, 1.553, 0.009); st = _ss((1 - dd) / 0.8) * _ss(t / 0.3) * _ss((1 - t) / 0.3)
+    M.append(('levator_labii', st, 0.0005 * bump(dd), ux * sg * one, -uy * one))
+    # 咬肌：下顎角
+    e = ell(0.058, 1.540, 0.013, 0.026); st = _ss((1 - e) / 0.6)
+    M.append(('masseter', st, 0.0007 * bump(e), 0.25 * sg * one, one))
+    # 口輪匝肌：繞嘴一圈
+    cy = 1.545; e = np.hypot(ax / 0.026, (yr - cy) / 0.015); ring = _ss((1 - e) / 0.5) * _ss((e - 0.25) / 0.3)
+    tx = -(yr - cy) / 0.015; ty = xw / 0.026; nn = np.maximum(np.hypot(tx, ty), 1e-6)
+    M.append(('orb_oris', ring, 0.0005 * np.sin(np.clip((e - 0.25) / 0.75, 0, 1) * np.pi), tx / nn, -ty / nn))
+    return M
+
+def face_relief(v, i, n, kind, H, W, SC, o):
+    """在頭部皮膚上加臉部肌肉的隆起、分界和纖維：回傳新的法向量、部位（臉肌給 800001 起的編號）、纖維方向"""
+    if v != 'f' or o.get('face', 0) <= 0: return n, i, None   # 試過：手機大小看起來像皺紋或疤，預設不開
+    S = SH.S
+    yr = SH.Y1 - (np.arange(H)[:, None] + .5) / S + np.zeros((1, W)); xw = (np.arange(W)[None, :] + .5) / S + SH.X0 + np.zeros((H, 1))
+    head = (i >= 0) & (kind == 's') & (yr > 1.50) & (yr < 1.70) & (np.abs(xw) < 0.075)
+    if not head.any(): return n, i, None
+    M = face_muscles(H, W)
+    Hf = np.zeros((H, W), np.float32); best = np.zeros((H, W), np.float32); fid = np.full((H, W), -1, np.int32)
+    DX = np.zeros((H, W), np.float32); DY = np.zeros((H, W), np.float32)
+    for j, (nm, st, hgt, dx, dy) in enumerate(M):
+        Hf += st * hgt
+        b = st > np.maximum(best, 0.5); fid[b] = 800001 + j * 2 + (xw[b] > 0); best = np.maximum(best, st)
+        DX = np.where(b, dx, DX); DY = np.where(b, dy, DY)
+    Hf = blur(Hf * head, 1.0 * SC) * o.get('face', 1)
+    gy, gx = np.gradient(Hf * S)                       # 每像素的高度變化（公尺/公尺）
+    hz = head[..., None]
+    n2 = np.stack([n[..., 0] - gx * o.get('fgain', 2.5), n[..., 1] + gy * o.get('fgain', 2.5), n[..., 2]], 2)
+    n2 = n2 / np.maximum(np.linalg.norm(n2, axis=2, keepdims=True), 1e-6)
+    n = np.where(hz, n2, n)
+    fm = head & (fid > 0)
+    i = np.where(fm, fid, i)
+    nn = np.maximum(np.hypot(DX, DY), 1e-6)
+    return n, i, (DX / nn, DY / nn, fm, blur(best * head, 2.0 * SC))
+
+def abs_bands(v, H, W, SC):
+    """第十二版：腹直肌的白色腱膜：中間白線（肚臍以上寬）、兩側半月線、三條腱劃；胸骨中線。寬而柔。"""
+    if v != 'f': return np.zeros((H, W), np.float32)
+    S = SH.S
+    yr = SH.Y1 - (np.arange(H)[:, None] + .5) / S + np.zeros((1, W)); xw = (np.arange(W)[None, :] + .5) / S + SH.X0 + np.zeros((H, 1)); ax = np.abs(xw); sg = np.where(xw < 0, -1, 1)
+    LINES = [[0.905, 0, 0], [1.025, -0.06, 0.0015], [1.110, 0.10, -0.002], [1.190, 0.16, 0.003], [1.262, 0, 0]]
+    def lineY(j, sgn):
+        b, sl, off = LINES[j]
+        return b + sl * (ax - 0.02) + 0.004 * np.sin(ax * 60 + j) + np.where(sgn < 0, off, -off * 0.5)
+    g = lambda dd, w: np.exp(-(dd / w) ** 2)
+    inR = (yr > 0.92) & (yr < 1.262) & (ax < 0.085)
+    alba = g(ax, np.where(yr > 1.025, 0.0045, 0.003)) * inR
+    # 半月線：腹直肌外緣（和 fuse3d 的 RECT 外框一致）
+    RX = np.interp(yr, [0.905, 0.925, 1.0, 1.2, 1.262], [0.0, 0.05, 0.078, 0.085, 0.08])
+    semi = g(ax - RX, 0.0055) * ((yr > 0.93) & (yr < 1.25))
+    ins = 0
+    for j in (1, 2, 3):
+        ins = np.maximum(ins, g(yr - lineY(j, sg), 0.0028) * _ss((RX - ax) / 0.01) * _ss((ax - 0.004) / 0.004))
+    stern = g(ax, 0.0065) * _ss((yr - 1.262) / 0.01) * _ss((1.355 - yr) / 0.02)
+    return np.clip(np.maximum.reduce([alba, semi * 0.85, ins * 0.9, stern * 0.8]), 0, 1).astype(np.float32)
+
+def pec_bundles(i, H, W, SC):
+    """第十二版：胸大肌分成一束一束（繞止點的角度分 6–7 束），束和束之間略暗、每束深淺不同。"""
+    S = SH.S; cc = (0 - SH.X0) * S - 0.5
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    out = np.zeros((H, W), np.float32)
+    ids = [k for k in np.unique(i) if k >= 0 and _re.search(r'pectoralis major', SH.NAME.get(int(k), ''), _re.I)]
+    if not ids: return out
+    msk = np.isin(i, ids)
+    axp = np.abs(xx - cc); apx = 0.165 * S; apy = (SH.Y1 - 1.325) * S
+    dxp = np.maximum(apx - axp, 1.0); Cc = (yy - apy) / dxp ** 0.6     # 和纖維方向場（dy×0.6）同一條流線上的值相同
+    th = np.arctan(Cc / 2.5)
+    rng = np.random.default_rng(5); amp = rng.uniform(-1, 1, 64); ph = rng.uniform(0, 2 * np.pi, 8)
+    k = 9.0                                            # 每弧度幾束
+    u = th * k + 0.35 * np.sin(th * 3 + ph[0]) + 0.004 * np.hypot(axp - apx, yy - apy) / SC * 0.0
+    b = np.floor(u).astype(np.int64) % 64; f = u - np.floor(u)
+    sep = np.exp(-((np.minimum(f, 1 - f)) / 0.08) ** 2)           # 束間的細縫
+    out = (0.55 * amp[b] - 1.0 * sep)
+    return np.where(msk, blur(out, 0.7 * SC), 0).astype(np.float32)
+
 def shade4(v, opt=None):
     o = dict(wrap=0.25, gamma=1.45, ao_s=0.3, ao_m=0.4, ao_w=0.25, spec=0.09, sp=10, rim=0.08, white=0.6, groove=0.35, fib=0.075, fsp=6.0, tendon=0.85,
              amb=0.20, kd=0.70, aof=0.65, wblur=2.0, tblur=4.0, t0=0.62)
@@ -209,6 +312,11 @@ def shade4(v, opt=None):
         d = d * (1 - wz) + (blur(np.where(cov, d, 0), rr) / wsum) * wz
     n = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
     wrist = wz > 0.3
+    # 第十二版：臉部肌肉（先算 kind 給臉部用）
+    kind0 = np.full((H, W), 'x', dtype='<U1')
+    for k in np.unique(i):
+        if k >= 0: kind0[i == k] = SH.KIND.get(int(k), 'm')
+    n, i, FF = face_relief(v, i, n, kind0, H, W, SC, o)
     L = np.array([-0.5 if v == 'f' else o.get('lxb', 0.0), 0.7, 0.55]); L /= np.linalg.norm(L)
     nl = (n * L).sum(2)
     lam = np.clip((nl + o['wrap']) / (1 + o['wrap']), 0, 1) ** o['gamma']
@@ -241,13 +349,17 @@ def shade4(v, opt=None):
         if k >= 0:
             m = i == k
             if m.sum() < 500: small |= m
-    e = e * ~small * ~wrist
+    fz = (i >= 800000) & (i < 900000)                                # 臉部肌肉之間不畫白線
+    e = e * ~small * ~wrist * ~fz * ~np.roll(fz, 1, 0) * ~np.roll(fz, 1, 1) * ~np.roll(fz, -1, 0) * ~np.roll(fz, -1, 1)
     white = np.clip(blur(e, o['wblur'] * SC) * (1.0 + 0.5 * o['wblur']), 0, 1) * o['white']
     fib = 0
     if o['fib'] > 0:
         if o.get('lic', 1):
             DX, DY, OKf = fiber_field(i, kind, H, W, SC)
+            if FF is not None:
+                DX = np.where(FF[2], FF[0], DX); DY = np.where(FF[2], FF[1], DY); OKf = OKf | FF[2]
             fib = np.clip(lic(i, DX, DY, OKf, H, W, SC), -2.6, 2.2) * (1 - wz)
+            if FF is not None: fib = fib * np.where(FF[2], o.get('ffib', 0.38) * np.clip(FF[3], 0, 1) ** 2, 1.0)
         else:
             fib = fibers(i, kind, H, W, SC, o)
     # 肌腱：細長肌肉兩端偏白（像參考圖手肘、手腕、膝蓋附近的白色肌腱）
@@ -255,7 +367,7 @@ def shade4(v, opt=None):
     if o.get('tendon', 0.5) > 0:
         yy2, xx2 = np.mgrid[0:H, 0:W]
         for k in np.unique(i):
-            if k < 0 or SH.KIND.get(int(k)) != 'm' or k >= 900000: continue
+            if k < 0 or SH.KIND.get(int(k)) != 'm' or k >= 800000: continue
             msk = i == k
             if msk.sum() < 300: continue
             px, py = xx2[msk].astype(np.float32), yy2[msk].astype(np.float32)
@@ -265,10 +377,18 @@ def shade4(v, opt=None):
             a = np.abs(al) / max(np.abs(al).max(), 1)
             t = np.clip((a - o['t0']) / (0.96 - o['t0']), 0, 1); tw[msk] = t * t * (3 - 2 * t)
         tw = blur(tw, o['tblur'] * SC) * o.get('tendon', 0.5) * (1 - wz)
+    ab = blur(abs_bands(v, H, W, SC), 0.7 * SC) * o.get('abw', 0.7)
+    if v == 'f':   # 腹直肌範圍：溝稍微加深，腹肌塊比較立體
+        yr3 = SH.Y1 - (np.arange(H)[:, None] + .5) / S; xr3 = np.abs((np.arange(W)[None, :] + .5) / S + SH.X0)
+        areg = _ss((1.262 - yr3) / 0.01) * _ss((yr3 - 0.93) / 0.02) * _ss((0.088 - xr3) / 0.01)
+        ao = np.clip(ao * (1 + o.get('abao', 0.8) * areg), 0, 0.9)
+    pb = pec_bundles(i, H, W, SC) * o.get('pecb', 0.15) if v == 'f' else 0
     albedo = np.select([kind == 'b', kind == 's'], [0.9, 0.9], 0.9)
+    tw = np.maximum(tw, ab * 0.5)
     c = albedo * (o['amb'] + o['kd'] * lam + 0.1 * fill) * (1 - o['aof'] * ao) + o['spec'] * spec + o['rim'] * rim * lam
-    c = c * (1 + o['fib'] * fib * (1 - tw) * (1 - white) * (0.45 + 0.55 * lam))
+    c = c * (1 + o['fib'] * fib * (1 - tw) * (1 - white) * (0.45 + 0.55 * lam)) * (1 + pb)
     c = c * (1 - white) + white * np.clip(c * 1.2 + 0.18, 0, 1)
     c = c * (1 - tw) + tw * np.clip(c * 1.12 + 0.14, 0, 1)
+    c = c * (1 - ab) + ab * np.clip(c * 1.15 + 0.2, 0, 1)
     rgb = np.stack([c * 0.985, c * 0.99, c * 1.0], 2)
     return np.clip(rgb, 0, 1), cov, i, kind
