@@ -244,7 +244,7 @@ def face_relief(v, i, n, kind, H, W, SC, o):
     nn = np.maximum(np.hypot(DX, DY), 1e-6)
     return n, i, (DX / nn, DY / nn, fm, blur(best * head, 2.0 * SC))
 
-def abs_bands(v, H, W, SC):
+def abs_bands(v, H, W, SC, i=None):
     """第十二版：腹直肌的白色腱膜：中間白線（肚臍以上寬）、兩側半月線、三條腱劃；胸骨中線。寬而柔。"""
     if v != 'f': return np.zeros((H, W), np.float32)
     S = SH.S
@@ -258,12 +258,16 @@ def abs_bands(v, H, W, SC):
     alba = g(ax, np.where(yr > 1.025, 0.0045, 0.003)) * inR
     # 半月線：腹直肌外緣（和 fuse3d 的 RECT 外框一致）
     RX = np.interp(yr, [0.905, 0.925, 1.0, 1.2, 1.262], [0.0, 0.05, 0.078, 0.085, 0.08])
-    semi = g(ax - RX, 0.0055) * ((yr > 0.93) & (yr < 1.25))
+    semi = g(ax - RX, 0.0055) * _ss((yr - 0.93) / 0.02) * _ss((1.205 - yr) / 0.04)   # 第十二版修：到肋骨下緣就柔和收掉，不伸進胸大肌
     ins = 0
     for j in (1, 2, 3):
         ins = np.maximum(ins, g(yr - lineY(j, sg), 0.0028) * _ss((RX - ax) / 0.01) * _ss((ax - 0.004) / 0.004))
     stern = g(ax, 0.0065) * _ss((yr - 1.262) / 0.01) * _ss((1.355 - yr) / 0.02)
-    return np.clip(np.maximum.reduce([alba, semi * 0.85, ins * 0.9, stern * 0.8]), 0, 1).astype(np.float32)
+    out = np.maximum.reduce([alba, semi * 0.85, ins * 0.9])
+    if i is not None:   # 只畫在腹直肌和它旁邊，不畫到胸大肌、肋骨上
+        rect = (i == 900002).astype(np.float32)
+        out = out * np.clip(blur(rect, 4 * SC) * 2.5, 0, 1)
+    return np.clip(np.maximum(out, stern * 0.8), 0, 1).astype(np.float32)
 
 def pec_bundles(i, H, W, SC):
     """第十二版：胸大肌分成一束一束（繞止點的角度分 6–7 束），束和束之間略暗、每束深淺不同。"""
@@ -304,12 +308,21 @@ def shade4(v, opt=None):
     wz = np.clip((yr - 0.851) / 0.01, 0, 1) * np.clip((0.95 - yr) / 0.015, 0, 1) * np.clip((xr - 0.215) / 0.01, 0, 1) * np.ones((H, W)) * (v == 'b')
     if v == 'f':   # 第九版：正面腋下肋骨旁，前鋸肌末端翹起來的小碎片，同樣抹平
         wz = np.maximum(wz, np.clip((yr - 1.19) / 0.008, 0, 1) * np.clip((1.258 - yr) / 0.008, 0, 1) * np.clip((xr - 0.106) / 0.007, 0, 1) * np.clip((0.166 - xr) / 0.007, 0, 1))
+        # 第十二版修：胸骨最下端露出的小三角形（劍突）和下面的黑色短縫，同樣抹平
+        wz = np.maximum(wz, np.clip((0.016 - xr) / 0.006, 0, 1) * np.clip((yr - 1.252) / 0.006, 0, 1) * np.clip((1.296 - yr) / 0.006, 0, 1))
     wz = wz * np.clip((blur(cf, 4 * SC) - 0.8) / 0.12, 0, 1) if o.get('wrist', 1) else wz * 0
     if wz.any():
         rr = 6 * SC; wsum = np.maximum(blur(cf, rr), 1e-3)
         nb = np.stack([blur(n[..., k] * cf, rr) for k in range(3)], 2) / wsum[..., None]
         n = n * (1 - wz[..., None]) + nb * wz[..., None]
         d = d * (1 - wz) + (blur(np.where(cov, d, 0), rr) / wsum) * wz
+    if v == 'f' and o.get('pecfix', 1):   # 第十二版修：胸大肌下緣左右各一個圓形小鼓包，只把法向量抹平（紋路照留）
+        pz = np.clip((1 - np.hypot((xr - 0.056) / 0.018, (yr - 1.262) / 0.014)) / 0.4, 0, 1)
+        if pz.any():
+            rr = 5 * SC; wsum = np.maximum(blur(cf, rr), 1e-3)
+            nb = np.stack([blur(n[..., k] * cf, rr) for k in range(3)], 2) / wsum[..., None]
+            n = n * (1 - pz[..., None]) + nb * pz[..., None]
+            d = d * (1 - pz) + (blur(np.where(cov, d, 0), rr) / wsum) * pz
     n = n / np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
     wrist = wz > 0.3
     # 第十二版：臉部肌肉（先算 kind 給臉部用）
@@ -377,10 +390,10 @@ def shade4(v, opt=None):
             a = np.abs(al) / max(np.abs(al).max(), 1)
             t = np.clip((a - o['t0']) / (0.96 - o['t0']), 0, 1); tw[msk] = t * t * (3 - 2 * t)
         tw = blur(tw, o['tblur'] * SC) * o.get('tendon', 0.5) * (1 - wz)
-    ab = blur(abs_bands(v, H, W, SC), 0.7 * SC) * o.get('abw', 0.7)
+    ab = blur(abs_bands(v, H, W, SC, i), 0.7 * SC) * o.get('abw', 0.7)
     if v == 'f':   # 腹直肌範圍：溝稍微加深，腹肌塊比較立體
         yr3 = SH.Y1 - (np.arange(H)[:, None] + .5) / S; xr3 = np.abs((np.arange(W)[None, :] + .5) / S + SH.X0)
-        areg = _ss((1.262 - yr3) / 0.01) * _ss((yr3 - 0.93) / 0.02) * _ss((0.088 - xr3) / 0.01)
+        areg = _ss((1.262 - yr3) / 0.01) * _ss((yr3 - 0.93) / 0.02) * _ss((0.088 - xr3) / 0.01) * np.clip(blur((i == 900002).astype(np.float32), 2 * SC) * 1.5, 0, 1)   # 只加深腹直肌本身，胸大肌下緣不受影響
         ao = np.clip(ao * (1 + o.get('abao', 0.8) * areg), 0, 0.9)
     pb = pec_bundles(i, H, W, SC) * o.get('pecb', 0.15) if v == 'f' else 0
     albedo = np.select([kind == 'b', kind == 's'], [0.9, 0.9], 0.9)

@@ -14,7 +14,7 @@ for v in ('f', 'b'):
         r = RG.vis_of(SH.NAME.get(int(k), ''))
         if r: vis[i == k] = r
     # 第七版：深層標籤跟 3D 重建無關（直接光柵化原始模型），沿用第六版
-    deep = np.asarray(Image.open('../r3d4/full4/out_' + v + '_lab.png'))[..., 1].copy()
+    deep = np.asarray(Image.open('/home/claude/work/r3d4/full4/out_' + v + '_lab.png'))[..., 1].copy()
     # 豎脊肌只標下背（胸椎中段以下），上背被斜方肌蓋住的部分不標
     yrow = SH.Y1 - (np.arange(H)[:, None] + .5) / SH.S
     hi = (yrow > 1.29) * np.ones((1, W), bool)
@@ -30,6 +30,15 @@ for v in ('f', 'b'):
     bone = np.isin(i, [k for k in np.unique(i) if k >= 0 and re.search(r'radius|ulna', SH.NAME.get(int(k), ''), re.I)])
     wr = (yrow > 0.85) & (yrow < 0.95) & (xcol > 0.19) & (vis == 0) & bone
     vis[wr] = fa
+    # 第十二版修：腹直肌上端（劍突下方）幾個沒有標籤的小洞（胸橫肌、劍突露出），塗紅時變灰點 → 用旁邊的標籤補上
+    if v == 'f':
+        zone = (yrow > 1.236) & (yrow < 1.262) & (xcol < 0.04) & cov
+        for _ in range(12):
+            hole = zone & (vis == 0)
+            if not hole.any(): break
+            for sh in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                nb = np.roll(vis, sh, (0, 1)); fill = hole & (nb > 0) & (vis == 0)
+                vis[fill] = nb[fill]
     out[v] = (rgb, cov, vis, deep)
     # 縮成一半：底圖平均，標籤取點
     img = Image.fromarray(np.dstack([rgb * 255, cov * 255]).astype(np.uint8), 'RGBA')
