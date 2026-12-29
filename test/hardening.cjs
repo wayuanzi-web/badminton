@@ -4,6 +4,8 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const wrap = require('./wrap.cjs');
 const KEY = 'badminton-handbook-v1';
+/* 這裡用 file:// 開單一檔案，旁邊沒有 mo3d/ 影片資料夾。只放過「mo3d 的影片或封面找不到」這一種訊息 */
+const noMo3d = m => /net::ERR_FILE_NOT_FOUND/.test(m.text()) && /^file:\/\/.*\/mo3d\/[a-z0-9_]+\.(mp4|webm|jpg)$/.test(m.location().url);
 
 (async () => {
   const file = wrap();
@@ -19,7 +21,7 @@ const KEY = 'badminton-handbook-v1';
     const ctx = await browser.newContext({ viewport: o.vp || { width: 390, height: 844 }, colorScheme: o.dark ? 'dark' : 'light', locale: 'zh-TW' });
     const p = await ctx.newPage();
     p._errs = [];
-    p.on('console', m => { if (m.type() === 'error') { errors.push('[console] ' + m.text()); p._errs.push(m.text()); } });
+    p.on('console', m => { if (m.type() === 'error' && !noMo3d(m)) { errors.push('[console] ' + m.text()); p._errs.push(m.text()); } });
     p.on('pageerror', e => { errors.push('[pageerror] ' + e.message); p._errs.push(e.message); });
     if (o.now) await p.addInitScript(d => { window.__BMT_NOW__ = d; }, o.now);
     if (o.init) await p.addInitScript(o.init[0], o.init[1]);
