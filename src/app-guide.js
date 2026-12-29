@@ -14,10 +14,9 @@ function openGuideTrial() {
   GD = st;
   st.d = openSheet({
     title: '試聽帶練', cls: 'full', body: gdIntroHTML(),
-    onClose: () => { clearInterval(st.h); if (st.run) { st.run.done = true; st.run.tok++; } gdHush(); wakeOff(); if (GD === st) GD = null; }
+    onClose: () => { clearInterval(st.h); if (st.run) { st.run.done = true; st.run.tok++; } speakStop(); wakeOff(); if (GD === st) GD = null; }
   });
 }
-function gdHush() { try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ } }
 function gdIntroHTML() {
   return '<div class="stack gd"><p>大約 3 分鐘：腳踝繞圈、深蹲 2 組、原地彈跳。膝蓋或腳踝不舒服就只聽，不用跟著做。</p>' +
     '<ol class="gd-pre"><li>把手機切到<b>靜音</b>。</li>' +
@@ -29,8 +28,8 @@ function gdIntroHTML() {
 }
 function gdStart() {
   const st = GD; if (!st) return;
-  clearInterval(st.h); st.ans = {}; st.step = -1; st.squat = 4; st.lit = null;
-  audioCtx(); wakeOn();
+  clearInterval(st.h); st.ans = {}; st.step = -1; st.squat = 4; st.lit = null; st.skips = 0;
+  audioCtx(); wakeOn(); speakReset();
   if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置沒有中文語音，改用提示音和大字');
   setSheetBody(st.d, '<div class="tm run gd"><div class="stage" id="gdStage" data-ph="prep"><div class="stage-ph" id="gdN"></div><div class="stage-t" id="gdT"></div><div class="stage-s" id="gdS"></div><div class="gd-cue" id="gdC"></div>' +
     '<div class="stage-bar"><i id="gdBar"></i></div></div><p class="sr" id="gdSay" role="status" aria-live="polite"></p>' +
@@ -39,11 +38,12 @@ function gdStart() {
   st.run = GuideRun(guideTrial(), {
     now: () => performance.now() / 1000,
     say: (t, cb) => speak(t, cb, cb),
-    hush: gdHush,
+    hush: speakStop,
     beep: k => { if (k === 'go') { beep(1175, 420, 0.6); buzz(180); } else beep(880, 110, 0.4); },
     count: (n, s) => {
       if (n === s.reps && s.beep) { beep(1175, 420, 0.6); return; }
-      if (s.beep || !speak(gdNum(n))) beep(n === s.reps ? 1175 : 880, 90, 0.5);
+      const b = () => beep(n === s.reps ? 1175 : 880, 90, 0.5);
+      if (s.beep || !speak(gdNum(n), b)) b();
     },
     ui: gdUI,
     done: () => gdEnd(st)
@@ -101,24 +101,116 @@ function gdReport(st) {
     '\n語音：' + (!S.set.voice ? '已關閉' : v ? v.name : '沒有中文語音') + '；提示音：' + (S.set.sound ? '開' : '關') +
     '\n靜音也響：' + (S.set.loud ? '開' : '關') + (navigator.audioSession ? '' : '（這支手機不支援）') +
     '\n螢幕恆亮：' + (st.lit === true ? '有' : st.lit === false ? '沒拿到' : '不支援') +
-    '\n自動暫停：' + (st.run ? st.run.stops : 0) + ' 次；全程 ' + fmtDur(st.sec || 0);
+    '\n自動暫停：' + (st.run ? st.run.stops : 0) + ' 次；按「做完了」：' + (st.skips || 0) + ' 次；全程 ' + fmtDur(st.sec || 0) +
+    '\n語音說出：' + SPK.ok + ' 句' + (SPK.last ? '；失敗：' + SPK.last : '');
+}
+function gdCopyFrom(ta) {
+  if (!ta) return;
+  const pick = () => { ta.focus(); ta.select(); toast('已選取文字，長按選「拷貝」'); };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText && allowed('clipboard-write')) navigator.clipboard.writeText(ta.value).then(() => toast('已複製，貼到你和 Claude 的對話'), pick);
+    else pick();
+  } catch (e) { pick(); }
 }
 const GD_ACT = {
   gdTrial: () => openGuideTrial(),
   gdStart: () => gdStart(),
   gdPause: () => { const r = GD && GD.run; if (!r) return; if (r.paused) { audioCtx(); r.resume(); } else r.pause(''); },
-  gdNext: () => { const r = GD && GD.run; if (r) r.next(); },
+  gdNext: () => { const r = GD && GD.run; if (r) { GD.skips++; r.next(); } },
   gdMore: () => { const r = GD && GD.run; if (r) r.more(15); },
   gdSpeed: el => { const r = GD && GD.run; if (r) r.speed(+el.getAttribute('data-d')); },
   gdAns: el => { const st = GD; if (!st) return; st.ans[el.getAttribute('data-k')] = +el.getAttribute('data-v'); gdAskRender(st); },
-  gdCopy: () => {
-    const ta = GD && $('#gd-out', GD.d); if (!ta) return;
-    const pick = () => { ta.focus(); ta.select(); toast('已選取文字，長按選「拷貝」'); };
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText && allowed('clipboard-write')) navigator.clipboard.writeText(ta.value).then(() => toast('已複製，貼到你和 Claude 的對話'), pick);
-      else pick();
-    } catch (e) { pick(); }
-  }
+  gdCopy: () => gdCopyFrom(GD && $('#gd-out', GD.d))
 };
 /* 切到別的 App、鎖上螢幕：馬上停，回來要自己按繼續（iPhone 要按一下才會恢復聲音） */
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && GD && GD.run && !GD.run.done) GD.run.pause('away'); });
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') silStop(); if (document.visibilityState === 'hidden' && GD && GD.run && !GD.run.done) GD.run.pause('away'); });
+
+/* ============================================================
+   聲音檢查：一次按鈕，依序用五種方法出聲，問使用者聽到哪幾個。
+   iPhone 上的聲音只有真的手機聽得出來，所以讓手機的主人聽一次，就知道該用哪一種
+   ============================================================ */
+let CK = null;
+function openSoundCheck() {
+  const st = { rounds: [], n: 0, tm: [], heard: [] };
+  CK = st; loudForce = true;
+  st.d = openSheet({ title: '聲音檢查', cls: 'full', body: '', onClose: () => { ckStop(st); loudForce = false; audioLoud(false); if (CK === st) CK = null; } });
+  ckIntro(st, true);
+}
+function ckStop(st) { st.tm.forEach(clearTimeout); st.tm = []; if (st.run) speakStop(); st.run = false; try { if (st.mel) st.mel.pause(); } catch (e) { /* 忽略 */ } wakeOff(); }
+function ckIntro(st, mute) {
+  st.mute = mute;
+  setSheetBody(st.d, '<div class="stack gd"><p>按一下，手機會依序發出 5 個聲音，畫面會顯示號碼。聽完選你聽到哪幾個。</p><ol class="gd-pre"><li>' + (mute ? '把手機切到<b>靜音</b>。' : '<b>關掉靜音</b>。') + '</li><li>音量調到一半以上。</li></ol>' +
+    '<button class="btn block" type="button" data-act="ckStart">開始，約 20 秒</button></div>');
+}
+/* 說一句話並記下手機回報的結果。plain：不指定聲音，讓手機自己挑 */
+function ckSay(st, k, text, plain) {
+  const ev = st.ev[k] = { t: '沒開始' };
+  try {
+    const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
+    u.lang = 'zh-TW'; if (v && !plain) { u.voice = v; u.lang = v.lang; }
+    u.onstart = () => { ev.t = '開始'; }; u.onend = () => { ev.t = ev.t === '開始' ? '說完' : '直接結束'; }; u.onerror = e => { ev.t = '錯誤 ' + ((e && e.error) || ''); };
+    SPK.u = u; window.speechSynthesis.speak(u);
+  } catch (e) { ev.t = '不支援'; }
+}
+function ckStart(st) {
+  ckStop(st); st.run = true; st.ev = {}; st.heard = [];
+  const at = (sec, f) => st.tm.push(setTimeout(() => { if (st.run) f(); }, sec * 1000));
+  const show = n => { st.n = n; const e = $('#ckNum', st.d); if (e) e.textContent = n; };
+  setSheetBody(st.d, '<div class="tm run gd"><div class="stage" data-ph="work"><div class="stage-ph">現在是第幾個聲音</div><div class="stage-t" id="ckNum">1</div><div class="stage-s">聽就好，不用按</div></div></div>');
+  wakeOn(); clearTimeout(audT);
+  /* 1：語音，只改聲音類型 */
+  audioLoud(true, true); ckSay(st, 1, '這是一號');
+  /* 按下去的當下先讓兩個播放器得到允許，之後才能由程式開始播 */
+  try {
+    st.mel = document.createElement('audio'); st.mel.src = wavUri(1.6, t => { const f = [523, 659, 784, 1047][Math.min(3, Math.floor(t / 0.4))], q = t % 0.4; return 0.8 * Math.sin(2 * Math.PI * f * t) * Math.min(1, q * 40) * Math.max(0, 1 - q / 0.42); });
+    silPlay(); silStop();
+    [st.mel, silEl].forEach(el => { if (!el) return; el.muted = true; const p = el.play(), off = () => { try { el.pause(); el.currentTime = 0; el.muted = false; } catch (e) { /* 忽略 */ } }; if (p && p.then) p.then(off, off); else off(); });
+  } catch (e) { st.mel = null; }
+  /* 2：提示音，重開音訊環境 */
+  at(3.5, () => { show(2); try { if (AC) AC.close(); } catch (e) { /* 忽略 */ } AC = null; const ac = ckCtx(); st.ev[2] = { t: ac ? ac.state : '不支援' }; [0, 350, 700].forEach(ms => st.tm.push(setTimeout(() => ckBeep(ac), ms))); });
+  /* 3：旋律，用播放器放錄好的聲音 */
+  at(6.5, () => { show(3); const ev = st.ev[3] = { t: '沒開始' }; try { const p = st.mel.play(); if (p && p.then) p.then(() => { ev.t = '播放'; }, e => { ev.t = '錯誤 ' + ((e && e.name) || ''); }); else ev.t = '播放'; } catch (e) { ev.t = '不支援'; } });
+  /* 4：語音，同時循環播無聲的聲音 */
+  at(10, () => { show(4); silPlay(); st.tm.push(setTimeout(() => ckSay(st, 4, '這是四號'), 400)); });
+  /* 5：語音，關掉音訊環境，讓手機自己挑聲音 */
+  at(14, () => { show(5); try { if (AC) AC.close(); } catch (e) { /* 忽略 */ } AC = null; st.tm.push(setTimeout(() => ckSay(st, 5, '這是五號', true), 400)); });
+  at(18.5, () => { ckStop(st); audioLoud(false); ckAsk(st); });
+}
+function ckCtx() { try { AC = new (window.AudioContext || window.webkitAudioContext)(); acLoud = true; if (AC.state !== 'running') AC.resume(); } catch (e) { AC = null; } return AC; }
+function ckBeep(ac) {
+  if (!ac) return;
+  try { const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime; o.type = 'triangle'; o.frequency.value = 1000; g.gain.setValueAtTime(0.5, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.27); } catch (e) { /* 忽略 */ }
+}
+function ckAsk(st) {
+  const none = st.heard === 0, any = none || st.heard.length;
+  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">你聽到哪幾個？可以選好幾個</h3><div class="pick-q" role="group" aria-label="聽到哪幾個">' +
+    [1, 2, 3, 4, 5].map(n => '<button type="button" data-act="ckHeard" data-v="' + n + '" aria-pressed="' + (!none && st.heard.indexOf(n) >= 0) + '">' + n + '</button>').join('') + '</div>' +
+    '<button class="btn block ' + (none ? '' : 'ghost') + '" type="button" data-act="ckHeard" data-v="0" aria-pressed="' + none + '">都沒聽到</button>' +
+    (none && st.mute ? '<div class="note-box"><div><b>關掉靜音，再播一次</b><span>這樣可以分辨是靜音擋住，還是聲音根本沒出來。</span><div class="btn-row"><button class="btn sm" type="button" data-act="ckLoud">再播一次</button></div></div></div>' : '') +
+    (any && !(none && st.mute) ? '<button class="btn block" type="button" data-act="ckCopy">複製結果</button><p class="small muted">貼到你和 Claude 的對話。內容只有聽到哪幾個和手機的聲音設定，沒有訓練紀錄。</p><textarea class="inp" id="ck-out" readonly rows="8" aria-label="檢查結果">' + esc(ckReport(st)) + '</textarea>' : '') + '</div>');
+}
+function ckLine(r) { return (r.mute ? '開靜音' : '關靜音') + '，聽到：' + (r.heard === 0 ? '都沒有' : r.heard.slice().sort().join('、')) + '\n手機回報：' + [1, 2, 3, 4, 5].map(n => n + ' ' + (r.ev[n] ? r.ev[n].t : '沒跑')).join('；'); }
+function ckReport(st) {
+  const m = navigator.userAgent.match(/OS (\d+[_.]\d+)/), v = zhVoice();
+  return '聲音檢查結果\n' + st.rounds.concat({ mute: st.mute, heard: st.heard, ev: st.ev }).map(ckLine).join('\n') + '\n系統：' + (isIOS() ? 'iPhone 或 iPad ' + (m ? m[1].replace('_', '.') : '') : '其他') + '，' + (inApp() ? '從主畫面開' : '用瀏覽器開') +
+    '；語音：' + (v ? v.name : '沒有中文語音') + '；切換播放：' + (navigator.audioSession ? '支援' : '不支援');
+}
+/* 網址帶 ?check=sound 就直接打開，手機的主人點連結就能測 */
+function ckLink() {
+  try {
+    if (!/[?&]check=sound\b/.test(window.location.search)) return;
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.hash);
+    openSoundCheck();
+  } catch (e) { /* 忽略 */ }
+}
+Object.assign(GD_ACT, {
+  ckOpen: () => openSoundCheck(),
+  ckStart: () => { if (CK) ckStart(CK); },
+  ckHeard: el => {
+    const st = CK; if (!st) return; const n = +el.getAttribute('data-v');
+    if (!n) st.heard = 0; else { if (st.heard === 0) st.heard = []; const i = st.heard.indexOf(n); if (i >= 0) st.heard.splice(i, 1); else st.heard.push(n); }
+    ckAsk(st);
+  },
+  ckLoud: () => { const st = CK; if (!st) return; st.rounds.push({ mute: true, heard: 0, ev: st.ev }); ckIntro(st, false); },
+  ckCopy: () => gdCopyFrom(CK && $('#ck-out', CK.d))
+});

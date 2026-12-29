@@ -150,7 +150,7 @@ function openCaller(spec) {
   CL = st;
   st.d = openSheet({
     title: '步法點位', cls: 'full', body: '',
-    onClose: () => { if (st.eng) st.eng.stop(); wakeOff(); try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ } if (CL === st) CL = null; }
+    onClose: () => { if (st.eng) st.eng.stop(); wakeOff(); speakStop(); if (CL === st) CL = null; }
   });
   clRenderCfg(st);
 }
@@ -209,7 +209,7 @@ function clStart(st) {
     seq.push({ ph: 'call', dur: c.n * c.gap, set: s });
     if (s < c.sets) seq.push({ ph: 'setrest', dur: c.setRest, set: s });
   }
-  audioCtx(); wakeOn();
+  audioCtx(); wakeOn(); speakReset();
   if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置沒有中文語音，改用提示音');
   speak('準備');                                  // 在按下按鈕的當下先說一次，之後的語音才不會被手機擋掉
   setSheetBody(st.d, '<div class="caller"><div class="caller-court" id="clCourt"></div>' +
