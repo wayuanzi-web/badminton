@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-29 語音帶練試聽版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-29 iPhone 聲音修正版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -356,17 +356,40 @@ function toast(msg, act, ms) {
 }
 
 /* ---------- 聲音、語音、螢幕恆亮 ---------- */
-let AC = null, audT = null;
-/* iPhone 開靜音時，網頁合成的提示音預設不會響。使用者選了「靜音也要響」，訓練時就把聲音改成播放模式（正在放的音樂可能會停），用完還原 */
-function audioLoud(on) {
+let AC = null, acLoud = false, audT = null, loudForce = false;
+/* iPhone 開靜音時，網頁的提示音和語音預設都不會響。使用者選了「靜音也要響」，訓練時就：
+   1. 把這個頁面的聲音類型改成播放（跟聽音樂一樣，正在放的音樂可能會停）
+   2. 用 <audio> 循環放一段無聲的聲音，讓系統真的切到播放
+   3. 改類型之前就開好的音訊環境不一定會跟著變，所以重開一個
+   用完還原 */
+const wantLoud = () => !!(S.set.loud || loudForce);
+let silEl = null;
+/* 做一段 8 位元單聲道的 WAV：f(秒) 回傳 -1 到 1 */
+function wavUri(sec, f) {
+  const r = 8000, n = Math.round(sec * r), le = (v, k) => { let o = ''; for (let i = 0; i < k; i++) o += String.fromCharCode((v >> (8 * i)) & 255); return o; };
+  let d = ''; for (let i = 0; i < n; i++) d += String.fromCharCode(Math.max(0, Math.min(255, Math.round(128 + 110 * f(i / r)))));
+  return 'data:audio/wav;base64,' + window.btoa('RIFF' + le(36 + n, 4) + 'WAVEfmt ' + le(16, 4) + le(1, 2) + le(1, 2) + le(r, 4) + le(r, 4) + le(1, 2) + le(8, 2) + 'data' + le(n, 4) + d);
+}
+function silPlay() {
+  try {
+    if (!silEl) { silEl = document.createElement('audio'); silEl.loop = true; silEl.setAttribute('playsinline', ''); silEl.src = wavUri(0.5, () => 0); }
+    silEl.muted = false;
+    if (silEl.paused !== false) { const p = silEl.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) { /* 播不出來就照原本的方式 */ }
+}
+function silStop() { try { if (silEl && !silEl.paused) silEl.pause(); } catch (e) { /* 忽略 */ } }
+function audioLoud(on, noSil) {
   clearTimeout(audT);
-  try { const a = navigator.audioSession; if (a) { const t = on && S.set.loud ? 'playback' : 'auto'; if (a.type !== t) a.type = t; } } catch (e) { /* 不支援就照原本的方式 */ }
+  const loud = on && wantLoud();
+  try { const a = navigator.audioSession; if (a) { const t = loud ? 'playback' : 'auto'; if (a.type !== t) a.type = t; } } catch (e) { /* 不支援就照原本的方式 */ }
+  if (loud && isIOS() && !noSil) silPlay(); else silStop();
 }
 const audioRest = () => { clearTimeout(audT); audT = setTimeout(() => audioLoud(false), 3000); };
 function audioUse() { audioLoud(true); if (!wakeWant) audioRest(); }
 function audioCtx() {
   audioUse();
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && wantLoud() && !acLoud) { try { AC.close(); } catch (e) { /* 忽略 */ } AC = null; }
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); acLoud = wantLoud(); } catch (e) { AC = null; } }
   if (AC && AC.state !== 'running' && AC.state !== 'closed') { try { AC.resume(); } catch (e) { /* 忽略 */ } }
   return AC;
 }
@@ -396,17 +419,36 @@ function zhVoice() {
   } catch (e) { return null; }
 }
 function hasVoice() { return !!zhVoice(); }
-/* 回傳 false 表示沒有說出口，呼叫端要自己用提示音補上 */
-let utter = null;            // 留著參照，不然有些瀏覽器說到一半就把它清掉，不會回報說完了
+/* 回傳 false 表示沒有說出口，呼叫端要自己用提示音補上。
+   iPhone 上「剛取消就馬上說」可能整句不見，所以沒有在說話時不取消，有在說話時取消後隔一下再說；
+   1.8 秒還沒開始說，就換手機預設的中文語音再試一次；連續兩句都說不出來，這次就不再試，改用提示音 */
+const SPK = { id: 0, u: null, bad: 0, ok: 0, last: '', cx: 0 };
+function speakCancel() { try { if (canSpeak()) { window.speechSynthesis.cancel(); SPK.cx = Date.now(); } } catch (e) { /* 忽略 */ } }
+function speakStop() { SPK.id++; speakCancel(); }
+function speakReset() { SPK.bad = 0; SPK.ok = 0; SPK.last = ''; }
 function speak(text, onFail, onEnd) {
-  if (!S.set.voice || !hasVoice()) return false;
+  if (!S.set.voice || !hasVoice() || SPK.bad >= 2) return false;
   try {
-    const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
-    u.lang = v && v.lang ? v.lang : 'zh-TW'; if (v) u.voice = v; u.rate = 1.15;
-    if (onFail) u.onerror = ev => { if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') onFail(); };
-    if (onEnd) u.onend = () => onEnd();
-    utter = u; audioUse();
-    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    const ss = window.speechSynthesis, id = ++SPK.id;
+    const lost = why => { if (id !== SPK.id) return; SPK.bad++; SPK.last = why; SPK.id++; speakCancel(); if (onFail) onFail(); };
+    const say = plain => {
+      if (id !== SPK.id) return;
+      const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
+      let on = false, over = false;
+      const again = why => { if (over || id !== SPK.id) return; over = true; if (plain) lost(why); else { speakCancel(); setTimeout(() => say(true), 120); } };
+      u.lang = !plain && v && v.lang ? v.lang : 'zh-TW'; if (v && !plain) u.voice = v; u.rate = 1.15;
+      u.onstart = () => { on = true; SPK.bad = 0; SPK.ok++; };
+      u.onend = () => { if (over) return; over = true; if (id === SPK.id) { SPK.bad = 0; if (onEnd) onEnd(); } };
+      u.onerror = ev => { if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return; again((ev && ev.error) || 'error'); };
+      SPK.u = u;                                  // 留著參照，不然有些瀏覽器說到一半就把它清掉，不會回報說完了
+      if (ss.paused && ss.resume) ss.resume();
+      ss.speak(u);
+      setTimeout(() => { if (!on && !over) again('no-start'); }, 1800);
+    };
+    audioUse();
+    if (ss.speaking || ss.pending) speakCancel();
+    const gap = 100 - (Date.now() - SPK.cx);
+    if (gap > 0) setTimeout(() => say(false), gap); else say(false);
     return true;
   } catch (e) { return false; }
 }

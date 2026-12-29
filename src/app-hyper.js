@@ -141,13 +141,13 @@ function woStart() {
   WO.d = openSheet({ title: '訓練模式', cls: 'wo-sheet', body: woBody(), onClose: woStop });
   woAfter();
   if (WO.phase === 'set') woAnnounce();
-  if (WO.phase !== 'end') wakeOn();
+  speakReset(); if (WO.phase !== 'end') wakeOn();
 }
 function woStop() {
   if (!WO) return;
   if (WO.phase !== 'end' && WO.rec.ex.some(e => e.sets.length)) woSaveRec();   // 記下練到現在的時間
   clearInterval(WO.tick); wakeOff();
-  try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
+  speakStop();
   WO = null; render(true);
 }
 /* 第 i 個動作的名稱與說明（依器材和現在做到第幾個難度） */
@@ -188,7 +188,8 @@ function woSaveRec() {
 }
 function woSay(text) {
   const el = WO && $('#woSayEl', WO.d); if (el) el.textContent = text;       // 讀螢幕的人也聽得到
-  if (!speak(text)) beep(880, 160, 0.4);
+  const b = () => beep(880, 160, 0.4);
+  if (!speak(text, b)) b();
 }
 function woAnnounce() {
   const w = WO, p = w.plan[w.i], v = woVar(w.i), s = w.rec.ex[w.i].sets.length, t = woTarget(w.i), kg = w.eq !== 'none' && +t.w > 0 ? fmtKg(+t.w) + '，' : '';

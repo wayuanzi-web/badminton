@@ -250,7 +250,7 @@ function settingsBody() {
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     (isIOS() || navigator.audioSession ? '<label class="toggle" for="s-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="s-loud" data-chg="loud"' + (st.loud ? ' checked' : '') + '></label>' : '') +
-    '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button> <button class="btn sm ghost" type="button" data-act="gdTrial">試聽帶練（3 分鐘）</button></div>' +
+    '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button> <button class="btn sm ghost" type="button" data-act="gdTrial">試聽帶練（3 分鐘）</button> <button class="btn sm ghost" type="button" data-act="ckOpen">聲音檢查（20 秒）</button></div>' +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">文字大小</span><div class="seg wide" role="group" aria-label="文字大小">' +
@@ -615,7 +615,7 @@ const ACT = {
     if (!(v >= 0.5 && v <= 100)) { toast('填 0.5 到 100 公斤'); return; }
     S.set.kgs = cleanKgs(S.set.kgs.concat(v)); settingsChanged(el); toast('已加入 ' + fmtKg(Math.round(v * 2) / 2));
   },
-  tryAudio: () => { audioCtx(); beep(1175, 300, 0.6); setTimeout(() => { if (!speak('試聽，聽得到嗎')) toast('這台裝置沒有中文語音，訓練時會用提示音'); }, 500); },
+  tryAudio: () => { audioCtx(); speakReset(); const no = () => toast('這台裝置說不出中文語音，訓練時會用提示音'); if (!speak('試聽，聽得到嗎', no)) no(); setTimeout(() => beep(1175, 300, 0.6), 2200); },
   sys15: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; S.read.sys15 = true; save(); render(true); toast('計分板用 ' + S.set.sys + ' 分制，之後在設定可以改'); },
   clPat: el => { if (!CL) return; const k = el.getAttribute('data-v'); CL.cfg.pat = CALL_PATS.some(p => p.k === k) ? k : 'rand'; CL.cfg.vary = CL.cfg.pat !== 'rand'; clRenderCfg(CL); },
   setSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; settingsChanged(el); },
@@ -629,7 +629,7 @@ const ACT = {
   clToggle: el => { if (CL) clToggle(CL, +el.getAttribute('data-id')); },
   clStart: () => { if (CL) { clStart(CL); focusIn(CL.d, '#clPauseBtn'); } },
   clPause: () => { if (CL) clPause(CL); },
-  clBack: () => { if (CL) { if (CL.eng) CL.eng.stop(); wakeOff(); try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ } clRenderCfg(CL); focusIn(CL.d, '[data-act="clStart"]'); } },
+  clBack: () => { if (CL) { if (CL.eng) CL.eng.stop(); wakeOff(); speakStop(); clRenderCfg(CL); focusIn(CL.d, '[data-act="clStart"]'); } },
   /* 計分板 */
   sbMode: el => { S.sb.mode = el.getAttribute('data-v') === 'S' ? 'S' : 'D'; save(); sbRenderSetup(); },
   sbSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; save(); sbRenderSetup(); },
@@ -783,6 +783,7 @@ function init() {
   applyTheme();
   gameTick(true);
   render();
+  ckLink();
   mirrorStart(() => { gameTick(true); UI.planWeek = null; render(); toast('這台裝置上的紀錄曾被清除，已自動還原'); });
   if (STANDALONE) {
     try {

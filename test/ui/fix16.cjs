@@ -27,7 +27,7 @@ const fast = w => {
   Object.defineProperty(w.performance, 'now', { value: () => (Date.now() - t0) * X, configurable: true });
   w.setInterval = (f, ms) => si(f, Math.max(4, ms / X));
   w.SpeechSynthesisUtterance = function (t) { this.text = t; };
-  const sp = { cur: null, getVoices: () => [{ lang: 'zh-TW', name: '測試語音', localService: true }], cancel() { sp.cur = null; }, speak(u) { said.push(u.text); sp.cur = u; to(() => { if (sp.cur === u && u.onend) u.onend(); }, (500 + u.text.length * 220) / X); } };
+  const sp = { cur: null, getVoices: () => [{ lang: 'zh-TW', name: '測試語音', localService: true }], cancel() { sp.cur = null; }, speak(u) { said.push(u.text); sp.cur = u; if (u.onstart) u.onstart(); to(() => { if (sp.cur === u && u.onend) u.onend(); }, (500 + u.text.length * 220) / X); } };
   Object.defineProperty(w, 'speechSynthesis', { value: sp, configurable: true });
 };
 const until = async (f, ms, m) => { const e = Date.now() + ms; while (!f()) { if (Date.now() > e) throw new Error('等不到：' + m); await wait(10); } };

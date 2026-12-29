@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f2f5f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1411" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://wayuanzi-web.github.io/badminton/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website">
 <meta property="og:title" content="羽球訓練手冊">
@@ -4801,7 +4801,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-29 語音帶練試聽版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-29 iPhone 聲音修正版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -5146,17 +5146,40 @@ function toast(msg, act, ms) {
 }
 
 /* ---------- 聲音、語音、螢幕恆亮 ---------- */
-let AC = null, audT = null;
-/* iPhone 開靜音時，網頁合成的提示音預設不會響。使用者選了「靜音也要響」，訓練時就把聲音改成播放模式（正在放的音樂可能會停），用完還原 */
-function audioLoud(on) {
+let AC = null, acLoud = false, audT = null, loudForce = false;
+/* iPhone 開靜音時，網頁的提示音和語音預設都不會響。使用者選了「靜音也要響」，訓練時就：
+   1. 把這個頁面的聲音類型改成播放（跟聽音樂一樣，正在放的音樂可能會停）
+   2. 用 <audio> 循環放一段無聲的聲音，讓系統真的切到播放
+   3. 改類型之前就開好的音訊環境不一定會跟著變，所以重開一個
+   用完還原 */
+const wantLoud = () => !!(S.set.loud || loudForce);
+let silEl = null;
+/* 做一段 8 位元單聲道的 WAV：f(秒) 回傳 -1 到 1 */
+function wavUri(sec, f) {
+  const r = 8000, n = Math.round(sec * r), le = (v, k) => { let o = ''; for (let i = 0; i < k; i++) o += String.fromCharCode((v >> (8 * i)) & 255); return o; };
+  let d = ''; for (let i = 0; i < n; i++) d += String.fromCharCode(Math.max(0, Math.min(255, Math.round(128 + 110 * f(i / r)))));
+  return 'data:audio/wav;base64,' + window.btoa('RIFF' + le(36 + n, 4) + 'WAVEfmt ' + le(16, 4) + le(1, 2) + le(1, 2) + le(r, 4) + le(r, 4) + le(1, 2) + le(8, 2) + 'data' + le(n, 4) + d);
+}
+function silPlay() {
+  try {
+    if (!silEl) { silEl = document.createElement('audio'); silEl.loop = true; silEl.setAttribute('playsinline', ''); silEl.src = wavUri(0.5, () => 0); }
+    silEl.muted = false;
+    if (silEl.paused !== false) { const p = silEl.play(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) { /* 播不出來就照原本的方式 */ }
+}
+function silStop() { try { if (silEl && !silEl.paused) silEl.pause(); } catch (e) { /* 忽略 */ } }
+function audioLoud(on, noSil) {
   clearTimeout(audT);
-  try { const a = navigator.audioSession; if (a) { const t = on && S.set.loud ? 'playback' : 'auto'; if (a.type !== t) a.type = t; } } catch (e) { /* 不支援就照原本的方式 */ }
+  const loud = on && wantLoud();
+  try { const a = navigator.audioSession; if (a) { const t = loud ? 'playback' : 'auto'; if (a.type !== t) a.type = t; } } catch (e) { /* 不支援就照原本的方式 */ }
+  if (loud && isIOS() && !noSil) silPlay(); else silStop();
 }
 const audioRest = () => { clearTimeout(audT); audT = setTimeout(() => audioLoud(false), 3000); };
 function audioUse() { audioLoud(true); if (!wakeWant) audioRest(); }
 function audioCtx() {
   audioUse();
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && wantLoud() && !acLoud) { try { AC.close(); } catch (e) { /* 忽略 */ } AC = null; }
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); acLoud = wantLoud(); } catch (e) { AC = null; } }
   if (AC && AC.state !== 'running' && AC.state !== 'closed') { try { AC.resume(); } catch (e) { /* 忽略 */ } }
   return AC;
 }
@@ -5186,17 +5209,36 @@ function zhVoice() {
   } catch (e) { return null; }
 }
 function hasVoice() { return !!zhVoice(); }
-/* 回傳 false 表示沒有說出口，呼叫端要自己用提示音補上 */
-let utter = null;            // 留著參照，不然有些瀏覽器說到一半就把它清掉，不會回報說完了
+/* 回傳 false 表示沒有說出口，呼叫端要自己用提示音補上。
+   iPhone 上「剛取消就馬上說」可能整句不見，所以沒有在說話時不取消，有在說話時取消後隔一下再說；
+   1.8 秒還沒開始說，就換手機預設的中文語音再試一次；連續兩句都說不出來，這次就不再試，改用提示音 */
+const SPK = { id: 0, u: null, bad: 0, ok: 0, last: '', cx: 0 };
+function speakCancel() { try { if (canSpeak()) { window.speechSynthesis.cancel(); SPK.cx = Date.now(); } } catch (e) { /* 忽略 */ } }
+function speakStop() { SPK.id++; speakCancel(); }
+function speakReset() { SPK.bad = 0; SPK.ok = 0; SPK.last = ''; }
 function speak(text, onFail, onEnd) {
-  if (!S.set.voice || !hasVoice()) return false;
+  if (!S.set.voice || !hasVoice() || SPK.bad >= 2) return false;
   try {
-    const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
-    u.lang = v && v.lang ? v.lang : 'zh-TW'; if (v) u.voice = v; u.rate = 1.15;
-    if (onFail) u.onerror = ev => { if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') onFail(); };
-    if (onEnd) u.onend = () => onEnd();
-    utter = u; audioUse();
-    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    const ss = window.speechSynthesis, id = ++SPK.id;
+    const lost = why => { if (id !== SPK.id) return; SPK.bad++; SPK.last = why; SPK.id++; speakCancel(); if (onFail) onFail(); };
+    const say = plain => {
+      if (id !== SPK.id) return;
+      const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
+      let on = false, over = false;
+      const again = why => { if (over || id !== SPK.id) return; over = true; if (plain) lost(why); else { speakCancel(); setTimeout(() => say(true), 120); } };
+      u.lang = !plain && v && v.lang ? v.lang : 'zh-TW'; if (v && !plain) u.voice = v; u.rate = 1.15;
+      u.onstart = () => { on = true; SPK.bad = 0; SPK.ok++; };
+      u.onend = () => { if (over) return; over = true; if (id === SPK.id) { SPK.bad = 0; if (onEnd) onEnd(); } };
+      u.onerror = ev => { if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return; again((ev && ev.error) || 'error'); };
+      SPK.u = u;                                  // 留著參照，不然有些瀏覽器說到一半就把它清掉，不會回報說完了
+      if (ss.paused && ss.resume) ss.resume();
+      ss.speak(u);
+      setTimeout(() => { if (!on && !over) again('no-start'); }, 1800);
+    };
+    audioUse();
+    if (ss.speaking || ss.pending) speakCancel();
+    const gap = 100 - (Date.now() - SPK.cx);
+    if (gap > 0) setTimeout(() => say(false), gap); else say(false);
     return true;
   } catch (e) { return false; }
 }
@@ -6532,7 +6574,7 @@ function openCaller(spec) {
   CL = st;
   st.d = openSheet({
     title: '步法點位', cls: 'full', body: '',
-    onClose: () => { if (st.eng) st.eng.stop(); wakeOff(); try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ } if (CL === st) CL = null; }
+    onClose: () => { if (st.eng) st.eng.stop(); wakeOff(); speakStop(); if (CL === st) CL = null; }
   });
   clRenderCfg(st);
 }
@@ -6591,7 +6633,7 @@ function clStart(st) {
     seq.push({ ph: 'call', dur: c.n * c.gap, set: s });
     if (s < c.sets) seq.push({ ph: 'setrest', dur: c.setRest, set: s });
   }
-  audioCtx(); wakeOn();
+  audioCtx(); wakeOn(); speakReset();
   if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置沒有中文語音，改用提示音');
   speak('準備');                                  // 在按下按鈕的當下先說一次，之後的語音才不會被手機擋掉
   setSheetBody(st.d, '<div class="caller"><div class="caller-court" id="clCourt"></div>' +
@@ -6782,10 +6824,9 @@ function openGuideTrial() {
   GD = st;
   st.d = openSheet({
     title: '試聽帶練', cls: 'full', body: gdIntroHTML(),
-    onClose: () => { clearInterval(st.h); if (st.run) { st.run.done = true; st.run.tok++; } gdHush(); wakeOff(); if (GD === st) GD = null; }
+    onClose: () => { clearInterval(st.h); if (st.run) { st.run.done = true; st.run.tok++; } speakStop(); wakeOff(); if (GD === st) GD = null; }
   });
 }
-function gdHush() { try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ } }
 function gdIntroHTML() {
   return '<div class="stack gd"><p>大約 3 分鐘：腳踝繞圈、深蹲 2 組、原地彈跳。膝蓋或腳踝不舒服就只聽，不用跟著做。</p>' +
     '<ol class="gd-pre"><li>把手機切到<b>靜音</b>。</li>' +
@@ -6797,8 +6838,8 @@ function gdIntroHTML() {
 }
 function gdStart() {
   const st = GD; if (!st) return;
-  clearInterval(st.h); st.ans = {}; st.step = -1; st.squat = 4; st.lit = null;
-  audioCtx(); wakeOn();
+  clearInterval(st.h); st.ans = {}; st.step = -1; st.squat = 4; st.lit = null; st.skips = 0;
+  audioCtx(); wakeOn(); speakReset();
   if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置沒有中文語音，改用提示音和大字');
   setSheetBody(st.d, '<div class="tm run gd"><div class="stage" id="gdStage" data-ph="prep"><div class="stage-ph" id="gdN"></div><div class="stage-t" id="gdT"></div><div class="stage-s" id="gdS"></div><div class="gd-cue" id="gdC"></div>' +
     '<div class="stage-bar"><i id="gdBar"></i></div></div><p class="sr" id="gdSay" role="status" aria-live="polite"></p>' +
@@ -6807,11 +6848,12 @@ function gdStart() {
   st.run = GuideRun(guideTrial(), {
     now: () => performance.now() / 1000,
     say: (t, cb) => speak(t, cb, cb),
-    hush: gdHush,
+    hush: speakStop,
     beep: k => { if (k === 'go') { beep(1175, 420, 0.6); buzz(180); } else beep(880, 110, 0.4); },
     count: (n, s) => {
       if (n === s.reps && s.beep) { beep(1175, 420, 0.6); return; }
-      if (s.beep || !speak(gdNum(n))) beep(n === s.reps ? 1175 : 880, 90, 0.5);
+      const b = () => beep(n === s.reps ? 1175 : 880, 90, 0.5);
+      if (s.beep || !speak(gdNum(n), b)) b();
     },
     ui: gdUI,
     done: () => gdEnd(st)
@@ -6869,27 +6911,119 @@ function gdReport(st) {
     '\n語音：' + (!S.set.voice ? '已關閉' : v ? v.name : '沒有中文語音') + '；提示音：' + (S.set.sound ? '開' : '關') +
     '\n靜音也響：' + (S.set.loud ? '開' : '關') + (navigator.audioSession ? '' : '（這支手機不支援）') +
     '\n螢幕恆亮：' + (st.lit === true ? '有' : st.lit === false ? '沒拿到' : '不支援') +
-    '\n自動暫停：' + (st.run ? st.run.stops : 0) + ' 次；全程 ' + fmtDur(st.sec || 0);
+    '\n自動暫停：' + (st.run ? st.run.stops : 0) + ' 次；按「做完了」：' + (st.skips || 0) + ' 次；全程 ' + fmtDur(st.sec || 0) +
+    '\n語音說出：' + SPK.ok + ' 句' + (SPK.last ? '；失敗：' + SPK.last : '');
+}
+function gdCopyFrom(ta) {
+  if (!ta) return;
+  const pick = () => { ta.focus(); ta.select(); toast('已選取文字，長按選「拷貝」'); };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText && allowed('clipboard-write')) navigator.clipboard.writeText(ta.value).then(() => toast('已複製，貼到你和 Claude 的對話'), pick);
+    else pick();
+  } catch (e) { pick(); }
 }
 const GD_ACT = {
   gdTrial: () => openGuideTrial(),
   gdStart: () => gdStart(),
   gdPause: () => { const r = GD && GD.run; if (!r) return; if (r.paused) { audioCtx(); r.resume(); } else r.pause(''); },
-  gdNext: () => { const r = GD && GD.run; if (r) r.next(); },
+  gdNext: () => { const r = GD && GD.run; if (r) { GD.skips++; r.next(); } },
   gdMore: () => { const r = GD && GD.run; if (r) r.more(15); },
   gdSpeed: el => { const r = GD && GD.run; if (r) r.speed(+el.getAttribute('data-d')); },
   gdAns: el => { const st = GD; if (!st) return; st.ans[el.getAttribute('data-k')] = +el.getAttribute('data-v'); gdAskRender(st); },
-  gdCopy: () => {
-    const ta = GD && $('#gd-out', GD.d); if (!ta) return;
-    const pick = () => { ta.focus(); ta.select(); toast('已選取文字，長按選「拷貝」'); };
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText && allowed('clipboard-write')) navigator.clipboard.writeText(ta.value).then(() => toast('已複製，貼到你和 Claude 的對話'), pick);
-      else pick();
-    } catch (e) { pick(); }
-  }
+  gdCopy: () => gdCopyFrom(GD && $('#gd-out', GD.d))
 };
 /* 切到別的 App、鎖上螢幕：馬上停，回來要自己按繼續（iPhone 要按一下才會恢復聲音） */
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && GD && GD.run && !GD.run.done) GD.run.pause('away'); });
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') silStop(); if (document.visibilityState === 'hidden' && GD && GD.run && !GD.run.done) GD.run.pause('away'); });
+
+/* ============================================================
+   聲音檢查：一次按鈕，依序用五種方法出聲，問使用者聽到哪幾個。
+   iPhone 上的聲音只有真的手機聽得出來，所以讓手機的主人聽一次，就知道該用哪一種
+   ============================================================ */
+let CK = null;
+function openSoundCheck() {
+  const st = { rounds: [], n: 0, tm: [], heard: [] };
+  CK = st; loudForce = true;
+  st.d = openSheet({ title: '聲音檢查', cls: 'full', body: '', onClose: () => { ckStop(st); loudForce = false; audioLoud(false); if (CK === st) CK = null; } });
+  ckIntro(st, true);
+}
+function ckStop(st) { st.tm.forEach(clearTimeout); st.tm = []; if (st.run) speakStop(); st.run = false; try { if (st.mel) st.mel.pause(); } catch (e) { /* 忽略 */ } wakeOff(); }
+function ckIntro(st, mute) {
+  st.mute = mute;
+  setSheetBody(st.d, '<div class="stack gd"><p>按一下，手機會依序發出 5 個聲音，畫面會顯示號碼。聽完選你聽到哪幾個。</p><ol class="gd-pre"><li>' + (mute ? '把手機切到<b>靜音</b>。' : '<b>關掉靜音</b>。') + '</li><li>音量調到一半以上。</li></ol>' +
+    '<button class="btn block" type="button" data-act="ckStart">開始，約 20 秒</button></div>');
+}
+/* 說一句話並記下手機回報的結果。plain：不指定聲音，讓手機自己挑 */
+function ckSay(st, k, text, plain) {
+  const ev = st.ev[k] = { t: '沒開始' };
+  try {
+    const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
+    u.lang = 'zh-TW'; if (v && !plain) { u.voice = v; u.lang = v.lang; }
+    u.onstart = () => { ev.t = '開始'; }; u.onend = () => { ev.t = ev.t === '開始' ? '說完' : '直接結束'; }; u.onerror = e => { ev.t = '錯誤 ' + ((e && e.error) || ''); };
+    SPK.u = u; window.speechSynthesis.speak(u);
+  } catch (e) { ev.t = '不支援'; }
+}
+function ckStart(st) {
+  ckStop(st); st.run = true; st.ev = {}; st.heard = [];
+  const at = (sec, f) => st.tm.push(setTimeout(() => { if (st.run) f(); }, sec * 1000));
+  const show = n => { st.n = n; const e = $('#ckNum', st.d); if (e) e.textContent = n; };
+  setSheetBody(st.d, '<div class="tm run gd"><div class="stage" data-ph="work"><div class="stage-ph">現在是第幾個聲音</div><div class="stage-t" id="ckNum">1</div><div class="stage-s">聽就好，不用按</div></div></div>');
+  wakeOn(); clearTimeout(audT);
+  /* 1：語音，只改聲音類型 */
+  audioLoud(true, true); ckSay(st, 1, '這是一號');
+  /* 按下去的當下先讓兩個播放器得到允許，之後才能由程式開始播 */
+  try {
+    st.mel = document.createElement('audio'); st.mel.src = wavUri(1.6, t => { const f = [523, 659, 784, 1047][Math.min(3, Math.floor(t / 0.4))], q = t % 0.4; return 0.8 * Math.sin(2 * Math.PI * f * t) * Math.min(1, q * 40) * Math.max(0, 1 - q / 0.42); });
+    silPlay(); silStop();
+    [st.mel, silEl].forEach(el => { if (!el) return; el.muted = true; const p = el.play(), off = () => { try { el.pause(); el.currentTime = 0; el.muted = false; } catch (e) { /* 忽略 */ } }; if (p && p.then) p.then(off, off); else off(); });
+  } catch (e) { st.mel = null; }
+  /* 2：提示音，重開音訊環境 */
+  at(3.5, () => { show(2); try { if (AC) AC.close(); } catch (e) { /* 忽略 */ } AC = null; const ac = ckCtx(); st.ev[2] = { t: ac ? ac.state : '不支援' }; [0, 350, 700].forEach(ms => st.tm.push(setTimeout(() => ckBeep(ac), ms))); });
+  /* 3：旋律，用播放器放錄好的聲音 */
+  at(6.5, () => { show(3); const ev = st.ev[3] = { t: '沒開始' }; try { const p = st.mel.play(); if (p && p.then) p.then(() => { ev.t = '播放'; }, e => { ev.t = '錯誤 ' + ((e && e.name) || ''); }); else ev.t = '播放'; } catch (e) { ev.t = '不支援'; } });
+  /* 4：語音，同時循環播無聲的聲音 */
+  at(10, () => { show(4); silPlay(); st.tm.push(setTimeout(() => ckSay(st, 4, '這是四號'), 400)); });
+  /* 5：語音，關掉音訊環境，讓手機自己挑聲音 */
+  at(14, () => { show(5); try { if (AC) AC.close(); } catch (e) { /* 忽略 */ } AC = null; st.tm.push(setTimeout(() => ckSay(st, 5, '這是五號', true), 400)); });
+  at(18.5, () => { ckStop(st); audioLoud(false); ckAsk(st); });
+}
+function ckCtx() { try { AC = new (window.AudioContext || window.webkitAudioContext)(); acLoud = true; if (AC.state !== 'running') AC.resume(); } catch (e) { AC = null; } return AC; }
+function ckBeep(ac) {
+  if (!ac) return;
+  try { const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime; o.type = 'triangle'; o.frequency.value = 1000; g.gain.setValueAtTime(0.5, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.27); } catch (e) { /* 忽略 */ }
+}
+function ckAsk(st) {
+  const none = st.heard === 0, any = none || st.heard.length;
+  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">你聽到哪幾個？可以選好幾個</h3><div class="pick-q" role="group" aria-label="聽到哪幾個">' +
+    [1, 2, 3, 4, 5].map(n => '<button type="button" data-act="ckHeard" data-v="' + n + '" aria-pressed="' + (!none && st.heard.indexOf(n) >= 0) + '">' + n + '</button>').join('') + '</div>' +
+    '<button class="btn block ' + (none ? '' : 'ghost') + '" type="button" data-act="ckHeard" data-v="0" aria-pressed="' + none + '">都沒聽到</button>' +
+    (none && st.mute ? '<div class="note-box"><div><b>關掉靜音，再播一次</b><span>這樣可以分辨是靜音擋住，還是聲音根本沒出來。</span><div class="btn-row"><button class="btn sm" type="button" data-act="ckLoud">再播一次</button></div></div></div>' : '') +
+    (any && !(none && st.mute) ? '<button class="btn block" type="button" data-act="ckCopy">複製結果</button><p class="small muted">貼到你和 Claude 的對話。內容只有聽到哪幾個和手機的聲音設定，沒有訓練紀錄。</p><textarea class="inp" id="ck-out" readonly rows="8" aria-label="檢查結果">' + esc(ckReport(st)) + '</textarea>' : '') + '</div>');
+}
+function ckLine(r) { return (r.mute ? '開靜音' : '關靜音') + '，聽到：' + (r.heard === 0 ? '都沒有' : r.heard.slice().sort().join('、')) + '\n手機回報：' + [1, 2, 3, 4, 5].map(n => n + ' ' + (r.ev[n] ? r.ev[n].t : '沒跑')).join('；'); }
+function ckReport(st) {
+  const m = navigator.userAgent.match(/OS (\d+[_.]\d+)/), v = zhVoice();
+  return '聲音檢查結果\n' + st.rounds.concat({ mute: st.mute, heard: st.heard, ev: st.ev }).map(ckLine).join('\n') + '\n系統：' + (isIOS() ? 'iPhone 或 iPad ' + (m ? m[1].replace('_', '.') : '') : '其他') + '，' + (inApp() ? '從主畫面開' : '用瀏覽器開') +
+    '；語音：' + (v ? v.name : '沒有中文語音') + '；切換播放：' + (navigator.audioSession ? '支援' : '不支援');
+}
+/* 網址帶 ?check=sound 就直接打開，手機的主人點連結就能測 */
+function ckLink() {
+  try {
+    if (!/[?&]check=sound\b/.test(window.location.search)) return;
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.hash);
+    openSoundCheck();
+  } catch (e) { /* 忽略 */ }
+}
+Object.assign(GD_ACT, {
+  ckOpen: () => openSoundCheck(),
+  ckStart: () => { if (CK) ckStart(CK); },
+  ckHeard: el => {
+    const st = CK; if (!st) return; const n = +el.getAttribute('data-v');
+    if (!n) st.heard = 0; else { if (st.heard === 0) st.heard = []; const i = st.heard.indexOf(n); if (i >= 0) st.heard.splice(i, 1); else st.heard.push(n); }
+    ckAsk(st);
+  },
+  ckLoud: () => { const st = CK; if (!st) return; st.rounds.push({ mute: true, heard: 0, ev: st.ev }); ckIntro(st, false); },
+  ckCopy: () => gdCopyFrom(CK && $('#ck-out', CK.d))
+});
 
 /* ============================================================
    增肌：今日的入口、訓練模式（一組一組帶著做）、紀錄分頁的週帳
@@ -7034,13 +7168,13 @@ function woStart() {
   WO.d = openSheet({ title: '訓練模式', cls: 'wo-sheet', body: woBody(), onClose: woStop });
   woAfter();
   if (WO.phase === 'set') woAnnounce();
-  if (WO.phase !== 'end') wakeOn();
+  speakReset(); if (WO.phase !== 'end') wakeOn();
 }
 function woStop() {
   if (!WO) return;
   if (WO.phase !== 'end' && WO.rec.ex.some(e => e.sets.length)) woSaveRec();   // 記下練到現在的時間
   clearInterval(WO.tick); wakeOff();
-  try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
+  speakStop();
   WO = null; render(true);
 }
 /* 第 i 個動作的名稱與說明（依器材和現在做到第幾個難度） */
@@ -7081,7 +7215,8 @@ function woSaveRec() {
 }
 function woSay(text) {
   const el = WO && $('#woSayEl', WO.d); if (el) el.textContent = text;       // 讀螢幕的人也聽得到
-  if (!speak(text)) beep(880, 160, 0.4);
+  const b = () => beep(880, 160, 0.4);
+  if (!speak(text, b)) b();
 }
 function woAnnounce() {
   const w = WO, p = w.plan[w.i], v = woVar(w.i), s = w.rec.ex[w.i].sets.length, t = woTarget(w.i), kg = w.eq !== 'none' && +t.w > 0 ? fmtKg(+t.w) + '，' : '';
@@ -8015,7 +8150,7 @@ function settingsBody() {
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     (isIOS() || navigator.audioSession ? '<label class="toggle" for="s-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="s-loud" data-chg="loud"' + (st.loud ? ' checked' : '') + '></label>' : '') +
-    '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button> <button class="btn sm ghost" type="button" data-act="gdTrial">試聽帶練（3 分鐘）</button></div>' +
+    '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button> <button class="btn sm ghost" type="button" data-act="gdTrial">試聽帶練（3 分鐘）</button> <button class="btn sm ghost" type="button" data-act="ckOpen">聲音檢查（20 秒）</button></div>' +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">文字大小</span><div class="seg wide" role="group" aria-label="文字大小">' +
@@ -8380,7 +8515,7 @@ const ACT = {
     if (!(v >= 0.5 && v <= 100)) { toast('填 0.5 到 100 公斤'); return; }
     S.set.kgs = cleanKgs(S.set.kgs.concat(v)); settingsChanged(el); toast('已加入 ' + fmtKg(Math.round(v * 2) / 2));
   },
-  tryAudio: () => { audioCtx(); beep(1175, 300, 0.6); setTimeout(() => { if (!speak('試聽，聽得到嗎')) toast('這台裝置沒有中文語音，訓練時會用提示音'); }, 500); },
+  tryAudio: () => { audioCtx(); speakReset(); const no = () => toast('這台裝置說不出中文語音，訓練時會用提示音'); if (!speak('試聽，聽得到嗎', no)) no(); setTimeout(() => beep(1175, 300, 0.6), 2200); },
   sys15: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; S.read.sys15 = true; save(); render(true); toast('計分板用 ' + S.set.sys + ' 分制，之後在設定可以改'); },
   clPat: el => { if (!CL) return; const k = el.getAttribute('data-v'); CL.cfg.pat = CALL_PATS.some(p => p.k === k) ? k : 'rand'; CL.cfg.vary = CL.cfg.pat !== 'rand'; clRenderCfg(CL); },
   setSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; settingsChanged(el); },
@@ -8394,7 +8529,7 @@ const ACT = {
   clToggle: el => { if (CL) clToggle(CL, +el.getAttribute('data-id')); },
   clStart: () => { if (CL) { clStart(CL); focusIn(CL.d, '#clPauseBtn'); } },
   clPause: () => { if (CL) clPause(CL); },
-  clBack: () => { if (CL) { if (CL.eng) CL.eng.stop(); wakeOff(); try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ } clRenderCfg(CL); focusIn(CL.d, '[data-act="clStart"]'); } },
+  clBack: () => { if (CL) { if (CL.eng) CL.eng.stop(); wakeOff(); speakStop(); clRenderCfg(CL); focusIn(CL.d, '[data-act="clStart"]'); } },
   /* 計分板 */
   sbMode: el => { S.sb.mode = el.getAttribute('data-v') === 'S' ? 'S' : 'D'; save(); sbRenderSetup(); },
   sbSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; save(); sbRenderSetup(); },
@@ -8548,6 +8683,7 @@ function init() {
   applyTheme();
   gameTick(true);
   render();
+  ckLink();
   mirrorStart(() => { gameTick(true); UI.planWeek = null; render(); toast('這台裝置上的紀錄曾被清除，已自動還原'); });
   if (STANDALONE) {
     try {
