@@ -250,7 +250,7 @@ function settingsBody() {
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     (isIOS() || navigator.audioSession ? '<label class="toggle" for="s-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="s-loud" data-chg="loud"' + (st.loud ? ' checked' : '') + '></label>' : '') +
-    '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button></div>' +
+    '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button> <button class="btn sm ghost" type="button" data-act="gdTrial">試聽帶練（3 分鐘）</button></div>' +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">文字大小</span><div class="seg wide" role="group" aria-label="文字大小">' +
@@ -658,7 +658,7 @@ const ACT = {
   sbReset: () => { SBG = null; sbKeep(); sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
   sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbKeep(); sbRenderSetup(); }
 };
-Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT, TERM_ACT);
+Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT, TERM_ACT, GD_ACT);
 
 document.addEventListener('click', e => {
   const tabEl = e.target.closest('[data-tab]');

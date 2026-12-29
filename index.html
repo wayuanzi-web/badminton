@@ -874,6 +874,13 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .term { all: unset; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .term:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; border-radius: 2px; }
 .legal-links a { color: var(--court-text); font-weight: 600; }
+/* 語音帶練 */
+.tm.gd .stage[data-ph="pause"] { --s-fg: var(--ink); --s-dim: var(--ink-2); --s-soft: var(--line); background: var(--surface-2); }
+.tm.gd .stage { min-height: clamp(260px, 44vh, 440px); text-align: center; }
+.tm.gd .stage-ph { font-size: calc(24px * var(--fs)); letter-spacing: 0; }
+.gd-cue { font-size: calc(18px * var(--fs)); font-weight: 700; line-height: 1.45; min-height: 1.45em; }
+.gd-per { align-self: center; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--ink-2); }
+.gd-pre { display: grid; gap: 10px; margin: 0; padding-left: 1.4em; line-height: 1.6; }
 
 </style>
 </head>
@@ -4678,6 +4685,109 @@ function validateGame() {
 }
 
 /* ============================================================
+   語音帶練的流程引擎（純邏輯，不碰畫面）
+   把一堂課排成一連串步驟，照順序走。步驟有三種：
+     say    只說一句話
+     time   倒數 dur 秒；over 為真時，語音和倒數同時進行（休息用）
+     count  數 reps 下、每下 per 秒；beep 為真時用嗶聲數（太快、語音跟不上的動作）
+   時鐘、語音、提示音都由外面給，測試時可以用加速的時鐘從頭跑到尾
+   ============================================================ */
+const GD_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const gdNum = n => n <= 10 ? GD_NUM[n] : n < 20 ? '十' + GD_NUM[n - 10] : n < 100 ? GD_NUM[Math.floor(n / 10)] + '十' + (n % 10 ? GD_NUM[n % 10] : '') : String(n);
+/* 語音沒有回報「說完了」的時候（有些手機不會回報），最多等多久；沒有語音時，留多久給人看字 */
+const gdSayMax = t => 1.5 + String(t).length * 0.32;
+const gdRead = t => Math.min(5, 1.2 + String(t).length * 0.1);
+const gdDur = s => s.k === 'time' ? s.dur : s.k === 'count' ? s.reps * s.per : 0;
+/* 預估總秒數：一個字大約 0.22 秒 */
+function gdTotal(steps) { return steps.reduce((n, s) => n + gdDur(s) + (s.say && !s.over ? 0.6 + s.say.length * 0.22 : 0), 0); }
+
+const GD_GAP = 2.5;      // 兩次檢查隔超過這麼久，表示手機睡著或切走了，那段時間不能算
+function GuideRun(steps, io) {
+  const r = { steps, i: 0, ph: 'say', paused: false, done: false, why: '', dur: 0, per: 0, idx: 0, t0: 0, el: 0, last: 0, tok: 0, stops: 0, end: 0, flags: {} };
+  const cur = () => r.steps[r.i];
+  const total = s => s.k === 'count' ? s.reps * r.per : r.dur;
+  const go = () => {
+    const s = cur(); r.ph = 'go'; r.t0 = io.now(); r.el = 0; r.idx = 0; r.flags = {};
+    if (s.k === 'say') { next(); return; }
+    if (!s.over) io.beep('go');
+    io.ui(r);
+  };
+  const talk = () => {
+    const s = cur(), tok = ++r.tok;
+    r.ph = 'say'; r.t0 = io.now();
+    const spoken = io.say(s.say, () => { if (tok === r.tok && !r.paused && !r.done && r.ph === 'say') go(); });
+    r.end = r.t0 + (spoken ? gdSayMax(s.say) : gdRead(s.say));
+    io.ui(r);
+  };
+  const enter = () => {
+    const s = cur(); r.dur = s.dur || 0; r.per = s.k === 'count' ? s.per : 0; r.idx = 0; r.el = 0;
+    if (s.over) { r.tok++; if (s.say) io.say(s.say, () => {}); go(); }
+    else if (s.say) talk(); else go();
+  };
+  const next = () => {
+    if (r.i >= r.steps.length - 1) { r.done = true; r.ph = 'done'; r.tok++; io.ui(r); io.done(r); return; }
+    r.i++; enter();
+  };
+  r.start = () => { r.last = io.now(); enter(); };
+  r.left = () => Math.max(0, total(cur()) - r.el);
+  r.tick = () => {
+    if (r.paused || r.done) return;
+    const t = io.now();
+    if (t - r.last > GD_GAP) { r.pause('gap'); return; }
+    r.last = t;
+    if (r.ph === 'say') { if (t >= r.end) go(); return; }
+    const s = cur(); r.el = t - r.t0;
+    if (s.k === 'count') {
+      const k = Math.min(s.reps, Math.floor(r.el / r.per + 1e-6));
+      if (k > r.idx) { r.idx = k; io.count(k, s, r); io.ui(r); }
+    } else {
+      const left = Math.ceil(r.dur - r.el - 1e-6);
+      if (s.at && !r.flags.at && left <= s.at.left && r.dur > s.at.left + 4) { r.flags.at = 1; io.say(s.at.say, () => {}); }
+      if (left !== r.flags.sec) { r.flags.sec = left; if (left <= 3 && left >= 1) io.beep('tick'); io.ui(r); }
+    }
+    if (r.el >= total(s) - 1e-6) next();
+  };
+  r.pause = why => {
+    if (r.paused || r.done) return;
+    if (r.ph === 'go') r.el = Math.max(0, Math.min(r.last, io.now()) - r.t0);      // 睡著的那段不算
+    r.paused = true; r.why = why || ''; r.tok++;
+    if (why) r.stops++;
+    io.hush(); io.ui(r);
+  };
+  r.resume = () => {
+    if (!r.paused || r.done) return;
+    r.paused = false; r.why = ''; r.last = io.now();
+    if (r.ph === 'say') { talk(); return; }                      // 話說到一半停下來：整句重說
+    if (cur().k === 'count') r.el = r.idx * r.per;               // 數到一半：從這一下重新開始
+    r.t0 = io.now() - r.el; io.ui(r);
+  };
+  r.next = () => { if (r.done) return; r.paused = false; r.why = ''; r.last = io.now(); r.tok++; io.hush(); next(); };
+  r.more = sec => { const s = cur(); if (r.done || s.k !== 'time') return; r.dur += sec; io.ui(r); };
+  r.speed = d => {
+    const s = cur(); if (r.done || s.k !== 'count') return;
+    r.per = Math.max(0.4, Math.min(12, Math.round((r.per + d) * 10) / 10)); r.el = r.idx * r.per; r.t0 = io.now() - r.el;
+    r.steps.forEach(o => { if (o.k === 'count' && o.x === s.x) o.per = r.per; });      // 同一個動作後面幾組也照這個速度
+    io.ui(r);
+  };
+  return r;
+}
+
+/* 試聽版：照正式帶練的樣子走一小段，大約 3 分鐘 */
+function guideTrial() {
+  const sq = EX.st_squat, pg = EX.pw_pogo;
+  return [
+    { k: 'say', n: '準備', sub: '手機放在看得到的地方', say: '試聽帶練，大約三分鐘。先暖身。' },
+    { k: 'time', n: '腳踝繞圈，左邊', sub: '關節活動', cue: '幅度由小到大', dur: 15, say: '腳踝，左邊慢慢繞圈，幅度由小到大。' },
+    { k: 'time', n: '腳踝繞圈，右邊', sub: '關節活動', cue: '幅度由小到大', dur: 15, say: '換邊。' },
+    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 1 組，共 2 組', cue: sq.cues[0], reps: 10, per: 4, say: '暖身完成。第一個動作，深蹲，第一組，共兩組，每組十下。' + sq.cues[0] + '。準備，開始。' },
+    { k: 'time', rest: 1, over: 1, n: '休息', sub: '下一組：深蹲，第 2 組', cue: sq.cues[1], dur: 30, say: '休息三十秒。' + sq.cues[1] + '。', at: { left: 10, say: '準備第二組。' } },
+    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 2 組，共 2 組', cue: sq.cues[1], reps: 10, per: 4, say: '深蹲，第二組。準備，開始。' },
+    { k: 'count', x: 'pw_pogo', n: pg.n, sub: '1 組，用嗶聲數', cue: pg.cues[0], reps: 20, per: 0.5, beep: 1, say: '下一個，原地彈跳，二十下，跟著嗶聲。' + pg.cues[0] + '。準備，開始。' },
+    { k: 'say', n: '完成', sub: '', say: '今天全部完成。' }
+  ];
+}
+
+/* ============================================================
    App 核心：狀態、儲存、小工具、圖示、球場圖、對話面板、聲音
    ============================================================ */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -4690,7 +4800,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-28 進步圖與步法路線版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-29 語音帶練試聽版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -5046,7 +5156,7 @@ function audioUse() { audioLoud(true); if (!wakeWant) audioRest(); }
 function audioCtx() {
   audioUse();
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
-  if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) { /* 忽略 */ } }
+  if (AC && AC.state !== 'running' && AC.state !== 'closed') { try { AC.resume(); } catch (e) { /* 忽略 */ } }
   return AC;
 }
 function beep(freq, ms, vol) {
@@ -5076,13 +5186,15 @@ function zhVoice() {
 }
 function hasVoice() { return !!zhVoice(); }
 /* 回傳 false 表示沒有說出口，呼叫端要自己用提示音補上 */
-function speak(text, onFail) {
+let utter = null;            // 留著參照，不然有些瀏覽器說到一半就把它清掉，不會回報說完了
+function speak(text, onFail, onEnd) {
   if (!S.set.voice || !hasVoice()) return false;
   try {
     const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
     u.lang = v && v.lang ? v.lang : 'zh-TW'; if (v) u.voice = v; u.rate = 1.15;
     if (onFail) u.onerror = ev => { if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') onFail(); };
-    audioUse();
+    if (onEnd) u.onend = () => onEnd();
+    utter = u; audioUse();
     window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     return true;
   } catch (e) { return false; }
@@ -5107,12 +5219,14 @@ function allowed(feature) {
     return !(pp && pp.allowsFeature && !pp.allowsFeature(feature));
   } catch (e) { return true; }
 }
-let wake = null, wakeWant = false, wakeSeq = 0;
+let wake = null, wakeWant = false, wakeSeq = 0, wakeGot = null;      // wakeGot：null 不支援、false 沒拿到、true 拿到
 function wakeReq() {
   const seq = ++wakeSeq;
   try {
     if (!navigator.wakeLock || !navigator.wakeLock.request || !allowed('screen-wake-lock')) return;
+    wakeGot = false;
     navigator.wakeLock.request('screen').then(w => {
+      wakeGot = true;
       if (seq !== wakeSeq || !wakeWant) { try { w.release(); } catch (e) { /* 忽略 */ } } else wake = w;   // 回來時已經不需要了，就立刻放掉
     }).catch(() => {});
   } catch (e) { /* 忽略 */ }
@@ -6652,6 +6766,131 @@ function sbSaveLog() {
 }
 
 /* ============================================================
+   語音帶練的畫面。現在只有試聽版：先確認手機上的聲音、螢幕、暫停都正常，再接上全部課表
+   ============================================================ */
+let GD = null;
+const GD_Q = [
+  { k: 'voice', q: '聽得到語音嗎', o: ['聽得到', '只有嗶聲', '都沒聲音'] },
+  { k: 'mute', q: '手機開靜音時有聲音嗎', o: ['有', '沒有', '沒試'] },
+  { k: 'pace', q: '深蹲數得太快還是太慢', o: ['太快', '剛好', '太慢'] },
+  { k: 'lit', q: '螢幕有一直亮著嗎', o: ['有', '自己暗掉', '沒注意'] },
+  { k: 'stop', q: '切出去再回來，有停住嗎', o: ['有停住', '沒停住', '沒試'] }
+];
+function openGuideTrial() {
+  const st = { run: null, h: null, ans: {}, squat: 4, step: -1 };
+  GD = st;
+  st.d = openSheet({
+    title: '試聽帶練', cls: 'full', body: gdIntroHTML(),
+    onClose: () => { clearInterval(st.h); if (st.run) { st.run.done = true; st.run.tok++; } gdHush(); wakeOff(); if (GD === st) GD = null; }
+  });
+}
+function gdHush() { try { if (canSpeak()) window.speechSynthesis.cancel(); } catch (e) { /* 忽略 */ } }
+function gdIntroHTML() {
+  return '<div class="stack gd"><p>大約 3 分鐘：腳踝繞圈、深蹲 2 組、原地彈跳。膝蓋或腳踝不舒服就只聽，不用跟著做。</p>' +
+    '<ol class="gd-pre"><li>把手機切到<b>靜音</b>。</li>' +
+    (isIOS() || navigator.audioSession ? '<li>打開下面的「手機開靜音時也要響」。</li>' : '') +
+    '<li>按開始，手機放著<b>不要碰</b>，看螢幕會不會自己暗掉。</li>' +
+    '<li>第一次休息時，<b>切到別的 App 再回來</b>，看有沒有停住。</li></ol>' +
+    (isIOS() || navigator.audioSession ? '<label class="toggle" for="gd-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="gd-loud" data-chg="loud"' + (S.set.loud ? ' checked' : '') + '></label>' : '') +
+    '<button class="btn block" type="button" data-act="gdStart">開始</button></div>';
+}
+function gdStart() {
+  const st = GD; if (!st) return;
+  clearInterval(st.h); st.ans = {}; st.step = -1; st.squat = 4; st.lit = null;
+  audioCtx(); wakeOn();
+  if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置沒有中文語音，改用提示音和大字');
+  setSheetBody(st.d, '<div class="tm run gd"><div class="stage" id="gdStage" data-ph="prep"><div class="stage-ph" id="gdN"></div><div class="stage-t" id="gdT"></div><div class="stage-s" id="gdS"></div><div class="gd-cue" id="gdC"></div>' +
+    '<div class="stage-bar"><i id="gdBar"></i></div></div><p class="sr" id="gdSay" role="status" aria-live="polite"></p>' +
+    '<div class="ctl"><button class="btn quiet" type="button" data-act="gdPause" id="gdPauseBtn">暫停</button><button class="btn" type="button" data-act="gdNext" id="gdNextBtn">做完了</button></div>' +
+    '<div class="ctl" id="gdMoreRow"></div><div id="gdHow"></div></div>');
+  st.run = GuideRun(guideTrial(), {
+    now: () => performance.now() / 1000,
+    say: (t, cb) => speak(t, cb, cb),
+    hush: gdHush,
+    beep: k => { if (k === 'go') { beep(1175, 420, 0.6); buzz(180); } else beep(880, 110, 0.4); },
+    count: (n, s) => {
+      if (n === s.reps && s.beep) { beep(1175, 420, 0.6); return; }
+      if (s.beep || !speak(gdNum(n))) beep(n === s.reps ? 1175 : 880, 90, 0.5);
+    },
+    ui: gdUI,
+    done: () => gdEnd(st)
+  });
+  st.t0 = Date.now();
+  st.run.start();
+  st.h = setInterval(() => { if (GD === st) st.run.tick(); }, 100);
+}
+function gdUI(r) {
+  const st = GD; if (!st || !st.d || r.done) return;
+  const s = r.steps[r.i], set = (id, t) => { const e = $(id, st.d); if (e && e.textContent !== t) e.textContent = t; }, stage = $('#gdStage', st.d);
+  if (!stage) return;
+  stage.setAttribute('data-ph', r.paused ? 'pause' : r.ph === 'say' ? 'prep' : s.rest ? 'rest' : 'work');
+  set('#gdN', s.n);
+  const big = r.paused ? '暫停' : r.ph === 'say' ? (s.k === 'count' ? s.reps + ' 下' : s.k === 'time' ? fmtClock(s.dur) : '') : s.k === 'count' ? String(r.idx) : fmtClock(r.left());
+  set('#gdT', big); $('#gdT', st.d).classList.toggle('long', big.length >= 3);
+  set('#gdS', r.paused && r.why ? '你離開了畫面，先停在這裡。按「繼續」接著做' : s.sub || '');
+  set('#gdC', s.cue || '');
+  const pct = r.ph === 'say' ? 0 : s.k === 'count' ? r.idx / s.reps : 1 - r.left() / r.dur;
+  $('#gdBar', st.d).style.width = Math.min(100, pct * 100).toFixed(1) + '%';
+  set('#gdPauseBtn', r.paused ? '繼續' : '暫停');
+  set('#gdNextBtn', s.rest ? '休息結束' : '做完了');
+  if (s.x === 'st_squat') st.squat = r.per;
+  const key = r.i + (s.k === 'count' ? ':' + r.per : '');
+  if (st.key === key && st.step === r.i) return;
+  st.key = key;
+  $('#gdMoreRow', st.d).innerHTML = s.k === 'time' ? '<button class="btn sm ghost" type="button" data-act="gdMore">多 15 秒</button>' :
+    s.k === 'count' && !s.beep ? '<button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="0.5">數慢一點</button><span class="gd-per">每下 ' + r.per + ' 秒</span><button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="-0.5">數快一點</button>' : '';
+  if (st.step !== r.i) {
+    const x = s.x || '', how = $('#gdHow', st.d);
+    if (how.getAttribute('data-x') !== x) { how.setAttribute('data-x', x); how.innerHTML = x ? motionHTML(x, { small: 1 }) : ''; }
+    if (!hasVoice() || !S.set.voice) set('#gdSay', s.n + (s.sub ? '，' + s.sub : ''));         // 沒有語音時才交給螢幕報讀，不然兩個聲音會疊在一起
+    st.step = r.i;
+  }
+}
+function gdEnd(st) {
+  clearInterval(st.h); beep(1175, 180, 0.6); setTimeout(() => beep(1568, 500, 0.6), 220); buzz([200, 100, 200]);
+  st.lit = wakeGot; st.sec = Math.round((Date.now() - st.t0) / 1000);
+  wakeOff(); gdAskRender(st);
+}
+function gdAskRender(st) {
+  const n = GD_Q.filter(q => st.ans[q.k] != null).length;
+  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">試完了，選 5 個答案</h3>' + GD_Q.map(q => '<div class="field"><span class="lbl" id="l-gd-' + q.k + '">' + q.q + '</span><div class="seg wide" role="group" aria-labelledby="l-gd-' + q.k + '">' +
+    q.o.map((o, i) => '<button type="button" data-act="gdAns" data-k="' + q.k + '" data-v="' + i + '" aria-pressed="' + (st.ans[q.k] === i) + '">' + o + '</button>').join('') + '</div></div>').join('') +
+    '<button class="btn block" type="button" data-act="gdCopy"' + (n < GD_Q.length ? ' disabled' : '') + '>' + (n < GD_Q.length ? '還有 ' + (GD_Q.length - n) + ' 題' : '複製結果') + '</button>' +
+    '<p class="small muted">複製後貼到你和 Claude 的對話。內容只有這 5 個答案和手機的聲音、螢幕設定，沒有訓練紀錄。</p>' +
+    '<textarea class="inp" id="gd-out" readonly rows="8" aria-label="試聽結果"' + (n < GD_Q.length ? ' hidden' : '') + '>' + esc(gdReport(st)) + '</textarea>' +
+    '<button class="btn block ghost" type="button" data-act="gdStart">再試一次</button></div>');
+}
+function gdReport(st) {
+  const ua = navigator.userAgent, m = ua.match(/OS (\d+[_.]\d+)/), v = zhVoice();
+  return '語音帶練試聽結果\n' + GD_Q.map(q => q.q + '：' + (st.ans[q.k] == null ? '' : q.o[st.ans[q.k]])).join('\n') +
+    '\n深蹲每下：' + st.squat + ' 秒' +
+    '\n手機：' + (isIOS() ? 'iPhone 或 iPad' + (m ? '，系統 ' + m[1].replace('_', '.') : '') : /Android/.test(ua) ? 'Android' : '電腦') + '，' + (inApp() ? '從主畫面開' : '用瀏覽器開') +
+    '\n語音：' + (!S.set.voice ? '已關閉' : v ? v.name : '沒有中文語音') + '；提示音：' + (S.set.sound ? '開' : '關') +
+    '\n靜音也響：' + (S.set.loud ? '開' : '關') + (navigator.audioSession ? '' : '（這支手機不支援）') +
+    '\n螢幕恆亮：' + (st.lit === true ? '有' : st.lit === false ? '沒拿到' : '不支援') +
+    '\n自動暫停：' + (st.run ? st.run.stops : 0) + ' 次；全程 ' + fmtDur(st.sec || 0);
+}
+const GD_ACT = {
+  gdTrial: () => openGuideTrial(),
+  gdStart: () => gdStart(),
+  gdPause: () => { const r = GD && GD.run; if (!r) return; if (r.paused) { audioCtx(); r.resume(); } else r.pause(''); },
+  gdNext: () => { const r = GD && GD.run; if (r) r.next(); },
+  gdMore: () => { const r = GD && GD.run; if (r) r.more(15); },
+  gdSpeed: el => { const r = GD && GD.run; if (r) r.speed(+el.getAttribute('data-d')); },
+  gdAns: el => { const st = GD; if (!st) return; st.ans[el.getAttribute('data-k')] = +el.getAttribute('data-v'); gdAskRender(st); },
+  gdCopy: () => {
+    const ta = GD && $('#gd-out', GD.d); if (!ta) return;
+    const pick = () => { ta.focus(); ta.select(); toast('已選取文字，長按選「拷貝」'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && allowed('clipboard-write')) navigator.clipboard.writeText(ta.value).then(() => toast('已複製，貼到你和 Claude 的對話'), pick);
+      else pick();
+    } catch (e) { pick(); }
+  }
+};
+/* 切到別的 App、鎖上螢幕：馬上停，回來要自己按繼續（iPhone 要按一下才會恢復聲音） */
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && GD && GD.run && !GD.run.done) GD.run.pause('away'); });
+
+/* ============================================================
    增肌：今日的入口、訓練模式（一組一組帶著做）、紀錄分頁的週帳
    每完成一組就存檔，中途關掉或沒電，下次打開從同一組接著做
    ============================================================ */
@@ -7775,7 +8014,7 @@ function settingsBody() {
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
     '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     (isIOS() || navigator.audioSession ? '<label class="toggle" for="s-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="s-loud" data-chg="loud"' + (st.loud ? ' checked' : '') + '></label>' : '') +
-    '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button></div>' +
+    '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button> <button class="btn sm ghost" type="button" data-act="gdTrial">試聽帶練（3 分鐘）</button></div>' +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">文字大小</span><div class="seg wide" role="group" aria-label="文字大小">' +
@@ -8183,7 +8422,7 @@ const ACT = {
   sbReset: () => { SBG = null; sbKeep(); sbRenderSetup(); focusIn(SBD, '[data-act="sbStart"]'); },
   sbAskReset: el => { if (SBG && (SBG.score[0] || SBG.score[1] || SBG.results.length) && !SBG.over && !armed(el, '再按一次，放棄這場')) return; SBG = null; sbKeep(); sbRenderSetup(); }
 };
-Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT, TERM_ACT);
+Object.assign(ACT, GAME_ACT, WO_ACT, PICK_ACT, MO_ACT, OB_ACT, SHARE_ACT, TERM_ACT, GD_ACT);
 
 document.addEventListener('click', e => {
   const tabEl = e.target.closest('[data-tab]');

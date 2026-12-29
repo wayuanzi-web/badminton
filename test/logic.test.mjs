@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const ctx = vm.createContext({ console, Math, Date, JSON, Set, Object, Array, String, Number, isNaN });
-for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'data-hyper.js', 'game.js', 'data-anat3d.js', 'data-motion.js', 'data-mo3d.js']) {
+for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'data-hyper.js', 'game.js', 'data-anat3d.js', 'data-motion.js', 'data-mo3d.js', 'guide.js']) {
   vm.runInContext(fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), ctx, { filename: f });
 }
 const L = vm.runInContext(`({ EX, SESS, MENUS, PHASES, LOADS, LEARN, TESTS, CATS, validateData, weekIndex, planPos, weekSchedule, fmtRx, toolSpec, sessionMinutes,
@@ -606,5 +606,33 @@ t('晨間數據：看得懂捷徑的文字，只跟自己的平常值比，壞�
   c = A.vitCheck({ '2026-12-01': { hrv: 50 }, '2026-12-02': { hrv: 20 } }, '2026-12-02'); assert.equal(c.flags.length, 0, '不到 7 天不判斷'); assert.equal(c.need, 6);
   assert.deepEqual(J(A.cleanVit({ '2026-12-01': { hrv: 45, rhr: 'x', sleep: 99 }, bad: { hrv: 1 }, '2026-12-02': {} })), { '2026-12-01': { hrv: 45 } });
   assert.deepEqual(J(A.cleanKgLog({ '2026-12-01': 70.55, '2026-12-02': 5, x: 70 })), { '2026-12-01': 70.6 });
+});
+t('語音帶練：照順序走完、切走就停、暫停後從同一下接著數、沒回報說完也不會卡住', () => {
+  const A = vm.runInContext('({ GuideRun, guideTrial, gdTotal, gdNum })', ctx);
+  const sim = (o = {}) => {
+    let now = 0; const log = [], cbs = [];
+    const io = { now: () => now, say: (s, cb) => { log.push([now, 'say', s]); if (o.voice === false) return false; if (o.end !== false) cbs.push([now + 0.5 + s.length * 0.22, cb]); return true; },
+      hush: () => log.push([now, 'hush']), beep: k => log.push([now, k]), count: (k, s) => log.push([now, 'n', k, s.x]), ui: () => {}, done: () => log.push([now, 'done']) };
+    const steps = JSON.parse(JSON.stringify(A.guideTrial())), r = A.GuideRun(steps, io);
+    const step = d => { now = Math.round((now + d) * 1000) / 1000; cbs.splice(0).forEach(c => { if (c[0] <= now) c[1](); else cbs.push(c); }); r.tick(); };
+    return { r, log, step, run: s => { const e = now + s; while (now < e && !r.done) step(0.1); }, get now() { return now; } };
+  };
+  let s = sim(); s.r.start(); s.run(600); assert.ok(s.r.done, '走得完');
+  const want = A.gdTotal(A.guideTrial()); assert.ok(Math.abs(s.now - want) < want * 0.1, s.now + ' 和預估 ' + want); assert.ok(s.now > 130 && s.now < 210, '大約 3 分鐘：' + s.now);
+  const nums = s.log.filter(l => l[1] === 'n').map(l => l[2] + l[3]); assert.equal(nums.length, 40); assert.deepEqual(nums.slice(0, 10), Array.from({ length: 10 }, (_, i) => (i + 1) + 'st_squat'));
+  const sq = s.log.filter(l => l[1] === 'n' && l[3] === 'st_squat').slice(0, 10); assert.ok(sq.every((l, i) => !i || Math.abs(l[0] - sq[i - 1][0] - 4) < 0.15), '每下 4 秒');
+  const open = s.log.find(l => l[1] === 'say' && /第一組/.test(l[2])); assert.ok(sq[0][0] > open[0] + open[2].length * 0.22 + 3.9, '話說完才開始數');
+  assert.ok(s.log.some(l => l[2] === '準備第二組。')); assert.ok(s.log.some(l => /全腳掌踩地/.test(l[2])), '休息時有念重點');
+  for (const o of [{ end: false }, { voice: false }]) { s = sim(o); s.r.start(); s.run(900); assert.ok(s.r.done, JSON.stringify(o)); assert.equal(s.log.filter(l => l[1] === 'n').length, 40); }
+  /* 數到一半切走 5 分鐘：停住，不會多數；按繼續從同一下接著 */
+  s = sim(); s.r.start(); while (!(s.r.steps[s.r.i].k === 'count' && s.r.idx === 3)) s.step(0.1);
+  const at = s.r.i; s.step(300); assert.ok(s.r.paused); assert.equal(s.r.why, 'gap'); assert.equal(s.r.i, at); assert.equal(s.r.idx, 3); s.run(60); assert.equal(s.r.idx, 3, '暫停時不動');
+  s.r.resume(); s.run(3.8); assert.equal(s.r.idx, 3); s.run(0.4); assert.equal(s.r.idx, 4); assert.equal(s.r.stops, 1);
+  s.r.speed(1); assert.equal(s.r.per, 5); s.run(4.8); assert.equal(s.r.idx, 4); s.run(0.4); assert.equal(s.r.idx, 5); assert.ok(s.r.steps.filter(x => x.x === 'st_squat').every(x => x.per === 5), '後面幾組也照這個速度');
+  s.r.next(); assert.ok(s.r.steps[s.r.i].rest); s.run(5); const l0 = s.r.left(); s.r.more(15); assert.ok(Math.abs(s.r.left() - l0 - 15) < 1e-6);
+  s.r.pause('away'); s.step(100); s.r.resume(); assert.ok(Math.abs(s.r.left() - l0 - 15) < 0.2, '休息倒數也接得上');
+  /* 話說到一半暫停：回來整句重說 */
+  s = sim(); s.r.start(); s.run(0.3); s.r.pause(''); s.r.resume(); assert.equal(s.log.filter(l => l[1] === 'say').length, 2); assert.equal(s.r.stops, 0);
+  assert.deepEqual([1, 10, 11, 20, 21, 30].map(A.gdNum), ['一', '十', '十一', '二十', '二十一', '三十']);
 });
 console.log('\n' + n + ' 組測試通過');
