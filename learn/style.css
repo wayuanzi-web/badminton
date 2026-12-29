@@ -844,6 +844,13 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .term { all: unset; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
 .term:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; border-radius: 2px; }
 .legal-links a { color: var(--court-text); font-weight: 600; }
+/* 語音帶練 */
+.tm.gd .stage[data-ph="pause"] { --s-fg: var(--ink); --s-dim: var(--ink-2); --s-soft: var(--line); background: var(--surface-2); }
+.tm.gd .stage { min-height: clamp(260px, 44vh, 440px); text-align: center; }
+.tm.gd .stage-ph { font-size: calc(24px * var(--fs)); letter-spacing: 0; }
+.gd-cue { font-size: calc(18px * var(--fs)); font-weight: 700; line-height: 1.45; min-height: 1.45em; }
+.gd-per { align-self: center; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--ink-2); }
+.gd-pre { display: grid; gap: 10px; margin: 0; padding-left: 1.4em; line-height: 1.6; }
 
 
 /* ---- 知識文章頁專用 ---- */

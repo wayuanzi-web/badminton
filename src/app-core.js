@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-28 進步圖與步法路線版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-29 語音帶練試聽版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -367,7 +367,7 @@ function audioUse() { audioLoud(true); if (!wakeWant) audioRest(); }
 function audioCtx() {
   audioUse();
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
-  if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) { /* 忽略 */ } }
+  if (AC && AC.state !== 'running' && AC.state !== 'closed') { try { AC.resume(); } catch (e) { /* 忽略 */ } }
   return AC;
 }
 function beep(freq, ms, vol) {
@@ -397,13 +397,15 @@ function zhVoice() {
 }
 function hasVoice() { return !!zhVoice(); }
 /* 回傳 false 表示沒有說出口，呼叫端要自己用提示音補上 */
-function speak(text, onFail) {
+let utter = null;            // 留著參照，不然有些瀏覽器說到一半就把它清掉，不會回報說完了
+function speak(text, onFail, onEnd) {
   if (!S.set.voice || !hasVoice()) return false;
   try {
     const u = new window.SpeechSynthesisUtterance(text), v = zhVoice();
     u.lang = v && v.lang ? v.lang : 'zh-TW'; if (v) u.voice = v; u.rate = 1.15;
     if (onFail) u.onerror = ev => { if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') onFail(); };
-    audioUse();
+    if (onEnd) u.onend = () => onEnd();
+    utter = u; audioUse();
     window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
     return true;
   } catch (e) { return false; }
@@ -428,12 +430,14 @@ function allowed(feature) {
     return !(pp && pp.allowsFeature && !pp.allowsFeature(feature));
   } catch (e) { return true; }
 }
-let wake = null, wakeWant = false, wakeSeq = 0;
+let wake = null, wakeWant = false, wakeSeq = 0, wakeGot = null;      // wakeGot：null 不支援、false 沒拿到、true 拿到
 function wakeReq() {
   const seq = ++wakeSeq;
   try {
     if (!navigator.wakeLock || !navigator.wakeLock.request || !allowed('screen-wake-lock')) return;
+    wakeGot = false;
     navigator.wakeLock.request('screen').then(w => {
+      wakeGot = true;
       if (seq !== wakeSeq || !wakeWant) { try { w.release(); } catch (e) { /* 忽略 */ } } else wake = w;   // 回來時已經不需要了，就立刻放掉
     }).catch(() => {});
   } catch (e) { /* 忽略 */ }

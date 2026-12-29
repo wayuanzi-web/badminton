@@ -284,7 +284,7 @@ const KEY = 'badminton-handbook-v1';
       for (const tab of ['today', 'plan', 'menu', 'learn', 'log']) { await nav(q, tab); await chk(tab); }
       await q.locator('#view [data-act="tests"]').first().click(); await chk('檢測面板'); await closeAll(q);
       await q.locator('#view .log').first().click(); await chk('紀錄面板'); await closeAll(q);
-      await q.click('#setBtn'); await chk('設定'); await closeAll(q);
+      await q.click('#setBtn'); await chk('設定'); await q.click('[data-act="gdTrial"]'); await chk('試聽帶練說明'); await q.click('[data-act="gdStart"]'); await q.click('[data-act="gdNext"]'); await q.click('[data-act="gdNext"]'); await q.click('[data-act="gdNext"]'); await chk('試聽帶練深蹲'); await q.click('[data-act="gdPause"]'); await chk('試聽帶練暫停'); await closeAll(q);
       await nav(q, 'today');
       await q.click('[data-act="score"]'); await chk('計分設定'); await q.click('[data-act="sbStart"]'); await chk('計分板');
       for (let i = 0; i < 11; i++) await q.click('[data-act="sbPt"][data-side="0"]'); await chk('計分板訊息'); await closeAll(q);
