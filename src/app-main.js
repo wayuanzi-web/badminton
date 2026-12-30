@@ -285,6 +285,7 @@ function creditsHTML() {
   return '<details class="field credits"><summary class="lbl">授權與來源</summary><ul class="small">' +
     '<li>3D 人體、肌肉圖與動作示範：BodyParts3D, © The Database Center for Life Science（DBCLS），' + a(CC_BY, 'CC BY 4.0') + ' 授權（' + a('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', '原始授權說明') + '）。本 App 加上骨架、姿勢、上色並算繪成圖片與影片，是改作的版本，與 DBCLS 無關。</li>' +
     '<li>數字字型：Barlow Condensed，SIL Open Font License 1.1。</li>' +
+    '<li>帶練語音：電腦合成的聲音，用 ' + a('https://github.com/mtkresearch/BreezyVoice', 'BreezyVoice') + '（聯發科技 MediaTek Research，Apache License 2.0）和它附的示範人聲產生，不是真人教練的錄音。</li>' +
     '<li>動作說明裡的「示範影片」連到 YouTube，影片屬於各頻道作者，本 App 沒有收錄或轉載。</li>' +
     '<li>訓練與安全建議的研究出處，列在「知識」的「安全訓練的依據」。</li>' +
     '<li>健康自評的題目由本 App 撰寫，不是醫療診斷，也不是任何正式量表。</li>' +
@@ -615,7 +616,7 @@ const ACT = {
     if (!(v >= 0.5 && v <= 100)) { toast('填 0.5 到 100 公斤'); return; }
     S.set.kgs = cleanKgs(S.set.kgs.concat(v)); settingsChanged(el); toast('已加入 ' + fmtKg(Math.round(v * 2) / 2));
   },
-  tryAudio: () => { audioCtx(); speakReset(); const no = () => toast('這台裝置說不出中文語音，訓練時會用提示音'); if (!speak('試聽，聽得到嗎', no)) no(); setTimeout(() => beep(1175, 300, 0.6), 2200); },
+  tryAudio: () => { audioCtx(); speakReset(); const no = () => toast('這台裝置說不出中文語音，訓練時會用提示音'); if (!speak(VOICE_TEST, no)) no(); setTimeout(() => beep(1175, 300, 0.6), 2200); },
   sys15: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; S.read.sys15 = true; save(); render(true); toast('計分板用 ' + S.set.sys + ' 分制，之後在設定可以改'); },
   clPat: el => { if (!CL) return; const k = el.getAttribute('data-v'); CL.cfg.pat = CALL_PATS.some(p => p.k === k) ? k : 'rand'; CL.cfg.vary = CL.cfg.pat !== 'rand'; clRenderCfg(CL); },
   setSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; settingsChanged(el); },

@@ -3,13 +3,12 @@
    ============================================================ */
 let GD = null;
 const GD_Q = [
-  { k: 'voice', q: '聽得到語音嗎', o: ['聽得到', '只有嗶聲', '都沒聲音'] },
-  { k: 'mute', q: '手機開靜音時有聲音嗎', o: ['有', '沒有', '沒試'] },
-  { k: 'pace', q: '深蹲數得太快還是太慢', o: ['太快', '剛好', '太慢'] },
-  { k: 'lit', q: '螢幕有一直亮著嗎', o: ['有', '自己暗掉', '沒注意'] },
-  { k: 'stop', q: '切出去再回來，有停住嗎', o: ['有停住', '沒停住', '沒試'] }
+  { k: 'voice', q: '開靜音時，聽得到語音嗎', o: ['聽得到', '有幾句沒有', '沒有'] },
+  { k: 'tone', q: '開靜音時，聽得到嗶聲嗎', o: ['聽得到', '沒有', '沒注意'] },
+  { k: 'clear', q: '語音聽得懂嗎', o: ['清楚', '有幾句怪怪的', '聽不懂'] }
 ];
 function openGuideTrial() {
+  clipLoad(guideTexts(guideTrial()));
   const st = { run: null, h: null, ans: {}, squat: 4, step: -1 };
   GD = st;
   st.d = openSheet({
@@ -18,11 +17,10 @@ function openGuideTrial() {
   });
 }
 function gdIntroHTML() {
-  return '<div class="stack gd"><p>大約 3 分鐘：腳踝繞圈、深蹲 2 組、原地彈跳。膝蓋或腳踝不舒服就只聽，不用跟著做。</p>' +
-    '<ol class="gd-pre"><li>把手機切到<b>靜音</b>。</li>' +
-    (isIOS() || navigator.audioSession ? '<li>打開下面的「手機開靜音時也要響」。</li>' : '') +
-    '<li>按開始，手機放著<b>不要碰</b>，看螢幕會不會自己暗掉。</li>' +
-    '<li>第一次休息時，<b>切到別的 App 再回來</b>，看有沒有停住。</li></ol>' +
+  return '<div class="stack gd"><p>大約 3 分鐘：腳踝繞圈、深蹲 2 組、原地彈跳。只聽也可以，不用跟著做；聽夠了就一直按「做完了」跳到最後。</p>' +
+    '<ol class="gd-pre"><li>把手機切到<b>靜音</b>，音量調到一半以上。</li>' +
+    (isIOS() || navigator.audioSession ? '<li>確認下面的「手機開靜音時也要響」有打開。</li>' : '') +
+    '<li>按開始，聽有沒有人說話。</li></ol>' +
     (isIOS() || navigator.audioSession ? '<label class="toggle" for="gd-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="gd-loud" data-chg="loud"' + (S.set.loud ? ' checked' : '') + '></label>' : '') +
     '<button class="btn block" type="button" data-act="gdStart">開始</button></div>';
 }
@@ -30,7 +28,7 @@ function gdStart() {
   const st = GD; if (!st) return;
   clearInterval(st.h); st.ans = {}; st.step = -1; st.squat = 4; st.lit = null; st.skips = 0;
   audioCtx(); wakeOn(); speakReset();
-  if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置沒有中文語音，改用提示音和大字');
+  if (S.set.voice && canSpeak() && !hasVoice() && !clipId(guideTrial()[0].say)) toast('這台裝置沒有中文語音，改用提示音和大字');
   setSheetBody(st.d, '<div class="tm run gd"><div class="stage" id="gdStage" data-ph="prep"><div class="stage-ph" id="gdN"></div><div class="stage-t" id="gdT"></div><div class="stage-s" id="gdS"></div><div class="gd-cue" id="gdC"></div>' +
     '<div class="stage-bar"><i id="gdBar"></i></div></div><p class="sr" id="gdSay" role="status" aria-live="polite"></p>' +
     '<div class="ctl"><button class="btn quiet" type="button" data-act="gdPause" id="gdPauseBtn">暫停</button><button class="btn" type="button" data-act="gdNext" id="gdNextBtn">做完了</button></div>' +
@@ -75,7 +73,7 @@ function gdUI(r) {
   if (st.step !== r.i) {
     const x = s.x || '', how = $('#gdHow', st.d);
     if (how.getAttribute('data-x') !== x) { how.setAttribute('data-x', x); how.innerHTML = x ? motionHTML(x, { small: 1 }) : ''; }
-    if (!hasVoice() || !S.set.voice) set('#gdSay', s.n + (s.sub ? '，' + s.sub : ''));         // 沒有語音時才交給螢幕報讀，不然兩個聲音會疊在一起
+    if (!S.set.voice || !(hasVoice() || clipId(s.say || ''))) set('#gdSay', s.n + (s.sub ? '，' + s.sub : ''));         // 沒有語音時才交給螢幕報讀，不然兩個聲音會疊在一起
     st.step = r.i;
   }
 }
@@ -86,10 +84,10 @@ function gdEnd(st) {
 }
 function gdAskRender(st) {
   const n = GD_Q.filter(q => st.ans[q.k] != null).length;
-  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">試完了，選 5 個答案</h3>' + GD_Q.map(q => '<div class="field"><span class="lbl" id="l-gd-' + q.k + '">' + q.q + '</span><div class="seg wide" role="group" aria-labelledby="l-gd-' + q.k + '">' +
+  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">試完了，選 3 個答案</h3>' + GD_Q.map(q => '<div class="field"><span class="lbl" id="l-gd-' + q.k + '">' + q.q + '</span><div class="seg wide" role="group" aria-labelledby="l-gd-' + q.k + '">' +
     q.o.map((o, i) => '<button type="button" data-act="gdAns" data-k="' + q.k + '" data-v="' + i + '" aria-pressed="' + (st.ans[q.k] === i) + '">' + o + '</button>').join('') + '</div></div>').join('') +
     '<button class="btn block" type="button" data-act="gdCopy"' + (n < GD_Q.length ? ' disabled' : '') + '>' + (n < GD_Q.length ? '還有 ' + (GD_Q.length - n) + ' 題' : '複製結果') + '</button>' +
-    '<p class="small muted">複製後貼到你和 Claude 的對話。內容只有這 5 個答案和手機的聲音、螢幕設定，沒有訓練紀錄。</p>' +
+    '<p class="small muted">複製後貼到你和 Claude 的對話。內容只有這 3 個答案和手機的聲音、螢幕設定，沒有訓練紀錄。</p>' +
     '<textarea class="inp" id="gd-out" readonly rows="8" aria-label="試聽結果"' + (n < GD_Q.length ? ' hidden' : '') + '>' + esc(gdReport(st)) + '</textarea>' +
     '<button class="btn block ghost" type="button" data-act="gdStart">再試一次</button></div>');
 }
@@ -102,7 +100,7 @@ function gdReport(st) {
     '\n靜音也響：' + (S.set.loud ? '開' : '關') + (navigator.audioSession ? '' : '（這支手機不支援）') +
     '\n螢幕恆亮：' + (st.lit === true ? '有' : st.lit === false ? '沒拿到' : '不支援') +
     '\n自動暫停：' + (st.run ? st.run.stops : 0) + ' 次；按「做完了」：' + (st.skips || 0) + ' 次；全程 ' + fmtDur(st.sec || 0) +
-    '\n語音說出：' + SPK.ok + ' 句' + (SPK.last ? '；失敗：' + SPK.last : '');
+    '\n錄好的語音：' + CLIP.ok + ' 句' + (CLIP.last ? '；失敗：' + CLIP.last : '') + '；手機的語音：' + SPK.ok + ' 句' + (SPK.last ? '；失敗：' + SPK.last : '');
 }
 function gdCopyFrom(ta) {
   if (!ta) return;
@@ -195,12 +193,12 @@ function ckReport(st) {
   return '聲音檢查結果\n' + st.rounds.concat({ mute: st.mute, heard: st.heard, ev: st.ev }).map(ckLine).join('\n') + '\n系統：' + (isIOS() ? 'iPhone 或 iPad ' + (m ? m[1].replace('_', '.') : '') : '其他') + '，' + (inApp() ? '從主畫面開' : '用瀏覽器開') +
     '；語音：' + (v ? v.name : '沒有中文語音') + '；切換播放：' + (navigator.audioSession ? '支援' : '不支援');
 }
-/* 網址帶 ?check=sound 就直接打開，手機的主人點連結就能測 */
+/* 網址帶 ?check=voice 直接打開試聽帶練，?check=sound 打開聲音檢查：手機的主人點連結就能測 */
 function ckLink() {
   try {
-    if (!/[?&]check=sound\b/.test(window.location.search)) return;
+    const m = /[?&]check=(sound|voice)\b/.exec(window.location.search); if (!m) return;
     window.history.replaceState(window.history.state, '', window.location.pathname + window.location.hash);
-    openSoundCheck();
+    if (m[1] === 'voice') openGuideTrial(); else openSoundCheck();
   } catch (e) { /* 忽略 */ }
 }
 Object.assign(GD_ACT, {

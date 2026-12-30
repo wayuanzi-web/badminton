@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-29 iPhone 聲音修正版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-30 預錄語音版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -390,11 +390,69 @@ function audioCtx() {
   audioUse();
   if (AC && wantLoud() && !acLoud) { try { AC.close(); } catch (e) { /* 忽略 */ } AC = null; }
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); acLoud = wantLoud(); } catch (e) { AC = null; } }
+  clipArm();
   if (AC && AC.state !== 'running' && AC.state !== 'closed') { try { AC.resume(); } catch (e) { /* 忽略 */ } }
   return AC;
 }
+/* ---------- 用 <audio> 播錄好的聲音 ----------
+   iPhone 開靜音時，只有這種播法聽得到（2026-12-30 在 iOS 18.7 實測；手機的語音和音訊環境的提示音都不行）。
+   播放器要在使用者按下去的當下先播過一次，之後才能由程式開始播，所以重複用同一組播放器 */
+const CLIP = { v: null, tones: [], n: 0, armed: false, arming: false, url: {}, bad: {}, wav: {}, id: 0, ok: 0, last: '', ids: null };
+const clipOK = () => typeof window.Audio === 'function' && typeof window.btoa === 'function';
+const clipSil = () => CLIP.wav.sil || (CLIP.wav.sil = wavUri(0.05, () => 0));
+function clipArm() {
+  if (CLIP.armed || CLIP.arming || !clipOK()) return;
+  try {
+    if (!CLIP.v) { const mk = () => { const a = document.createElement('audio'); a.setAttribute('playsinline', ''); a.preload = 'auto'; return a; }; CLIP.v = mk(); CLIP.tones = [mk(), mk(), mk()]; }
+    CLIP.arming = true;
+    /* 正在播的不要動它。馬上被真的聲音蓋過去（AbortError）也算成功，手機已經允許了 */
+    const ps = [CLIP.v].concat(CLIP.tones).filter(a => a.paused !== false).map(a => { a.src = clipSil(); const p = a.play(); return p && p.then ? p.then(() => true, e => !!e && e.name === 'AbortError') : true; });
+    Promise.all(ps).then(r => { CLIP.armed = r.every(Boolean); CLIP.arming = false; });
+  } catch (e) { CLIP.arming = false; }
+}
+/* 提示音：把同樣的音做成一小段聲音檔，三個播放器輪流播，前一聲還沒完也不會被切掉 */
+function clipTone(freq, ms, vol) {
+  try {
+    if (!CLIP.v) return false;
+    const k = freq + '_' + ms + '_' + vol, d = ms / 1000;
+    if (!CLIP.wav[k]) CLIP.wav[k] = wavUri(d + 0.03, t => vol * (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * freq * t)) * Math.min(1, t / 0.012) * (t < d ? Math.pow(0.002, t / d) : 0));
+    const a = CLIP.tones[CLIP.n++ % CLIP.tones.length];
+    a.src = CLIP.wav[k]; const p = a.play(); if (p && p.catch) p.catch(() => {});
+    return true;
+  } catch (e) { return false; }
+}
+const clipId = text => {
+  if (!VOICE.ids || !clipOK() || !onWeb()) return '';
+  if (!CLIP.ids) { CLIP.ids = {}; VOICE.ids.split(',').forEach(i => { CLIP.ids[i] = 1; }); }
+  const id = voiceId(text); return CLIP.ids[id] && !CLIP.bad[id] ? id : '';
+};
+const clipPath = id => 'voice/' + VOICE.ver + '/' + id + '.mp3';
+/* 開始前先把這一堂的句子抓下來：說的時候不會慢半拍，之後沒有網路也能用（離線程式會存起來） */
+function clipLoad(texts) {
+  if (typeof fetch !== 'function' || !window.URL || !window.URL.createObjectURL) return;
+  Array.from(new Set(texts.map(clipId))).filter(id => id && !CLIP.url[id]).forEach(id => {
+    fetch(clipPath(id)).then(r => (r.ok ? r.blob() : null)).then(b => { if (b) CLIP.url[id] = window.URL.createObjectURL(b); }).catch(() => {});
+  });
+}
+function clipStop() { CLIP.id++; try { if (CLIP.v && !CLIP.v.paused) CLIP.v.pause(); } catch (e) { /* 忽略 */ } }
+/* 播一句。播不出來就把這個檔案記成壞的，交給 onLost（改用手機的語音，再不行用提示音） */
+function clipSay(id, onLost, onEnd) {
+  clipArm(); const a = CLIP.v; if (!a) return false;
+  const n = ++CLIP.id; let on = false, over = false;
+  const lost = why => { if (over || n !== CLIP.id) return; over = true; CLIP.last = why; CLIP.bad[id] = 1; clipStop(); onLost(); };
+  a.onplaying = () => { if (n === CLIP.id && !on) { on = true; CLIP.ok++; } };
+  a.onended = () => { if (over || n !== CLIP.id) return; over = true; if (onEnd) onEnd(); };
+  a.onerror = () => lost('load');
+  try {
+    a.src = CLIP.url[id] || clipPath(id);
+    const p = a.play(); if (p && p.catch) p.catch(e => { if (!e || e.name !== 'AbortError') lost((e && e.name) || 'play'); });
+  } catch (e) { return false; }
+  setTimeout(() => { if (!on) lost('no-start'); }, 2500);
+  return true;
+}
 function beep(freq, ms, vol) {
   if (!S.set.sound) return;
+  if (isIOS() && wantLoud()) { audioUse(); clipArm(); if (clipTone(freq || 880, ms || 140, vol || 0.5)) return; }
   const ac = audioCtx(); if (!ac) return;
   try {
     const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime, dur = (ms || 140) / 1000;
@@ -424,9 +482,19 @@ function hasVoice() { return !!zhVoice(); }
    1.8 秒還沒開始說，就換手機預設的中文語音再試一次；連續兩句都說不出來，這次就不再試，改用提示音 */
 const SPK = { id: 0, u: null, bad: 0, ok: 0, last: '', cx: 0 };
 function speakCancel() { try { if (canSpeak()) { window.speechSynthesis.cancel(); SPK.cx = Date.now(); } } catch (e) { /* 忽略 */ } }
-function speakStop() { SPK.id++; speakCancel(); }
-function speakReset() { SPK.bad = 0; SPK.ok = 0; SPK.last = ''; }
+function speakStop() { SPK.id++; clipStop(); speakCancel(); }
+function speakReset() { SPK.bad = 0; SPK.ok = 0; SPK.last = ''; CLIP.bad = {}; CLIP.ok = 0; CLIP.last = ''; }
+/* 有錄好的這一句就播錄好的，沒有才用手機的語音 */
 function speak(text, onFail, onEnd) {
+  const rec = S.set.voice ? clipId(text) : '';
+  if (rec) {
+    audioUse(); SPK.id++; if (canSpeak() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) speakCancel();
+    if (clipSay(rec, () => { if (!speakTTS(text, onFail, onEnd) && onFail) onFail(); }, onEnd)) return true;
+  }
+  clipStop();
+  return speakTTS(text, onFail, onEnd);
+}
+function speakTTS(text, onFail, onEnd) {
   if (!S.set.voice || !hasVoice() || SPK.bad >= 2) return false;
   try {
     const ss = window.speechSynthesis, id = ++SPK.id;

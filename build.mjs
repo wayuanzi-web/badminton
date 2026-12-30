@@ -20,7 +20,7 @@ const SHORT = '羽球手冊';              // 手機主畫面圖示下方的名�
 const DESC = '羽球 12 週訓練計畫、日常菜單、規則與技術知識、計時與計分工具。資料只存在你的裝置。';
 
 /* 1. 資料檢查 */
-const dataFiles = ['src/data-ex.js', 'src/data-anat3d.js', 'src/data-anat.js', 'src/data-video.js', 'src/data-plan.js', 'src/data-learn.js', 'src/logic.js', 'src/data-hyper.js', 'src/data-motion.js', 'src/data-mo3d.js', 'src/game.js', 'src/guide.js'];
+const dataFiles = ['src/data-ex.js', 'src/data-anat3d.js', 'src/data-anat.js', 'src/data-video.js', 'src/data-plan.js', 'src/data-learn.js', 'src/logic.js', 'src/data-hyper.js', 'src/data-motion.js', 'src/data-mo3d.js', 'src/game.js', 'src/data-voice.js', 'src/guide.js'];
 const ctx = vm.createContext({ console });
 dataFiles.forEach(f => vm.runInContext(rd(f), ctx, { filename: f }));
 const errs = vm.runInContext('validateData().concat(validateGame(), validateAnat(), validateVideo(), validateHyper(), validateMotion(), validateMotionEq(), validateMo3d())', ctx);
@@ -50,7 +50,7 @@ fs.writeFileSync(path.join(root, 'out/artifact/badminton-handbook.html'), artifa
 
 /* 5. 獨立版 */
 const CF_JS = 'https://static.cloudflareinsights.com', CF_API = 'https://cloudflareinsights.com';
-const CSP = "default-src 'none'; script-src 'unsafe-inline'" + (CF_TOKEN ? ' ' + CF_JS : '') + "; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'" + (CF_TOKEN ? ' ' + CF_API : '') + "; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'none'; script-src 'unsafe-inline'" + (CF_TOKEN ? ' ' + CF_JS : '') + "; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'" + (CF_TOKEN ? ' ' + CF_API : '') + "; base-uri 'none'; form-action 'none'";
 const beacon = CF_TOKEN ? '<script type="module" src="' + CF_JS + '/beacon.min.js" data-cf-beacon=\'{"token": "' + CF_TOKEN + '", "spa": false}\'></script>\n' : '';
 const OG_DESC = '12 週訓練計畫、每日課表、訓練菜單、計時與計分板。不用註冊，點開就能用。';
 const iconSvg = rd('src/icon.svg');
@@ -155,6 +155,10 @@ iconFiles.forEach(f => { const fp = [siteDir, dest].filter(Boolean).map(d => pat
 const PAGES = ['about.html', 'legal.html', 'learn/', 'learn/style.css'].concat(LEARN_PAGES.map(p => 'learn/' + p.id + '.html'));
 PAGES.forEach(f => h.update(fs.readFileSync(path.join(siteDir, f === 'learn/' ? 'learn/index.html' : f))));
 const ver = h.digest('hex').slice(0, 12);
+const VOICE_VER = vm.runInContext('VOICE.ver', ctx) || 'none';
+/* 預錄語音：清單上的每一句都要有檔案，少一個就不讓它上線 */
+const noVoice = vm.runInContext('VOICE.ids', ctx).split(',').filter(Boolean).filter(i => !fs.existsSync(path.join(root, 'voice', VOICE_VER, i + '.mp3')));
+if (noVoice.length) { console.error('缺少預錄語音：' + noVoice.join(', ')); process.exit(1); }
 const sw = `/* 羽球訓練手冊：離線快取 */
 const PREFIX = 'badminton-handbook-';
 const CACHE = PREFIX + '${ver}';
@@ -184,6 +188,9 @@ self.addEventListener('install', e => {
    影片播放會送分段請求（Range），從快取回應時要自己切出那一段，iPhone 才播得出來 */
 const MEDIA = 'badminton-media-v6', MEDIA_MAX = 220;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
 const isMedia = f => /^mo3d\\/[a-z0-9_]+\\.(mp4|webm|jpg)$/.test(f);
+/* 預錄語音：下載過就留著，換一套聲音（資料夾改名）時才清掉舊的 */
+const VOICE = 'badminton-voice-${VOICE_VER}';
+const isVoice = f => /^voice\\/[a-z0-9]+\\/[a-z0-9]+\\.mp3$/.test(f);
 const ranged = (req, res) => {
   const m = /^bytes=(\\d+)-(\\d*)$/.exec(req.headers.get('range') || '');
   if (!m) return Promise.resolve(res);
@@ -195,18 +202,18 @@ const ranged = (req, res) => {
   });
 };
 const trim = c => c.keys().then(ks => (ks.length > MEDIA_MAX ? Promise.all(ks.slice(0, ks.length - MEDIA_MAX).map(k => c.delete(k))) : null));
-const media = (req, file) => caches.open(MEDIA).then(c => c.match(file).then(hit => {
+const media = (req, file, name) => caches.open(name || MEDIA).then(c => c.match(file).then(hit => {
   if (hit) return ranged(req, hit);
   return fetch(new Request(req.url, { credentials: 'same-origin' })).then(res => {
     if (!res.ok || res.status !== 200) return res;
-    return c.put(file, res.clone()).then(() => trim(c)).catch(() => {}).then(() => ranged(req, res));
+    return c.put(file, res.clone()).then(() => (name ? null : trim(c))).catch(() => {}).then(() => ranged(req, res));
   });
 }));
 
 self.addEventListener('activate', e => {
   /* 只清這個 App 自己的舊快取；同一個網域上如果還有別的 App，它們的快取不能動 */
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => (k.startsWith(PREFIX) && k !== CACHE) || (k.startsWith('badminton-media-') && k !== MEDIA)).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => (k.startsWith(PREFIX) && k !== CACHE) || (k.startsWith('badminton-media-') && k !== MEDIA) || (k.startsWith('badminton-voice-') && k !== VOICE)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -215,6 +222,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || !req.url.startsWith(scope)) return;
   const file = req.url.slice(scope.length).split(/[?#]/)[0];
   if (isMedia(file)) { e.respondWith(media(req, file).catch(() => fetch(req))); return; }
+  if (isVoice(file)) { e.respondWith(media(req, file, VOICE).catch(() => fetch(req))); return; }
   const shell = file === '' || file === 'index.html';
   const page = file === 'learn/index.html' ? 'learn/' : file;
   if (!shell && !FILES.includes(file) && !PAGES.includes(page)) return;         // 不是這個 App 的檔案：交還給瀏覽器

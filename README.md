@@ -62,6 +62,8 @@
 | `src/learn.css` | 知識文章網頁版（`learn/`）的版面；建置時從 `src/data-learn.js` 產生每個主題一頁、目錄頁和 `sitemap.xml`，給搜尋引擎收錄、也方便傳連結給球友 |
 | `src/legal.html` | 隱私政策、使用條款、免責聲明（建置成 `legal.html`） |
 | `.github/workflows/test.yml` | 每次推送自動重新建置並跑測試 |
+| `src/data-voice.js` `voice/` | 帶練語音的清單和錄音檔；改了帶練的句子就要重錄 |
+| `build/voice/` `.github/workflows/voice.yml` | 錄語音：推到 `voice-` 開頭的分支會在 GitHub 上錄缺的句子並放回分支，再跑 `node build/voice/make.mjs bz1` 更新清單 |
 | `src/app-*.js` `src/styles.css` `src/body.html` | 畫面、工具、操作處理、樣式 |
 | `build.mjs` | 建置腳本 |
 | `build/` | 內嵌的數字字型（Barlow Condensed 子集，授權見 `build/fonts/OFL.txt`）、圖示與預覽圖的產生腳本 |
@@ -124,5 +126,6 @@ NODE_PATH=... node test/pwa.cjs [網址]        # 可安裝性、離線、訊號
 
 - 3D 人體、肌肉圖與動作示範：BodyParts3D, © The Database Center for Life Science（DBCLS），[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本專案加上骨架、姿勢、上色並算繪成圖片與影片，是改作的版本。
 - 數字字型：Barlow Condensed，SIL Open Font License 1.1（`build/fonts/OFL.txt`）。
+- 帶練語音（`voice/`）：電腦合成的聲音，用 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice)（MediaTek Research，Apache License 2.0，部分源自 CosyVoice）和它附的示範人聲產生，不是真人錄音。
 - YouTube 示範影片只放連結，影片屬於各頻道作者。
 - App 內的「設定 → 授權與來源」列出同樣的內容。
