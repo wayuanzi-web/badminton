@@ -1,6 +1,7 @@
 const { JSDOM, VirtualConsole } = require('jsdom');
 const fs = require('fs'); const assert = require('assert/strict');
-const html = fs.readFileSync(process.argv[2], 'utf8');
+/* 這一支測手機自己的語音，所以把預錄清單清空；預錄語音在 fix18 測 */
+const html = fs.readFileSync(process.argv[2], 'utf8').replace(/(const VOICE = \{ ver: '[^']*', ids: ')[^']*/, '$1');
 const KEY = 'badminton-handbook-v1';
 const errors = [];
 function boot(now, state, extra) {
