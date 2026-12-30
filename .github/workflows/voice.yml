@@ -1,0 +1,74 @@
+# 用 BreezyVoice（MediaTek Research，Apache-2.0）錄帶練的口令。模型只在這台機器上用，repo 只存錄好的 mp3
+name: 錄語音
+on:
+  workflow_dispatch:
+  push:
+    branches: [clip-voice]
+    paths: ['build/voice/**', '.github/workflows/voice.yml']
+permissions:
+  contents: read
+concurrency: voice
+env:
+  VER: bz1
+  BV_COMMIT: d592c9d3e8927a0f53f68616387060dcd32a05ea
+  HF_REVISION: e33b502e0ac21c16b0ee0d00df66ac3fa737393d
+  PYTHONUTF8: '1'
+  SHARDS: '4'
+jobs:
+  record:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: app, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: mtkresearch/BreezyVoice, ref: '${{ env.BV_COMMIT }}', path: bv, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.10' }
+      - name: 安裝
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg libsndfile1
+          pip install -q "setuptools<70" wheel
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.3.1+cpu torchaudio==2.3.1+cpu "numpy==1.26.4" "setuptools<70"
+          pip install -q --no-deps -r app/build/voice/requirements.txt
+          pip install -q --no-deps --no-build-isolation openai-whisper==20231117
+      - name: 下載模型
+        run: |
+          python - <<'P'
+          import os
+          from huggingface_hub import snapshot_download
+          p = snapshot_download('MediaTek-Research/BreezyVoice', revision=os.environ['HF_REVISION'], allow_patterns=['*.yaml', '*.pt', 'campplus.onnx', 'speech_tokenizer_v1.onnx'])
+          open(os.environ['GITHUB_ENV'], 'a').write('BV_MODEL=' + p + '\n')
+          P
+      - name: 錄音
+        run: |
+          node app/build/voice/texts.mjs "$VER" > texts.json
+          cd bv && python ../app/build/voice/gen.py ../texts.json ../out ${{ matrix.shard }} "$SHARDS" 2>&1 | tee ../out-${{ matrix.shard }}.log
+          exit ${PIPESTATUS[0]}
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'voice-${{ matrix.shard }}', path: out, if-no-files-found: ignore }
+  commit:
+    needs: record
+    if: always() && !cancelled()
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'voice-*', path: got }
+      - name: 只收 mp3 和聽寫報告
+        run: |
+          mkdir -p "voice/$VER"
+          find got -type f -regex '.*/[a-z0-9]+\.mp3' -size -400k -exec cp {} "voice/$VER/" \;
+          jq -s 'add' $(find got -name 'report-*.json') > build/voice/report.json
+          jq -r '.[]|[.score,.took,.text,.heard]|@tsv' build/voice/report.json
+          rm -rf got
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add voice build/voice/report.json && git commit -m '錄好的帶練語音' && git push
