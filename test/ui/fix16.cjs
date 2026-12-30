@@ -45,10 +45,10 @@ const tick = setInterval(() => { const b = q(w, '#gdPauseBtn'); if (b && b.textC
 await until(() => /休息/.test(txt(w, '#gdN') || ''), 8000, '休息'); assert.equal(q(w, '#gdStage').getAttribute('data-ph'), 'rest'); assert.equal(txt(w, '#gdNextBtn'), '休息結束');
 await until(() => txt(w, '#gdN') === '原地彈跳', 15000, '彈跳'); await until(() => q(w, '[data-act="gdCopy"]'), 8000, '問題'); clearInterval(tick);
 assert.ok(said.includes('準備第二組。') && said.includes('換邊。') && said.includes('今天全部完成。') && said.includes('十'), said.join('|'));
-/* 答完五題才能複製；結果沒有訓練紀錄，也沒有動到存的資料 */
-assert.ok(q(w, '[data-act="gdCopy"]').disabled); ['voice', 'mute', 'pace', 'lit', 'stop'].forEach(n => click(w, '[data-act="gdAns"][data-k="' + n + '"][data-v="0"]'));
+/* 答完三題才能複製；結果沒有訓練紀錄，也沒有動到存的資料 */
+assert.ok(q(w, '[data-act="gdCopy"]').disabled); ['voice', 'tone', 'clear'].forEach(n => click(w, '[data-act="gdAns"][data-k="' + n + '"][data-v="0"]'));
 assert.ok(!q(w, '[data-act="gdCopy"]').disabled); const out = q(w, '#gd-out').value;
-assert.ok(/聽得到語音嗎：聽得到/.test(out) && /深蹲每下：4\.5 秒/.test(out) && /自動暫停：[1-9]/.test(out) && /測試語音/.test(out), out); click(w, '[data-act="gdCopy"]');
+assert.ok(/開靜音時，聽得到語音嗎：聽得到/.test(out) && /深蹲每下：4\.5 秒/.test(out) && /自動暫停：[1-9]/.test(out) && /測試語音/.test(out), out); click(w, '[data-act="gdCopy"]');
 click(w, 'dialog:last-of-type [data-act="close"]'); assert.equal(JSON.stringify(st(w)), before, '試聽不改任何紀錄'); assert.ok(q(w, 'dialog[open]'), '關掉後回到設定');
 /* 沒有語音：一樣走得下去，用大字 */
 w = boot('2026-12-29', base, x => { const t0 = Date.now(), si = x.setInterval.bind(x); Object.defineProperty(x.performance, 'now', { value: () => (Date.now() - t0) * X, configurable: true }); x.setInterval = (f, ms) => si(f, Math.max(4, ms / X)); });

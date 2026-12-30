@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f2f5f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1411" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://wayuanzi-web.github.io/badminton/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website">
 <meta property="og:title" content="羽球訓練手冊">
@@ -4685,6 +4685,12 @@ function validateGame() {
   return errs;
 }
 
+/* 預錄語音的清單。由 build/voice/make.mjs 產生，不要手改。
+   ver 是資料夾名字（換聲音時改），ids 是已經錄好的句子編號，用逗號隔開；檔案在 voice/<ver>/<編號>.mp3 */
+const VOICE = { ver: '', ids: '' };
+/* 句子的編號：由文字算出來，改了字就是新的一句 */
+function voiceId(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+
 /* ============================================================
    語音帶練的流程引擎（純邏輯，不碰畫面）
    把一堂課排成一連串步驟，照順序走。步驟有三種：
@@ -4787,6 +4793,15 @@ function guideTrial() {
     { k: 'say', n: '完成', sub: '', say: '今天全部完成。' }
   ];
 }
+/* 一串步驟會說到的每一句話（數數也算），用來錄音和先下載 */
+function guideTexts(steps) {
+  const o = [];
+  steps.forEach(s => { if (s.say) o.push(s.say); if (s.at) o.push(s.at.say); if (s.k === 'count' && !s.beep) for (let i = 1; i <= s.reps; i++) o.push(gdNum(i)); });
+  return Array.from(new Set(o));
+}
+const VOICE_TEST = '試聽，聽得到嗎';
+/* 全部要錄的句子 */
+function voiceTexts() { return Array.from(new Set([VOICE_TEST].concat(guideTexts(guideTrial())))); }
 
 /* ============================================================
    App 核心：狀態、儲存、小工具、圖示、球場圖、對話面板、聲音
@@ -4801,7 +4816,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-29 iPhone 聲音修正版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-30 預錄語音版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -5180,11 +5195,69 @@ function audioCtx() {
   audioUse();
   if (AC && wantLoud() && !acLoud) { try { AC.close(); } catch (e) { /* 忽略 */ } AC = null; }
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); acLoud = wantLoud(); } catch (e) { AC = null; } }
+  clipArm();
   if (AC && AC.state !== 'running' && AC.state !== 'closed') { try { AC.resume(); } catch (e) { /* 忽略 */ } }
   return AC;
 }
+/* ---------- 用 <audio> 播錄好的聲音 ----------
+   iPhone 開靜音時，只有這種播法聽得到（2026-12-30 在 iOS 18.7 實測；手機的語音和音訊環境的提示音都不行）。
+   播放器要在使用者按下去的當下先播過一次，之後才能由程式開始播，所以重複用同一組播放器 */
+const CLIP = { v: null, tones: [], n: 0, armed: false, arming: false, url: {}, bad: {}, wav: {}, id: 0, ok: 0, last: '', ids: null };
+const clipOK = () => typeof window.Audio === 'function' && typeof window.btoa === 'function';
+const clipSil = () => CLIP.wav.sil || (CLIP.wav.sil = wavUri(0.05, () => 0));
+function clipArm() {
+  if (CLIP.armed || CLIP.arming || !clipOK()) return;
+  try {
+    if (!CLIP.v) { const mk = () => { const a = document.createElement('audio'); a.setAttribute('playsinline', ''); a.preload = 'auto'; return a; }; CLIP.v = mk(); CLIP.tones = [mk(), mk(), mk()]; }
+    CLIP.arming = true;
+    /* 正在播的不要動它。馬上被真的聲音蓋過去（AbortError）也算成功，手機已經允許了 */
+    const ps = [CLIP.v].concat(CLIP.tones).filter(a => a.paused !== false).map(a => { a.src = clipSil(); const p = a.play(); return p && p.then ? p.then(() => true, e => !!e && e.name === 'AbortError') : true; });
+    Promise.all(ps).then(r => { CLIP.armed = r.every(Boolean); CLIP.arming = false; });
+  } catch (e) { CLIP.arming = false; }
+}
+/* 提示音：把同樣的音做成一小段聲音檔，三個播放器輪流播，前一聲還沒完也不會被切掉 */
+function clipTone(freq, ms, vol) {
+  try {
+    if (!CLIP.v) return false;
+    const k = freq + '_' + ms + '_' + vol, d = ms / 1000;
+    if (!CLIP.wav[k]) CLIP.wav[k] = wavUri(d + 0.03, t => vol * (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * freq * t)) * Math.min(1, t / 0.012) * (t < d ? Math.pow(0.002, t / d) : 0));
+    const a = CLIP.tones[CLIP.n++ % CLIP.tones.length];
+    a.src = CLIP.wav[k]; const p = a.play(); if (p && p.catch) p.catch(() => {});
+    return true;
+  } catch (e) { return false; }
+}
+const clipId = text => {
+  if (!VOICE.ids || !clipOK() || !onWeb()) return '';
+  if (!CLIP.ids) { CLIP.ids = {}; VOICE.ids.split(',').forEach(i => { CLIP.ids[i] = 1; }); }
+  const id = voiceId(text); return CLIP.ids[id] && !CLIP.bad[id] ? id : '';
+};
+const clipPath = id => 'voice/' + VOICE.ver + '/' + id + '.mp3';
+/* 開始前先把這一堂的句子抓下來：說的時候不會慢半拍，之後沒有網路也能用（離線程式會存起來） */
+function clipLoad(texts) {
+  if (typeof fetch !== 'function' || !window.URL || !window.URL.createObjectURL) return;
+  Array.from(new Set(texts.map(clipId))).filter(id => id && !CLIP.url[id]).forEach(id => {
+    fetch(clipPath(id)).then(r => (r.ok ? r.blob() : null)).then(b => { if (b) CLIP.url[id] = window.URL.createObjectURL(b); }).catch(() => {});
+  });
+}
+function clipStop() { CLIP.id++; try { if (CLIP.v && !CLIP.v.paused) CLIP.v.pause(); } catch (e) { /* 忽略 */ } }
+/* 播一句。播不出來就把這個檔案記成壞的，交給 onLost（改用手機的語音，再不行用提示音） */
+function clipSay(id, onLost, onEnd) {
+  clipArm(); const a = CLIP.v; if (!a) return false;
+  const n = ++CLIP.id; let on = false, over = false;
+  const lost = why => { if (over || n !== CLIP.id) return; over = true; CLIP.last = why; CLIP.bad[id] = 1; clipStop(); onLost(); };
+  a.onplaying = () => { if (n === CLIP.id && !on) { on = true; CLIP.ok++; } };
+  a.onended = () => { if (over || n !== CLIP.id) return; over = true; if (onEnd) onEnd(); };
+  a.onerror = () => lost('load');
+  try {
+    a.src = CLIP.url[id] || clipPath(id);
+    const p = a.play(); if (p && p.catch) p.catch(e => { if (!e || e.name !== 'AbortError') lost((e && e.name) || 'play'); });
+  } catch (e) { return false; }
+  setTimeout(() => { if (!on) lost('no-start'); }, 2500);
+  return true;
+}
 function beep(freq, ms, vol) {
   if (!S.set.sound) return;
+  if (isIOS() && wantLoud()) { audioUse(); clipArm(); if (clipTone(freq || 880, ms || 140, vol || 0.5)) return; }
   const ac = audioCtx(); if (!ac) return;
   try {
     const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime, dur = (ms || 140) / 1000;
@@ -5214,9 +5287,19 @@ function hasVoice() { return !!zhVoice(); }
    1.8 秒還沒開始說，就換手機預設的中文語音再試一次；連續兩句都說不出來，這次就不再試，改用提示音 */
 const SPK = { id: 0, u: null, bad: 0, ok: 0, last: '', cx: 0 };
 function speakCancel() { try { if (canSpeak()) { window.speechSynthesis.cancel(); SPK.cx = Date.now(); } } catch (e) { /* 忽略 */ } }
-function speakStop() { SPK.id++; speakCancel(); }
-function speakReset() { SPK.bad = 0; SPK.ok = 0; SPK.last = ''; }
+function speakStop() { SPK.id++; clipStop(); speakCancel(); }
+function speakReset() { SPK.bad = 0; SPK.ok = 0; SPK.last = ''; CLIP.bad = {}; CLIP.ok = 0; CLIP.last = ''; }
+/* 有錄好的這一句就播錄好的，沒有才用手機的語音 */
 function speak(text, onFail, onEnd) {
+  const rec = S.set.voice ? clipId(text) : '';
+  if (rec) {
+    audioUse(); SPK.id++; if (canSpeak() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) speakCancel();
+    if (clipSay(rec, () => { if (!speakTTS(text, onFail, onEnd) && onFail) onFail(); }, onEnd)) return true;
+  }
+  clipStop();
+  return speakTTS(text, onFail, onEnd);
+}
+function speakTTS(text, onFail, onEnd) {
   if (!S.set.voice || !hasVoice() || SPK.bad >= 2) return false;
   try {
     const ss = window.speechSynthesis, id = ++SPK.id;
@@ -6813,13 +6896,12 @@ function sbSaveLog() {
    ============================================================ */
 let GD = null;
 const GD_Q = [
-  { k: 'voice', q: '聽得到語音嗎', o: ['聽得到', '只有嗶聲', '都沒聲音'] },
-  { k: 'mute', q: '手機開靜音時有聲音嗎', o: ['有', '沒有', '沒試'] },
-  { k: 'pace', q: '深蹲數得太快還是太慢', o: ['太快', '剛好', '太慢'] },
-  { k: 'lit', q: '螢幕有一直亮著嗎', o: ['有', '自己暗掉', '沒注意'] },
-  { k: 'stop', q: '切出去再回來，有停住嗎', o: ['有停住', '沒停住', '沒試'] }
+  { k: 'voice', q: '開靜音時，聽得到語音嗎', o: ['聽得到', '有幾句沒有', '沒有'] },
+  { k: 'tone', q: '開靜音時，聽得到嗶聲嗎', o: ['聽得到', '沒有', '沒注意'] },
+  { k: 'clear', q: '語音聽得懂嗎', o: ['清楚', '有幾句怪怪的', '聽不懂'] }
 ];
 function openGuideTrial() {
+  clipLoad(guideTexts(guideTrial()));
   const st = { run: null, h: null, ans: {}, squat: 4, step: -1 };
   GD = st;
   st.d = openSheet({
@@ -6828,11 +6910,10 @@ function openGuideTrial() {
   });
 }
 function gdIntroHTML() {
-  return '<div class="stack gd"><p>大約 3 分鐘：腳踝繞圈、深蹲 2 組、原地彈跳。膝蓋或腳踝不舒服就只聽，不用跟著做。</p>' +
-    '<ol class="gd-pre"><li>把手機切到<b>靜音</b>。</li>' +
-    (isIOS() || navigator.audioSession ? '<li>打開下面的「手機開靜音時也要響」。</li>' : '') +
-    '<li>按開始，手機放著<b>不要碰</b>，看螢幕會不會自己暗掉。</li>' +
-    '<li>第一次休息時，<b>切到別的 App 再回來</b>，看有沒有停住。</li></ol>' +
+  return '<div class="stack gd"><p>大約 3 分鐘：腳踝繞圈、深蹲 2 組、原地彈跳。只聽也可以，不用跟著做；聽夠了就一直按「做完了」跳到最後。</p>' +
+    '<ol class="gd-pre"><li>把手機切到<b>靜音</b>，音量調到一半以上。</li>' +
+    (isIOS() || navigator.audioSession ? '<li>確認下面的「手機開靜音時也要響」有打開。</li>' : '') +
+    '<li>按開始，聽有沒有人說話。</li></ol>' +
     (isIOS() || navigator.audioSession ? '<label class="toggle" for="gd-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="gd-loud" data-chg="loud"' + (S.set.loud ? ' checked' : '') + '></label>' : '') +
     '<button class="btn block" type="button" data-act="gdStart">開始</button></div>';
 }
@@ -6840,7 +6921,7 @@ function gdStart() {
   const st = GD; if (!st) return;
   clearInterval(st.h); st.ans = {}; st.step = -1; st.squat = 4; st.lit = null; st.skips = 0;
   audioCtx(); wakeOn(); speakReset();
-  if (S.set.voice && canSpeak() && !hasVoice()) toast('這台裝置沒有中文語音，改用提示音和大字');
+  if (S.set.voice && canSpeak() && !hasVoice() && !clipId(guideTrial()[0].say)) toast('這台裝置沒有中文語音，改用提示音和大字');
   setSheetBody(st.d, '<div class="tm run gd"><div class="stage" id="gdStage" data-ph="prep"><div class="stage-ph" id="gdN"></div><div class="stage-t" id="gdT"></div><div class="stage-s" id="gdS"></div><div class="gd-cue" id="gdC"></div>' +
     '<div class="stage-bar"><i id="gdBar"></i></div></div><p class="sr" id="gdSay" role="status" aria-live="polite"></p>' +
     '<div class="ctl"><button class="btn quiet" type="button" data-act="gdPause" id="gdPauseBtn">暫停</button><button class="btn" type="button" data-act="gdNext" id="gdNextBtn">做完了</button></div>' +
@@ -6885,7 +6966,7 @@ function gdUI(r) {
   if (st.step !== r.i) {
     const x = s.x || '', how = $('#gdHow', st.d);
     if (how.getAttribute('data-x') !== x) { how.setAttribute('data-x', x); how.innerHTML = x ? motionHTML(x, { small: 1 }) : ''; }
-    if (!hasVoice() || !S.set.voice) set('#gdSay', s.n + (s.sub ? '，' + s.sub : ''));         // 沒有語音時才交給螢幕報讀，不然兩個聲音會疊在一起
+    if (!S.set.voice || !(hasVoice() || clipId(s.say || ''))) set('#gdSay', s.n + (s.sub ? '，' + s.sub : ''));         // 沒有語音時才交給螢幕報讀，不然兩個聲音會疊在一起
     st.step = r.i;
   }
 }
@@ -6896,10 +6977,10 @@ function gdEnd(st) {
 }
 function gdAskRender(st) {
   const n = GD_Q.filter(q => st.ans[q.k] != null).length;
-  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">試完了，選 5 個答案</h3>' + GD_Q.map(q => '<div class="field"><span class="lbl" id="l-gd-' + q.k + '">' + q.q + '</span><div class="seg wide" role="group" aria-labelledby="l-gd-' + q.k + '">' +
+  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">試完了，選 3 個答案</h3>' + GD_Q.map(q => '<div class="field"><span class="lbl" id="l-gd-' + q.k + '">' + q.q + '</span><div class="seg wide" role="group" aria-labelledby="l-gd-' + q.k + '">' +
     q.o.map((o, i) => '<button type="button" data-act="gdAns" data-k="' + q.k + '" data-v="' + i + '" aria-pressed="' + (st.ans[q.k] === i) + '">' + o + '</button>').join('') + '</div></div>').join('') +
     '<button class="btn block" type="button" data-act="gdCopy"' + (n < GD_Q.length ? ' disabled' : '') + '>' + (n < GD_Q.length ? '還有 ' + (GD_Q.length - n) + ' 題' : '複製結果') + '</button>' +
-    '<p class="small muted">複製後貼到你和 Claude 的對話。內容只有這 5 個答案和手機的聲音、螢幕設定，沒有訓練紀錄。</p>' +
+    '<p class="small muted">複製後貼到你和 Claude 的對話。內容只有這 3 個答案和手機的聲音、螢幕設定，沒有訓練紀錄。</p>' +
     '<textarea class="inp" id="gd-out" readonly rows="8" aria-label="試聽結果"' + (n < GD_Q.length ? ' hidden' : '') + '>' + esc(gdReport(st)) + '</textarea>' +
     '<button class="btn block ghost" type="button" data-act="gdStart">再試一次</button></div>');
 }
@@ -6912,7 +6993,7 @@ function gdReport(st) {
     '\n靜音也響：' + (S.set.loud ? '開' : '關') + (navigator.audioSession ? '' : '（這支手機不支援）') +
     '\n螢幕恆亮：' + (st.lit === true ? '有' : st.lit === false ? '沒拿到' : '不支援') +
     '\n自動暫停：' + (st.run ? st.run.stops : 0) + ' 次；按「做完了」：' + (st.skips || 0) + ' 次；全程 ' + fmtDur(st.sec || 0) +
-    '\n語音說出：' + SPK.ok + ' 句' + (SPK.last ? '；失敗：' + SPK.last : '');
+    '\n錄好的語音：' + CLIP.ok + ' 句' + (CLIP.last ? '；失敗：' + CLIP.last : '') + '；手機的語音：' + SPK.ok + ' 句' + (SPK.last ? '；失敗：' + SPK.last : '');
 }
 function gdCopyFrom(ta) {
   if (!ta) return;
@@ -7005,12 +7086,12 @@ function ckReport(st) {
   return '聲音檢查結果\n' + st.rounds.concat({ mute: st.mute, heard: st.heard, ev: st.ev }).map(ckLine).join('\n') + '\n系統：' + (isIOS() ? 'iPhone 或 iPad ' + (m ? m[1].replace('_', '.') : '') : '其他') + '，' + (inApp() ? '從主畫面開' : '用瀏覽器開') +
     '；語音：' + (v ? v.name : '沒有中文語音') + '；切換播放：' + (navigator.audioSession ? '支援' : '不支援');
 }
-/* 網址帶 ?check=sound 就直接打開，手機的主人點連結就能測 */
+/* 網址帶 ?check=voice 直接打開試聽帶練，?check=sound 打開聲音檢查：手機的主人點連結就能測 */
 function ckLink() {
   try {
-    if (!/[?&]check=sound\b/.test(window.location.search)) return;
+    const m = /[?&]check=(sound|voice)\b/.exec(window.location.search); if (!m) return;
     window.history.replaceState(window.history.state, '', window.location.pathname + window.location.hash);
-    openSoundCheck();
+    if (m[1] === 'voice') openGuideTrial(); else openSoundCheck();
   } catch (e) { /* 忽略 */ }
 }
 Object.assign(GD_ACT, {
@@ -8515,7 +8596,7 @@ const ACT = {
     if (!(v >= 0.5 && v <= 100)) { toast('填 0.5 到 100 公斤'); return; }
     S.set.kgs = cleanKgs(S.set.kgs.concat(v)); settingsChanged(el); toast('已加入 ' + fmtKg(Math.round(v * 2) / 2));
   },
-  tryAudio: () => { audioCtx(); speakReset(); const no = () => toast('這台裝置說不出中文語音，訓練時會用提示音'); if (!speak('試聽，聽得到嗎', no)) no(); setTimeout(() => beep(1175, 300, 0.6), 2200); },
+  tryAudio: () => { audioCtx(); speakReset(); const no = () => toast('這台裝置說不出中文語音，訓練時會用提示音'); if (!speak(VOICE_TEST, no)) no(); setTimeout(() => beep(1175, 300, 0.6), 2200); },
   sys15: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; S.read.sys15 = true; save(); render(true); toast('計分板用 ' + S.set.sys + ' 分制，之後在設定可以改'); },
   clPat: el => { if (!CL) return; const k = el.getAttribute('data-v'); CL.cfg.pat = CALL_PATS.some(p => p.k === k) ? k : 'rand'; CL.cfg.vary = CL.cfg.pat !== 'rand'; clRenderCfg(CL); },
   setSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; settingsChanged(el); },

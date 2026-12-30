@@ -615,7 +615,7 @@ const ACT = {
     if (!(v >= 0.5 && v <= 100)) { toast('填 0.5 到 100 公斤'); return; }
     S.set.kgs = cleanKgs(S.set.kgs.concat(v)); settingsChanged(el); toast('已加入 ' + fmtKg(Math.round(v * 2) / 2));
   },
-  tryAudio: () => { audioCtx(); speakReset(); const no = () => toast('這台裝置說不出中文語音，訓練時會用提示音'); if (!speak('試聽，聽得到嗎', no)) no(); setTimeout(() => beep(1175, 300, 0.6), 2200); },
+  tryAudio: () => { audioCtx(); speakReset(); const no = () => toast('這台裝置說不出中文語音，訓練時會用提示音'); if (!speak(VOICE_TEST, no)) no(); setTimeout(() => beep(1175, 300, 0.6), 2200); },
   sys15: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; S.read.sys15 = true; save(); render(true); toast('計分板用 ' + S.set.sys + ' 分制，之後在設定可以改'); },
   clPat: el => { if (!CL) return; const k = el.getAttribute('data-v'); CL.cfg.pat = CALL_PATS.some(p => p.k === k) ? k : 'rand'; CL.cfg.vary = CL.cfg.pat !== 'rand'; clRenderCfg(CL); },
   setSys: el => { S.set.sys = el.getAttribute('data-v') === '15' ? 15 : 21; settingsChanged(el); },

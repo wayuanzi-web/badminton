@@ -1,6 +1,6 @@
 /* 羽球訓練手冊：離線快取 */
 const PREFIX = 'badminton-handbook-';
-const CACHE = PREFIX + '62b1842f3138';
+const CACHE = PREFIX + 'ffb95a776a74';
 const SHELL = './';
 const FILES = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const PAGES = ["about.html","legal.html","learn/","learn/style.css","learn/rules.html","learn/court.html","learn/grip.html","learn/strokes.html","learn/footwork.html","learn/singles.html","learn/doubles.html","learn/gear.html","learn/injury.html","learn/training.html","learn/hyper.html","learn/safety.html","learn/matchday.html","learn/find.html","learn/manners.html","learn/terms.html"];      // 有就存，缺一頁不影響 App 安裝
@@ -27,6 +27,9 @@ self.addEventListener('install', e => {
    影片播放會送分段請求（Range），從快取回應時要自己切出那一段，iPhone 才播得出來 */
 const MEDIA = 'badminton-media-v6', MEDIA_MAX = 220;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
 const isMedia = f => /^mo3d\/[a-z0-9_]+\.(mp4|webm|jpg)$/.test(f);
+/* 預錄語音：下載過就留著，換一套聲音（資料夾改名）時才清掉舊的 */
+const VOICE = 'badminton-voice-none';
+const isVoice = f => /^voice\/[a-z0-9]+\/[a-z0-9]+\.mp3$/.test(f);
 const ranged = (req, res) => {
   const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
   if (!m) return Promise.resolve(res);
@@ -38,18 +41,18 @@ const ranged = (req, res) => {
   });
 };
 const trim = c => c.keys().then(ks => (ks.length > MEDIA_MAX ? Promise.all(ks.slice(0, ks.length - MEDIA_MAX).map(k => c.delete(k))) : null));
-const media = (req, file) => caches.open(MEDIA).then(c => c.match(file).then(hit => {
+const media = (req, file, name) => caches.open(name || MEDIA).then(c => c.match(file).then(hit => {
   if (hit) return ranged(req, hit);
   return fetch(new Request(req.url, { credentials: 'same-origin' })).then(res => {
     if (!res.ok || res.status !== 200) return res;
-    return c.put(file, res.clone()).then(() => trim(c)).catch(() => {}).then(() => ranged(req, res));
+    return c.put(file, res.clone()).then(() => (name ? null : trim(c))).catch(() => {}).then(() => ranged(req, res));
   });
 }));
 
 self.addEventListener('activate', e => {
   /* 只清這個 App 自己的舊快取；同一個網域上如果還有別的 App，它們的快取不能動 */
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => (k.startsWith(PREFIX) && k !== CACHE) || (k.startsWith('badminton-media-') && k !== MEDIA)).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => (k.startsWith(PREFIX) && k !== CACHE) || (k.startsWith('badminton-media-') && k !== MEDIA) || (k.startsWith('badminton-voice-') && k !== VOICE)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -58,6 +61,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || !req.url.startsWith(scope)) return;
   const file = req.url.slice(scope.length).split(/[?#]/)[0];
   if (isMedia(file)) { e.respondWith(media(req, file).catch(() => fetch(req))); return; }
+  if (isVoice(file)) { e.respondWith(media(req, file, VOICE).catch(() => fetch(req))); return; }
   const shell = file === '' || file === 'index.html';
   const page = file === 'learn/index.html' ? 'learn/' : file;
   if (!shell && !FILES.includes(file) && !PAGES.includes(page)) return;         // 不是這個 App 的檔案：交還給瀏覽器

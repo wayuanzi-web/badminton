@@ -100,3 +100,12 @@ function guideTrial() {
     { k: 'say', n: '完成', sub: '', say: '今天全部完成。' }
   ];
 }
+/* 一串步驟會說到的每一句話（數數也算），用來錄音和先下載 */
+function guideTexts(steps) {
+  const o = [];
+  steps.forEach(s => { if (s.say) o.push(s.say); if (s.at) o.push(s.at.say); if (s.k === 'count' && !s.beep) for (let i = 1; i <= s.reps; i++) o.push(gdNum(i)); });
+  return Array.from(new Set(o));
+}
+const VOICE_TEST = '試聽，聽得到嗎';
+/* 全部要錄的句子 */
+function voiceTexts() { return Array.from(new Set([VOICE_TEST].concat(guideTexts(guideTrial())))); }
