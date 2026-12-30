@@ -622,6 +622,7 @@ t('語音帶練：照順序走完、切走就停、暫停後從同一下接著�
   const nums = s.log.filter(l => l[1] === 'n').map(l => l[2] + l[3]); assert.equal(nums.length, 40); assert.deepEqual(nums.slice(0, 10), Array.from({ length: 10 }, (_, i) => (i + 1) + 'st_squat'));
   const sq = s.log.filter(l => l[1] === 'n' && l[3] === 'st_squat').slice(0, 10); assert.ok(sq.every((l, i) => !i || Math.abs(l[0] - sq[i - 1][0] - 4) < 0.15), '每下 4 秒');
   const open = s.log.find(l => l[1] === 'say' && /第一組/.test(l[2])); assert.ok(sq[0][0] > open[0] + open[2].length * 0.22 + 3.9, '話說完才開始數');
+  const after = s.log.slice(s.log.indexOf(sq[9]) + 1).find(l => l[1] === 'say'); assert.ok(after[0] - sq[9][0] > 0.6, '最後一下「十」說得完，才說下一句');
   assert.ok(s.log.some(l => l[2] === '準備第二組。')); assert.ok(s.log.some(l => /全腳掌踩地/.test(l[2])), '休息時有念重點');
   for (const o of [{ end: false }, { voice: false }]) { s = sim(o); s.r.start(); s.run(900); assert.ok(s.r.done, JSON.stringify(o)); assert.equal(s.log.filter(l => l[1] === 'n').length, 40); }
   /* 數到一半切走 5 分鐘：停住，不會多數；按繼續從同一下接著 */

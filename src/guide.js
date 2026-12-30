@@ -11,10 +11,11 @@ const gdNum = n => n <= 10 ? GD_NUM[n] : n < 20 ? '十' + GD_NUM[n - 10] : n < 1
 /* 語音沒有回報「說完了」的時候（有些手機不會回報），最多等多久；沒有語音時，留多久給人看字 */
 const gdSayMax = t => 1.5 + String(t).length * 0.32;
 const gdRead = t => Math.min(5, 1.2 + String(t).length * 0.1);
-const gdDur = s => s.k === 'time' ? s.dur : s.k === 'count' ? s.reps * s.per : 0;
+const gdDur = s => s.k === 'time' ? s.dur : s.k === 'count' ? s.reps * s.per + (s.beep ? 0 : 0.7) : 0;
 /* 預估總秒數：一個字大約 0.22 秒 */
 function gdTotal(steps) { return steps.reduce((n, s) => n + gdDur(s) + (s.say && !s.over ? 0.6 + s.say.length * 0.22 : 0), 0); }
 
+const GD_TAIL = 0.7;     // 用語音數完最後一下，等這麼久再往下走，不然「十」會被下一句蓋掉
 const GD_GAP = 2.5;      // 兩次檢查隔超過這麼久，表示手機睡著或切走了，那段時間不能算
 function GuideRun(steps, io) {
   const r = { steps, i: 0, ph: 'say', paused: false, done: false, why: '', dur: 0, per: 0, idx: 0, t0: 0, el: 0, last: 0, tok: 0, stops: 0, end: 0, flags: {} };
@@ -59,7 +60,7 @@ function GuideRun(steps, io) {
       if (s.at && !r.flags.at && left <= s.at.left && r.dur > s.at.left + 4) { r.flags.at = 1; io.say(s.at.say, () => {}); }
       if (left !== r.flags.sec) { r.flags.sec = left; if (left <= 3 && left >= 1) io.beep('tick'); io.ui(r); }
     }
-    if (r.el >= total(s) - 1e-6) next();
+    if (r.el >= total(s) + (s.k === 'count' && !s.beep ? GD_TAIL : 0) - 1e-6) next();
   };
   r.pause = why => {
     if (r.paused || r.done) return;
