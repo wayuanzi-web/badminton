@@ -3,7 +3,7 @@ name: 錄語音
 on:
   workflow_dispatch:
   push:
-    branches: [clip-voice]
+    branches: [clip-voice, 'voice-*']
     paths: ['build/voice/**', '.github/workflows/voice.yml']
 permissions:
   contents: read
@@ -67,8 +67,10 @@ jobs:
         run: |
           mkdir -p "voice/$VER"
           find got -type f -regex '.*/[a-z0-9]+\.mp3' -size -400k -exec cp {} "voice/$VER/" \;
-          jq -s 'add' $(find got -name 'report-*.json') > build/voice/report.json
+          jq -s 'add' $(find got -name 'report-*.json') > new.json
+          [ -f build/voice/report.json ] || echo '[]' > build/voice/report.json
+          jq -s '(.[1]|map(.text)) as $t | (.[0]|map(select(.text as $x|$t|index($x)|not))) + .[1]' build/voice/report.json new.json > all.json && mv all.json build/voice/report.json
           jq -r '.[]|[.score,.took,.text,.heard]|@tsv' build/voice/report.json
-          rm -rf got
+          rm -rf got new.json
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add voice build/voice/report.json && git commit -m '錄好的帶練語音' && git push

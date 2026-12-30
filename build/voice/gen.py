@@ -6,6 +6,14 @@ import difflib, json, os, random, re, subprocess, sys, time, types
 todo, out, shard, shards = json.load(open(sys.argv[1], encoding='utf-8')), sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 os.makedirs(out, exist_ok=True)
 
+units = [{'text': x['text'], 'ids': [x['id']]} for x in todo['lines']]
+nums = sorted(todo['nums'], key=lambda x: x['n'])
+for i in range(0, len(nums), 10):
+    g = nums[i:i + 10]; units.append({'text': '，'.join(x['text'] for x in g) + '。', 'ids': [x['id'] for x in g], 'nums': [x['text'] for x in g]})
+units.sort(key=lambda u: -len(u['text']))
+units = units[shard::shards]
+if not units: print('這一份沒有要錄的'); sys.exit()
+
 # 我們的句子已經是中文字，不需要把數字、符號轉成中文的那兩個套件，用原樣傳回的替身
 class Same:
     def __init__(self, **k): pass
@@ -57,8 +65,8 @@ def level(w):
     loud = np.sqrt(np.mean(np.concatenate([w[a:b] for a, b in librosa.effects.split(w, top_db=30)]) ** 2))
     g = min(10 ** (-17 / 20) / max(loud, 1e-5), 0.89 / max(np.abs(w).max(), 1e-5))
     return w * g
-def save(w, name):
-    w, _ = librosa.effects.trim(w, top_db=38)
+def save(w, name, trim=True):
+    w, _ = librosa.effects.trim(w, top_db=45 if trim else 60)
     n = int(SR * 0.01); w[:n] *= np.linspace(0, 1, n); w[-n:] *= np.linspace(1, 0, n)
     w = np.concatenate([np.zeros(int(SR * 0.03), np.float32), w, np.zeros(int(SR * 0.08), np.float32)])
     wav = os.path.join(out, name + '.wav'); soundfile.write(wav, w, SR)
@@ -72,21 +80,23 @@ def cut(w, n):
             if seg and a - seg[-1][1] < SR * 0.07: seg[-1][1] = b
             else: seg.append([a, b])
         seg = [s for s in seg if s[1] - s[0] > SR * 0.08]
-        if len(seg) == n: return [w[max(0, a - int(SR * 0.02)):b + int(SR * 0.04)].copy() for a, b in seg]
+        if len(seg) != n: continue
+        # 「三」「四」開頭的氣音很輕，會被當成靜音切掉，所以往前多留一點，但不碰到前一個字；每個數字再各自調到一樣大聲
+        o, end = [], 0
+        for a, b in seg:
+            o.append(level(w[max(end, a - int(SR * 0.16)):b + int(SR * 0.05)].copy())); end = b + int(SR * 0.05)
+        return o
     return None
 
-units = [{'text': x['text'], 'ids': [x['id']]} for x in todo['lines']]
-nums = sorted(todo['nums'], key=lambda x: x['n'])
-for i in range(0, len(nums), 10):
-    g = nums[i:i + 10]; units.append({'text': '，'.join(x['text'] for x in g) + '。', 'ids': [x['id'] for x in g], 'nums': [x['text'] for x in g]})
-units.sort(key=lambda u: -len(u['text']))
 report = []
-for u in units[shard::shards]:
+for u in units:
     best, t1, tries = None, time.time(), 6 if 'nums' in u else 4 if len(u['text']) < 8 else 3
     for k in range(tries):
         w = say(u['text'], 1986 + k * 7)
         parts = cut(level(w), len(u['ids'])) if 'nums' in u else [level(w)]
-        h = hear(w); s = alike(u['text'], h) - (0 if parts else 1)
+        # 數字：切開、調好音量之後再接起來聽寫，才是使用者真的會聽到的
+        gap = np.zeros(int(SR * 0.45), np.float32)
+        h = hear(np.concatenate([x for p in parts for x in (p, gap)]) if 'nums' in u and parts else w); s = alike(u['text'], h) - (0 if parts else 1)
         rate = len(w) / SR / max(1, len(sound(u['text'])))
         if rate > 0.75 and 'nums' not in u: s -= 0.2      # 拖太長，多半是多唸了東西
         print('%s｜%d｜%.2f｜%.1f 秒｜%s' % (u['text'], k, s, len(w) / SR, h), flush=True)
@@ -95,7 +105,7 @@ for u in units[shard::shards]:
     s, parts, h, k = best
     row = {'text': u['text'], 'heard': h, 'score': s, 'take': k, 'took': round(time.time() - t1), 'files': {}}
     if parts:
-        for i, p in zip(u['ids'], parts): row['files'][i] = save(p, i)
+        for i, p in zip(u['ids'], parts): row['files'][i] = save(p, i, 'nums' not in u)
     report.append(row)
     json.dump(report, open(os.path.join(out, 'report-%d.json' % shard), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('共 %.0f 秒' % (time.time() - t0))
