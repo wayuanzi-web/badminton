@@ -15,7 +15,11 @@ for name in ('tn', 'tn.chinese', 'tn.english', 'tn.chinese.normalizer', 'tn.engl
 sys.modules['tn.chinese.normalizer'].Normalizer = sys.modules['tn.english.normalizer'].Normalizer = Same
 
 sys.path[:0] = [os.getcwd(), os.path.join(os.getcwd(), 'third_party', 'Matcha-TTS')]
-import numpy as np, torch, librosa, soundfile, whisper
+import numpy as np, torch, librosa, soundfile, whisper, onnxruntime
+# g2pw 沒有指定用什麼跑，這一版的 onnxruntime 一定要指定
+_session = onnxruntime.InferenceSession
+def cpu_session(*a, **k): k.setdefault('providers', ['CPUExecutionProvider']); return _session(*a, **k)
+onnxruntime.InferenceSession = cpu_session
 from pypinyin import lazy_pinyin
 import single_inference as bv
 

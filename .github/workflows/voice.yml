@@ -7,7 +7,7 @@ on:
     paths: ['build/voice/**', '.github/workflows/voice.yml']
 permissions:
   contents: read
-concurrency: voice
+concurrency: { group: voice, cancel-in-progress: true }
 env:
   VER: bz1
   BV_COMMIT: d592c9d3e8927a0f53f68616387060dcd32a05ea
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 170
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         shard: [0, 1, 2, 3]
     steps:
@@ -55,7 +55,7 @@ jobs:
         with: { name: 'voice-${{ matrix.shard }}', path: out, if-no-files-found: ignore }
   commit:
     needs: record
-    if: always() && !cancelled()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     permissions:
       contents: write
