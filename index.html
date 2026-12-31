@@ -880,6 +880,7 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .tm.gd .stage[data-ph="pause"] { --s-fg: var(--ink); --s-dim: var(--ink-2); --s-soft: var(--line); background: var(--surface-2); }
 .tm.gd .stage { min-height: clamp(260px, 44vh, 440px); text-align: center; }
 .tm.gd .stage-ph { font-size: calc(24px * var(--fs)); letter-spacing: 0; }
+.stage-t.word { font: 800 clamp(56px, 19vw, 104px)/1.12 var(--font); }
 .gd-top { margin: 0 0 6px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--ink-2); }
 .gd-cue { font-size: calc(18px * var(--fs)); font-weight: 700; line-height: 1.45; min-height: 1.45em; }
 .gd-per { align-self: center; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--ink-2); }
@@ -7311,6 +7312,7 @@ function gdPlay(st, steps) {
     '<div class="stage-bar"><i id="gdBar"></i></div></div><p class="sr" id="gdSay" role="status" aria-live="polite"></p>' +
     '<div class="ctl"><button class="btn quiet" type="button" data-act="gdPause" id="gdPauseBtn">暫停</button><button class="btn" type="button" data-act="gdNext" id="gdNextBtn">做完了</button></div>' +
     '<div class="ctl" id="gdMoreRow"></div><div id="gdAsk"></div><div id="gdHow"></div></div>');
+  const sb = $('.sheet-b', st.d); if (sb) sb.scrollTop = 0;            // 小螢幕：開始前捲到下面按開始，開始後要看得到大字
   st.run = GuideRun(steps, {
     leave: s => { if (st.leave) st.leave(s); },
     now: () => performance.now() / 1000,
@@ -7337,7 +7339,7 @@ function gdUI(r) {
   stage.setAttribute('data-ph', r.paused ? 'pause' : r.ph === 'say' ? 'prep' : s.rest ? 'rest' : 'work');
   set('#gdN', s.n);
   const big = r.paused ? '暫停' : s.k === 'wait' ? (r.ph === 'say' ? '開始' : fmtClock(r.el)) : s.words && r.ph === 'go' ? s.words[Math.max(0, r.idx - 1)] : r.ph === 'say' ? (s.k === 'count' ? s.reps + (s.words ? ' 點' : ' 下') : s.k === 'time' ? fmtClock(s.dur) : '') : s.k === 'count' ? String(r.idx) : fmtClock(r.left());
-  set('#gdT', big); $('#gdT', st.d).classList.toggle('long', big.length >= 3);
+  set('#gdT', big); $('#gdT', st.d).classList.toggle('long', big.length >= 3); $('#gdT', st.d).classList.toggle('word', /[\u4e00-\u9fff]/.test(big));
   set('#gdS', r.paused && r.why ? '你離開了畫面，先停在這裡。按「繼續」接著做' : s.sub || '');
   set('#gdC', (st.warn ? st.warn(s) : '') + (s.cue || ''));
   const pct = r.ph === 'say' || s.k === 'wait' ? 0 : s.k === 'count' ? r.idx / s.reps : 1 - r.left() / r.dur;
@@ -7613,7 +7615,7 @@ function gdFinish(st) {
   const min = clamp(Math.round(st.act / 60000), 1, 600), logged = !!sessLog(st.ds, st.sid);
   /* 中途接著做的，這次只練了後半段，用整堂的估計時間 */
   st.min = st.resumed || min < 3 ? 0 : min;
-  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">今天全部完成</h3><p>做完 ' + st.done + ' 項' + (st.skipN.length ? '，跳過 ' + st.skipN.length + ' 項：' + esc(st.skipN.join('、')) + '。想補做，再按一次「開始帶練」' : '') + '。</p>' +
+  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">' + (st.skipN.length ? '走到最後了' : '今天全部完成') + '</h3><p>做完 ' + st.done + ' 項' + (st.skipN.length ? '，跳過 ' + st.skipN.length + ' 項：' + esc(st.skipN.join('、')) + '。想補做，再按一次「開始帶練」' : '') + '。</p>' +
     (logged ? '<button class="btn block" type="button" data-act="close">關閉</button>' : '<button class="btn block" type="button" data-act="gdLog">填強度，寫入紀錄</button>') + '</div>');
   focusIn(st.d, '.btn.block');
 }

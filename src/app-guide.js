@@ -39,6 +39,7 @@ function gdPlay(st, steps) {
     '<div class="stage-bar"><i id="gdBar"></i></div></div><p class="sr" id="gdSay" role="status" aria-live="polite"></p>' +
     '<div class="ctl"><button class="btn quiet" type="button" data-act="gdPause" id="gdPauseBtn">暫停</button><button class="btn" type="button" data-act="gdNext" id="gdNextBtn">做完了</button></div>' +
     '<div class="ctl" id="gdMoreRow"></div><div id="gdAsk"></div><div id="gdHow"></div></div>');
+  const sb = $('.sheet-b', st.d); if (sb) sb.scrollTop = 0;            // 小螢幕：開始前捲到下面按開始，開始後要看得到大字
   st.run = GuideRun(steps, {
     leave: s => { if (st.leave) st.leave(s); },
     now: () => performance.now() / 1000,
@@ -65,7 +66,7 @@ function gdUI(r) {
   stage.setAttribute('data-ph', r.paused ? 'pause' : r.ph === 'say' ? 'prep' : s.rest ? 'rest' : 'work');
   set('#gdN', s.n);
   const big = r.paused ? '暫停' : s.k === 'wait' ? (r.ph === 'say' ? '開始' : fmtClock(r.el)) : s.words && r.ph === 'go' ? s.words[Math.max(0, r.idx - 1)] : r.ph === 'say' ? (s.k === 'count' ? s.reps + (s.words ? ' 點' : ' 下') : s.k === 'time' ? fmtClock(s.dur) : '') : s.k === 'count' ? String(r.idx) : fmtClock(r.left());
-  set('#gdT', big); $('#gdT', st.d).classList.toggle('long', big.length >= 3);
+  set('#gdT', big); $('#gdT', st.d).classList.toggle('long', big.length >= 3); $('#gdT', st.d).classList.toggle('word', /[\u4e00-\u9fff]/.test(big));
   set('#gdS', r.paused && r.why ? '你離開了畫面，先停在這裡。按「繼續」接著做' : s.sub || '');
   set('#gdC', (st.warn ? st.warn(s) : '') + (s.cue || ''));
   const pct = r.ph === 'say' || s.k === 'wait' ? 0 : s.k === 'count' ? r.idx / s.reps : 1 - r.left() / r.dur;

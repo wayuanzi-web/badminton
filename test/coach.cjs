@@ -14,15 +14,15 @@ const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
       const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1, locale: 'zh-TW', serviceWorkers: 'block' }), p = await ctx.newPage();
       p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text() + ' ' + m.location().url); });
       const state = { v: 2, setup: true, set: Object.assign({ level: 1, days: ['off', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: '2026-12-14', sound: false, voice: false }, set), over: { '2026-12-31': 'm_home_str' }, day: { '2026-12-28': { m_home_str: { ck: {}, pn: { st_rdl: 1 } } } }, logs: [] };
-      await p.route('**://*.cloudflareinsights.com/**', r => r.fulfill({ status: 200, body: '' })); await p.route('**://cloudflareinsights.com/**', r => r.fulfill({ status: 200, body: '' }));       // 流量統計不送
+      await p.route('**://*.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: '' })); await p.route('**://cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: '' }));       // 流量統計不送
       await p.addInitScript(() => { window.__BMT_NOW__ = '2026-12-31'; }); await p.goto(url); await p.evaluate(a => localStorage.setItem(a[0], a[1]), [KEY, JSON.stringify(state)]); await p.reload(); await p.waitForSelector('#view > *');
       const shot = async k => { await p.waitForTimeout(350); await p.screenshot({ path: path.join(OUT, 'coach-' + name + '-' + k + '.png') });
         if (process.env.COACH_LOG) console.log('SHOT ' + name + '-' + k + ' ' + (await p.screenshot({ type: 'jpeg', quality: 45 })).toString('base64')); };
       const fits = async k => ok(await p.evaluate(() => { const b = document.querySelector('dialog[open] .sheet-b'); return b.scrollWidth <= b.clientWidth + 1; }), name + ' ' + k + ' 被撐寬');
-      const seen = async (sel, k) => { const b = await p.locator('dialog ' + sel).first().boundingBox(); ok(b && b.y >= 0 && b.y + b.height <= vp.height + 1, name + ' ' + k + '：' + sel + ' 要捲才看得到 ' + JSON.stringify(b)); };
+      const seen = async (sel, k, top) => { if (top) ok(await p.evaluate(() => document.querySelector('dialog[open] .sheet-b').scrollTop) === 0, name + ' ' + k + ' 一開始要在最上面'); const b = await p.locator('dialog ' + sel).first().boundingBox(); ok(b && b.y >= 0 && b.y + b.height <= vp.height + 1, name + ' ' + k + '：' + sel + ' 要捲才看得到 ' + JSON.stringify(b)); };
       await p.locator('[data-act="gdOpen"]').scrollIntoViewIfNeeded(); await shot('today');
       await p.click('[data-act="gdOpen"]'); ok((await p.locator('dialog .gd').innerText()).includes('上次會痛')); await fits('開始前'); await shot('intro');
-      await p.click('[data-act="gdRun"]'); await fits('計時'); await shot('time'); await seen('#gdPauseBtn', '計時'); await seen('#gdNextBtn', '計時');
+      await p.click('[data-act="gdRun"]'); await fits('計時'); await shot('time'); await seen('#gdPauseBtn', '計時', true); await seen('#gdNextBtn', '計時');
       /* 跳到深蹲：先走位，再數次數，再休息 */
       for (let i = 0; i < 4; i++) await p.click('dialog [data-act="gdSkip"]');
       await fits('走位'); await shot('ready'); await p.click('#gdNextBtn'); await p.waitForFunction(() => +document.querySelector('#gdT').textContent >= 1, null, { timeout: 15000 });

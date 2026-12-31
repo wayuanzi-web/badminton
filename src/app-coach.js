@@ -116,7 +116,7 @@ function gdFinish(st) {
   const min = clamp(Math.round(st.act / 60000), 1, 600), logged = !!sessLog(st.ds, st.sid);
   /* 中途接著做的，這次只練了後半段，用整堂的估計時間 */
   st.min = st.resumed || min < 3 ? 0 : min;
-  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">今天全部完成</h3><p>做完 ' + st.done + ' 項' + (st.skipN.length ? '，跳過 ' + st.skipN.length + ' 項：' + esc(st.skipN.join('、')) + '。想補做，再按一次「開始帶練」' : '') + '。</p>' +
+  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">' + (st.skipN.length ? '走到最後了' : '今天全部完成') + '</h3><p>做完 ' + st.done + ' 項' + (st.skipN.length ? '，跳過 ' + st.skipN.length + ' 項：' + esc(st.skipN.join('、')) + '。想補做，再按一次「開始帶練」' : '') + '。</p>' +
     (logged ? '<button class="btn block" type="button" data-act="close">關閉</button>' : '<button class="btn block" type="button" data-act="gdLog">填強度，寫入紀錄</button>') + '</div>');
   focusIn(st.d, '.btn.block');
 }

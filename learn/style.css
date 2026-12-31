@@ -850,6 +850,7 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .tm.gd .stage[data-ph="pause"] { --s-fg: var(--ink); --s-dim: var(--ink-2); --s-soft: var(--line); background: var(--surface-2); }
 .tm.gd .stage { min-height: clamp(260px, 44vh, 440px); text-align: center; }
 .tm.gd .stage-ph { font-size: calc(24px * var(--fs)); letter-spacing: 0; }
+.stage-t.word { font: 800 clamp(56px, 19vw, 104px)/1.12 var(--font); }
 .gd-top { margin: 0 0 6px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--ink-2); }
 .gd-cue { font-size: calc(18px * var(--fs)); font-weight: 700; line-height: 1.45; min-height: 1.45em; }
 .gd-per { align-self: center; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--ink-2); }
