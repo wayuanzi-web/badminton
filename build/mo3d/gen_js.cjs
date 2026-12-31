@@ -30,7 +30,7 @@ function validateMo3d() {
   const errs = [];
   Object.keys(MO3D).forEach(id => {
     const v = MO3D[id];
-    if (typeof EX !== 'undefined' && !EX[id] && ['hy_press_floor', 'hy_row_table'].indexOf(id) < 0) errs.push('MO3D ' + id + ' 不是動作庫裡的動作');
+    if (typeof EX !== 'undefined' && !EX[id] && !(typeof PART_IDS !== 'undefined' && PART_IDS.indexOf(id) >= 0) && ['hy_press_floor', 'hy_row_table'].indexOf(id) < 0) errs.push('MO3D ' + id + ' 不是動作庫裡的動作');
     if (!(v.d > 0) || !v.q.length) errs.push('MO3D ' + id + ' 長度或提示字不對');
     v.q.forEach((q, i) => { if (!(q[0] >= 0 && q[0] <= v.d) || (i && q[0] < v.q[i - 1][0])) errs.push('MO3D ' + id + ' 提示字時間不對'); });
   });
