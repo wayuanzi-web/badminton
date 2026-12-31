@@ -42,6 +42,7 @@ CN = '零一二三四五六七八九'
 def num(m):
     n = int(m.group())
     if n < 10: return CN[n]
+    if n == 100: return '一百'
     if n < 100: return (CN[n // 10] if n > 19 else '') + '十' + (CN[n % 10] if n % 10 else '')
     return ''.join(CN[int(c)] for c in str(n))
 def sound(t): return lazy_pinyin(re.sub(r'[^\u4e00-\u9fff]', '', re.sub(r'\d+', num, t)))
