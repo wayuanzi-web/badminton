@@ -10,6 +10,9 @@ units = [{'text': x['text'], 'ids': [x['id']]} for x in todo['lines']]
 nums = sorted(todo['nums'], key=lambda x: x['n'])
 for i in range(0, len(nums), 10):
     g = nums[i:i + 10]; units.append({'text': '，'.join(x['text'] for x in g) + '。', 'ids': [x['id'] for x in g], 'nums': [x['text'] for x in g]})
+# 重錄的句子（聽寫報告裡已經有）：換一批亂數、多試幾次，也跟上次的比，沒有更像就說出來
+rep = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'report.json')
+old = {r['text']: r for r in json.load(open(rep, encoding='utf-8'))} if os.path.exists(rep) else {}
 units.sort(key=lambda u: -len(u['text']))
 units = units[shard::shards]
 if not units: print('這一份沒有要錄的'); sys.exit()
@@ -90,9 +93,10 @@ def cut(w, n):
 
 report = []
 for u in units:
-    best, t1, tries = None, time.time(), 6 if 'nums' in u else 4 if len(u['text']) < 8 else 3
+    again = u['text'] in old
+    best, t1, tries = None, time.time(), 10 if again else 6 if 'nums' in u else 4 if len(u['text']) < 8 else 3
     for k in range(tries):
-        w = say(u['text'], 1986 + k * 7)
+        w = say(u['text'], (4001 if again else 1986) + k * 7)
         parts = cut(level(w), len(u['ids'])) if 'nums' in u else [level(w)]
         # 數字：切開、調好音量之後再接起來聽寫，才是使用者真的會聽到的
         gap = np.zeros(int(SR * 0.45), np.float32)
