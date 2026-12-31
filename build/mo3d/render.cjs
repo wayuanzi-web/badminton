@@ -369,7 +369,7 @@ function render(sc) {
       if (isProp) {
         const pr = extra[id[k] - PROP0], m = pr.mat || { c: [0.3, 0.3, 0.32], s: 0.4, sp: 30 };
         const sp2 = Math.pow(Math.max(0, nx * Hh[0] + ny * Hh[1] + nz * Hh[2]), m.sp || 30);
-        const li = Math.max(m.amb || 0, (0.25 + 0.75 * lam * (1 - 0.8 * shd) + 0.15 * fill) * (1 - 0.6 * ao[k]));
+        const li = Math.max((m.amb || 0) * (m.wall ? 1 - 0.3 * shd : 1), (0.25 + 0.75 * lam * (1 - 0.8 * shd) + 0.15 * fill) * (1 - 0.6 * ao[k] * (m.ao == null ? 1 : m.ao)));
         rgb = m.c.map(cc => cc * li + (m.s || 0) * sp2 * (1 - shd));
       } else {
         const pi = id[k], kind = KIND[pi];

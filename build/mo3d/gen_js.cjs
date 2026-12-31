@@ -10,7 +10,8 @@ const TEMPO = { tc_clear: '轉身、引拍、最高點擊球、收拍', tc_smash
   fw_ready: '對手擊球前小跳', fw_front: '墊步、跨步、推蹬回位', fw_side: '蹬跨一步、蹬回', fw_rear: '轉身、併步後退、起跳', fw_six: '六個點依序跑', fw_two: '對角線來回', fw_random: '跑到指定的點再回中心',
   fw_line: '側併步，不交叉', fw_quick: '腳尖點地，越快越好', wu_pulse: '輕鬆、規律', wu_joint: '每個方向 8–10 圈', wu_dynamic: '每邊 8–10 下', wu_activate: '各 10 秒', wu_shadow: '由慢到快',
   cd_easy: '能講話的速度', cd_run_int: '快跑、慢走交替', cd_shuttle: '衝刺、碰地、折返', cd_rope: '一跳一迴旋', so_grip: '用手指轉握把', so_juggle: '連續 50 下起', so_finger: '放鬆、瞬間握緊',
-  cl_walk: '3–5 分鐘', cl_lower: '每個部位停 30 秒', cl_upper: '每個部位停 30 秒', cl_back: '動作配合呼吸', cl_roll: '每個部位 30–60 秒', st_er: '拉 1 秒、放 2 秒', st_forearm: '上 1 秒、下 2 秒', pw_skater: '跳過去停穩 1 秒' };
+  cl_walk: '3–5 分鐘', cl_lower: '每個部位停 30 秒', cl_upper: '每個部位停 30 秒', cl_back: '動作配合呼吸', cl_roll: '每個部位 30–60 秒', st_er: '拉 1 秒、放 2 秒', st_forearm: '上 1 秒、下 2 秒', pw_skater: '跳過去停穩 1 秒',
+  mv_ankle: '每個方向 8–10 圈', mv_knee: '每個方向 8–10 圈', mv_hip: '每邊慢慢繞 8–10 圈', mv_waist: '每個方向 8–10 圈', mv_elbow: '每個方向 8–10 圈', mv_leg_fb: '放鬆擺，每邊 8–10 下', mv_leg_lr: '放鬆擺，每邊 8–10 下', mv_knee_hug: '8–10 下，每步抱一下', mv_butt_kick: '8–10 下，節奏輕快', mv_inchworm: '慢慢走，膝蓋可以微彎', mv_fast_feet: '10 秒，越快越好', mv_shuffle: '10 秒，不交叉', mv_cross: '10 秒，由慢到快', mv_sprint: '短距離，慢慢煞車', mv_drive: '短揮拍、快回位', mv_lift: '跨步到位，由下往上揮', mv_net: '跨步到位，輕輕托', mv_calf: '停 30 秒，不要彈', mv_soleus: '停 30 秒，不要彈', mv_ham: '停 30 秒，不要彈', mv_quad: '停 30 秒，不要彈', mv_hip_flexor: '停 30 秒，不要彈', mv_glute: '停 30 秒，不要彈', mv_chest: '停 30 秒，不要彈', mv_shoulder: '停 30 秒，不要彈', mv_triceps: '停 30 秒，不要彈', mv_wrist_up: '停 30 秒，不要彈', mv_wrist_dn: '停 30 秒，不要彈', mv_child: '停 30 秒，正常呼吸', mv_twist: '停 30 秒，正常呼吸', mv_catcow: '10 下，動作配合呼吸', mv_roll_quad: '慢慢滾 30–60 秒', mv_roll_side: '慢慢滾 30–60 秒', mv_roll_glute: '慢慢滾 30–60 秒', mv_roll_back: '慢慢滾 30–60 秒' };
 const MO3D = {};
 const seen = new Set();
 for (const j of jobs) {

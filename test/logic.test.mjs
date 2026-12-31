@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const ctx = vm.createContext({ console, Math, Date, JSON, Set, Object, Array, String, Number, isNaN });
-for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'data-hyper.js', 'game.js', 'data-anat3d.js', 'data-motion.js', 'data-mo3d.js', 'guide.js']) {
+for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'data-hyper.js', 'game.js', 'data-anat3d.js', 'data-motion.js', 'data-parts.js', 'data-mo3d.js', 'guide.js']) {
   vm.runInContext(fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), ctx, { filename: f });
 }
 const L = vm.runInContext(`({ EX, SESS, MENUS, PHASES, LOADS, LEARN, TESTS, CATS, validateData, weekIndex, planPos, weekSchedule, fmtRx, toolSpec, sessionMinutes,
@@ -391,6 +391,10 @@ t('hyper: plan, set counting, suggestions, weekly tally, cleaning', () => {
   /* 示範依器材：地板臥推、桌下划船，每個都要找得到 */
   assert.equal(M.validateMotion().join('|'), ''); assert.equal(M.validateMotionEq().join('|'), '');
   assert.equal(vm.runInContext('validateMo3d()', ctx).join('|'), '');
+  /* 暖身、收操拆出來的小動作：每個都有影片資料，影片和封面的檔案也在 */
+  assert.equal(vm.runInContext('validateParts()', ctx).join('|'), '');
+  for (const id of vm.runInContext('PART_IDS', ctx)) { assert.ok(vm.runInContext('MO3D', ctx)[id], id + ' 沒有影片資料');
+    for (const e of ['mp4', 'webm', 'jpg']) assert.ok(fs.existsSync(new URL('../mo3d/' + id + '.' + e, import.meta.url)), id + '.' + e + ' 不存在'); }
   assert.equal(M.MOTION_EQ.hy_press.db, 'hy_press_floor'); assert.equal(M.MOTION_EQ.hy_row.none, 'hy_row_table');
   /* 第三階段：停練回來、減量週、加強部位、小腿、校準 */
   const C = vm.runInContext('({ hyCtx, hyOffWeek, HY_FOCUS_AFTER })', ctx);
