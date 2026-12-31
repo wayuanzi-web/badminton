@@ -39,7 +39,8 @@ const CL_OFF = () => ({ t: '收操', fix: 1, items: [
 ] });
 const CL_ARM = () => ({ t: '收操', fix: 1, items: [it('cl_upper', T('每個部位 30 秒'))] });
 
-/* ---------------- 計畫課表 ---------------- */
+/* ---------------- 計畫課表 ----------------
+   dur：標示的分鐘數，只有場上的課在用；在家的課由 guideMinutes 把每一項加起來 */
 const SESS = {
   /* ===== 第一期：基礎 ===== */
   p1cA: {
@@ -473,7 +474,7 @@ const MENUS = {
     ]
   },
   m_home_str: {
-    n: '居家肌力 40 分', kind: 'off', where: 'home', ppl: 1, dur: [40, 50, 55],
+    n: '居家肌力', kind: 'off', where: 'home', ppl: 1, dur: [40, 50, 55],
     goal: '不用器材的全身肌力，重點在腿、臀、核心和肩胛。',
     blocks: [
       WU_OFF(),
@@ -508,7 +509,7 @@ const MENUS = {
     ]
   },
   m_foot: {
-    n: '一個人練步法 35 分', kind: 'off', where: 'any', ppl: 1, dur: [35, 35, 40],
+    n: '一個人練步法', kind: 'off', where: 'any', ppl: 1, dur: [35, 35, 40],
     goal: '有 4 × 4 公尺的空間就能做，不需要球。',
     blocks: [
       WU_OFF(),
@@ -598,7 +599,7 @@ const MENUS = {
     ]
   },
   m_cardio: {
-    n: '體能間歇 25 分', kind: 'off', where: 'any', ppl: 1, dur: [25, 25, 30],
+    n: '體能間歇', kind: 'off', where: 'any', ppl: 1, dur: [25, 25, 30],
     goal: '時間很少、又想顧體能的那一天。',
     blocks: [
       WU_OFF(),
@@ -611,7 +612,7 @@ const MENUS = {
     ]
   },
   m_leg: {
-    n: '護膝護踝 15 分', kind: 'off', where: 'home', ppl: 1, dur: [15, 15, 15],
+    n: '護膝護踝', kind: 'off', where: 'home', ppl: 1, dur: [15, 15, 15],
     goal: '預防腳踝扭傷、膝蓋和阿基里斯腱的問題。每週做 2 次，暖身後或打完球之後做。',
     blocks: [{ t: '下肢穩定', items: [
       it('st_ankle', H(2, [30, 30, 30]), { note: '左右各做' }),
@@ -623,7 +624,7 @@ const MENUS = {
     ] }]
   },
   m_arm: {
-    n: '肩肘保養 12 分', kind: 'off', where: 'home', ppl: 1, dur: [12, 12, 12],
+    n: '肩肘保養', kind: 'off', where: 'home', ppl: 1, dur: [12, 12, 12],
     goal: '打完隔天肩膀、手肘容易緊的人，每週做 2–3 次。先活動一下肩膀和手腕再開始。',
     blocks: [{ t: '肩胛與前臂', items: [
       it('st_er', S(2, '每邊 15 下')),
@@ -634,7 +635,7 @@ const MENUS = {
     ] }]
   },
   m_recover: {
-    n: '恢復伸展 12 分', kind: 'off', where: 'home', ppl: 1, dur: [12, 12, 12],
+    n: '恢復伸展', kind: 'off', where: 'home', ppl: 1, dur: [12, 12, 12],
     goal: '休息日或睡前做，放鬆打球最常用到的部位。',
     blocks: [{ t: '伸展放鬆', fix: 1, items: [
       it('cl_lower', T('每個部位 30 秒')), it('cl_upper', T('每個部位 30 秒')),

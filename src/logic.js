@@ -107,6 +107,7 @@ function toolSpec(rx, lv, f, bump) {
 }
 function sessionMinutes(sess, lv, f) {
   f = f || 1;
+  if (sess.kind === 'off' && typeof guideMinutes === 'function') return guideMinutes(sess, lv, f);      // 在家的課：把每一項實際加起來
   if (f === 1) return sess.dur[lv];
   return Math.round(sess.dur[lv] * (0.4 + 0.6 * f) / 5) * 5;      // 暖身收操不隨負荷增減
 }
@@ -367,10 +368,32 @@ function cleanDays(d) {
       const ck = {}, src = isObj(rec[sid]) ? rec[sid].ck : null;
       if (isObj(src)) Object.keys(src).forEach(k => { if (/^\d{1,2}-\d{1,2}$/.test(k) && src[k]) ck[k] = 1; });
       o[sid] = { ck };
+      /* 帶練時跳過的項目、會痛的動作：有才記 */
+      const sk = {}, pn = {}, s2 = isObj(rec[sid]) ? rec[sid] : {};
+      if (isObj(s2.sk)) Object.keys(s2.sk).forEach(k => { if (/^\d{1,2}-\d{1,2}$/.test(k) && s2.sk[k]) sk[k] = 1; });
+      if (isObj(s2.pn)) Object.keys(s2.pn).forEach(k => { if (own(EX, k) && s2.pn[k]) pn[k] = 1; });
+      if (Object.keys(sk).length) o[sid].sk = sk;
+      if (Object.keys(pn).length) o[sid].pn = pn;
     });
     if (Object.keys(o).length) out[ds] = o;
   });
   return out;
+}
+/* 帶練的設定：自己按還是語音數、暖身收操長短、每個動作一下幾秒 */
+function cleanGd(g) {
+  const o = { tap: isObj(g) && g.tap === true, full: isObj(g) && g.full === true, per: {} };
+  if (isObj(g) && isObj(g.per)) Object.keys(g.per).forEach(x => { const v = Number(g.per[x]); if ((own(EX, x) || x === 'mv_catcow') && v >= 0.4 && v <= 12) o.per[x] = Math.round(v * 10) / 10; });
+  return o;
+}
+/* 上一次練到這個動作時會不會痛：最近一次標了會痛、之後沒有再順利做完，就回傳那一天 */
+function lastPain(day, x, ds) {
+  const all = Object.keys(day).filter(d => d < ds).sort().reverse();
+  for (const d of all) for (const sid of Object.keys(day[d])) {
+    const r = day[d][sid], s = getSession(sid); if (!s) continue;
+    if (r.pn && r.pn[x]) return d;
+    if (s.blocks.some((b, bi) => b.items.some((i, ii) => i.x === x && r.ck && r.ck[bi + '-' + ii]))) return '';
+  }
+  return '';
 }
 function cleanOver(v) {
   const out = {};

@@ -225,9 +225,10 @@ function woRender() {
 }
 function woWarmHTML() {
   const b = MENUS[HY_SID].blocks[0];
-  return '<div class="stack"><h3 class="h-sub">先暖身 5 分鐘</h3><ul class="wo-list">' + itemsOf(b, S.set.level).map(i => '<li><b>' + esc(EX[i.x].n) + '</b><span>' + esc(fmtRx(i.rx, S.set.level, 1)) + '</span></li>').join('') + '</ul>' +
+  return '<div class="stack"><h3 class="h-sub">先暖身 5 分鐘</h3><ul class="wo-list">' + itemsOf(b, S.set.level).map(i => '<li><b>' + esc(EX[i.x].n) + '</b><span>' + esc(rxText(MENUS[HY_SID], i, S.set.level, 1)) + '</span></li>').join('') + '</ul>' +
     '<p class="small muted">每個動作開始前，再用輕一點的重量做一組熱身，熱身組不用記。</p>' +
-    '<div class="btn-row"><button class="btn" type="button" data-act="woWarm">暖身完成，開始</button><button class="btn quiet" type="button" data-act="woWarmSkip">已經暖過身了</button></div></div>';
+    '<button class="btn block" type="button" data-act="gdWarm">語音帶暖身</button>' +
+    '<div class="btn-row"><button class="btn ghost" type="button" data-act="woWarm">自己暖身好了，開始</button><button class="btn quiet" type="button" data-act="woWarmSkip">已經暖過身了</button></div></div>';
 }
 /* 訓練模式的肌肉圖：目標肌群紅色，旁邊大字標組數和次數；只畫看得到主要肌群的那一面 */
 function woMapHTML(p) {
@@ -417,6 +418,7 @@ function woEndHTML() {
     '<ul class="wo-list">' + w.rec.ex.filter(e => e.sets.length || e.pain).map(e => '<li><b>' + esc(hyVar(e.x, w.eq, e.vr).n) + '</b><span>' + (e.sets.length ? esc(hySetsText(e.sets, w.eq)) : '') + (e.pain ? '　' + esc((e.pp || '') + (e.pl === 2 ? '明顯會痛' : '會痛')) + '，先停' : '') + '</span></li>').join('') + '</ul>';
   if (skipped.length && !lg) h += '<div class="note-box warn"><div><b>跳過了 ' + skipped.length + ' 個動作</b><span>想補就回去做，不補也沒關係，按下面的「完成訓練」就好。</span><ul class="wo-list">' +
     skipped.map(o => '<li class="wo-skip"><b>' + esc(woVar(o.i).n) + '</b><button class="btn sm" type="button" data-act="woBack" data-i="' + o.i + '">回去補做</button></li>').join('') + '</ul></div></div>';
+  h += '<button class="btn block ghost" type="button" data-act="gdCool">語音帶收操</button>';
   h += '<p class="small muted">下次打開訓練模式，每個動作會照今天的次數告訴你要加重還是多做 1 下。</p></div>';
   if (lg) return h + '<div class="note-box"><div><b>已寫入紀錄</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span></div></div><button class="btn block" type="button" data-act="close">關閉</button>';
   const sec = w.sec0 + (Date.now() - w.t0) / 1000, min = clamp(Math.round(sec / 60), 0, 600);

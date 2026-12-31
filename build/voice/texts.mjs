@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), ver = process.argv[2];
 const ctx = vm.createContext({ console });
-['src/data-ex.js', 'src/data-voice.js', 'src/guide.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f }));
+['data-ex', 'data-plan', 'logic', 'data-parts', 'data-voice', 'guide', 'guide-plan'].map(f => 'src/' + f + '.js').forEach(f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f }));
 const all = JSON.parse(vm.runInContext('JSON.stringify(voiceTexts().map(t => ({ id: voiceId(t), text: t })))', ctx));
 if (new Set(all.map(x => x.id)).size !== all.length) { console.error('句子編號重複'); process.exit(1); }
 const num = JSON.parse(vm.runInContext('JSON.stringify(Array.from({ length: 99 }, (_, i) => gdNum(i + 1)))', ctx));

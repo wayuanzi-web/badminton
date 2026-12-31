@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), ver = process.argv[2], file = path.join(root, 'src/data-voice.js');
 const ctx = vm.createContext({ console });
-['src/data-ex.js', 'src/data-voice.js', 'src/guide.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f }));
+['data-ex', 'data-plan', 'logic', 'data-parts', 'data-voice', 'guide', 'guide-plan'].map(f => 'src/' + f + '.js').forEach(f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f }));
 const all = JSON.parse(vm.runInContext('JSON.stringify(voiceTexts().map(t => [voiceId(t), t]))', ctx));
 const has = all.filter(x => fs.existsSync(path.join(root, 'voice', ver, x[0] + '.mp3'))), no = all.filter(x => !has.includes(x));
 fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/const VOICE = \{[^}]*\};/, "const VOICE = { ver: '" + ver + "', ids: '" + has.map(x => x[0]).join(',') + "' };"));

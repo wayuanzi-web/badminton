@@ -11,7 +11,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-31 小動作示範版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-31 語音帶練版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -41,7 +41,7 @@ function defaultStart() {
 function defaultState() {
   return {
     v: 2, setup: false,
-    set: { level: 0, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, loud: false, kg: null, eq: 'none', kgs: [] },
+    set: { level: 0, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, loud: false, kg: null, eq: 'none', kgs: [], gd: cleanGd(null) },
     day: {},        // day[日期][課表代碼] = { ck: { '段落-項目': 1 } }
     over: {},       // over[日期] = 當天改做的課表代碼
     logs: [],       // { id, date, kind, title, min, rpe, note, result, score, sid }
@@ -76,7 +76,8 @@ function normalize(s) {
       calf: st.calf === true,
       theme: st.theme === 'light' || st.theme === 'dark' ? st.theme : 'auto',
       goal: ['foot', 'skill', 'muscle', 'safe'].indexOf(st.goal) >= 0 ? st.goal : null,
-      fs: [1, 1.15, 1.3].indexOf(Number(st.fs)) >= 0 ? Number(st.fs) : 1
+      fs: [1, 1.15, 1.3].indexOf(Number(st.fs)) >= 0 ? Number(st.fs) : 1,
+      gd: cleanGd(st.gd)
     },
     day: cleanDays(s.day), over: cleanOver(s.over), logs: cleanLogs(s.logs), tests: cleanTests(s.tests), arch: cleanArch(s.arch),
     sb: { names: cleanNames(sb.names), mode: sb.mode === 'S' ? 'S' : 'D', first: Number(sb.first) === 1 ? 1 : 0 },
@@ -430,7 +431,7 @@ const clipPath = id => 'voice/' + VOICE.ver + '/' + id + '.mp3';
 /* 開始前先把這一堂的句子抓下來：說的時候不會慢半拍，之後沒有網路也能用（離線程式會存起來） */
 function clipLoad(texts) {
   if (typeof fetch !== 'function' || !window.URL || !window.URL.createObjectURL) return;
-  Array.from(new Set(texts.map(clipId))).filter(id => id && !CLIP.url[id]).forEach(id => {
+  Array.from(new Set(texts.reduce((a, t) => a.concat(clipId(t) ? clipId(t) : gdSents(t).map(clipId)), []))).filter(id => id && !CLIP.url[id]).forEach(id => {
     fetch(clipPath(id)).then(r => (r.ok ? r.blob() : null)).then(b => { if (b) CLIP.url[id] = window.URL.createObjectURL(b); }).catch(() => {});
   });
 }
@@ -482,10 +483,26 @@ function hasVoice() { return !!zhVoice(); }
    1.8 秒還沒開始說，就換手機預設的中文語音再試一次；連續兩句都說不出來，這次就不再試，改用提示音 */
 const SPK = { id: 0, u: null, bad: 0, ok: 0, last: '', cx: 0 };
 function speakCancel() { try { if (canSpeak()) { window.speechSynthesis.cancel(); SPK.cx = Date.now(); } } catch (e) { /* 忽略 */ } }
-function speakStop() { SPK.id++; clipStop(); speakCancel(); }
+function speakStop() { seqN++; SPK.id++; clipStop(); speakCancel(); }
 function speakReset() { SPK.bad = 0; SPK.ok = 0; SPK.last = ''; CLIP.bad = {}; CLIP.ok = 0; CLIP.last = ''; }
-/* 有錄好的這一句就播錄好的，沒有才用手機的語音 */
+/* 一段話裡有幾句是分開錄的：一句接一句播，沒錄到的那一句用手機的語音補 */
+let seqN = 0;
+function speakSeq(list, onFail, onEnd) {
+  const n = seqN; let i = 0, ok = 0;
+  const go = () => {
+    if (n !== seqN) return;
+    if (i >= list.length) { if (ok) { if (onEnd) onEnd(); } else if (onFail) onFail(); return; }
+    if (!speakOne(list[i++], go, () => { ok++; go(); })) go();
+  };
+  go(); return true;
+}
 function speak(text, onFail, onEnd) {
+  seqN++;
+  if (S.set.voice && !clipId(text)) { const q = gdSents(text); if (q.length > 1 && q.some(clipId)) return speakSeq(q, onFail, onEnd); }
+  return speakOne(text, onFail, onEnd);
+}
+/* 有錄好的這一句就播錄好的，沒有才用手機的語音 */
+function speakOne(text, onFail, onEnd) {
   const rec = S.set.voice ? clipId(text) : '';
   if (rec) {
     audioUse(); SPK.id++; if (canSpeak() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) speakCancel();

@@ -13,15 +13,15 @@ env:
   BV_COMMIT: d592c9d3e8927a0f53f68616387060dcd32a05ea
   HF_REVISION: e33b502e0ac21c16b0ee0d00df66ac3fa737393d
   PYTHONUTF8: '1'
-  SHARDS: '4'
+  SHARDS: '16'
 jobs:
   record:
     runs-on: ubuntu-22.04
     timeout-minutes: 170
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
       - uses: actions/checkout@v4
         with: { path: app, persist-credentials: false }

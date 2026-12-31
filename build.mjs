@@ -20,7 +20,7 @@ const SHORT = '羽球手冊';              // 手機主畫面圖示下方的名�
 const DESC = '羽球 12 週訓練計畫、日常菜單、規則與技術知識、計時與計分工具。資料只存在你的裝置。';
 
 /* 1. 資料檢查 */
-const dataFiles = ['src/data-ex.js', 'src/data-anat3d.js', 'src/data-anat.js', 'src/data-video.js', 'src/data-plan.js', 'src/data-learn.js', 'src/logic.js', 'src/data-hyper.js', 'src/data-motion.js', 'src/data-parts.js', 'src/data-mo3d.js', 'src/game.js', 'src/data-voice.js', 'src/guide.js'];
+const dataFiles = ['src/data-ex.js', 'src/data-anat3d.js', 'src/data-anat.js', 'src/data-video.js', 'src/data-plan.js', 'src/data-learn.js', 'src/logic.js', 'src/data-hyper.js', 'src/data-motion.js', 'src/data-parts.js', 'src/data-mo3d.js', 'src/game.js', 'src/data-voice.js', 'src/guide.js', 'src/guide-plan.js'];
 const ctx = vm.createContext({ console });
 dataFiles.forEach(f => vm.runInContext(rd(f), ctx, { filename: f }));
 const errs = vm.runInContext('validateData().concat(validateGame(), validateAnat(), validateVideo(), validateHyper(), validateMotion(), validateMotionEq(), validateParts(), validateMo3d())', ctx);
@@ -32,7 +32,7 @@ const face = w => '@font-face{font-family:"Barlow Condensed";font-style:normal;f
 const css = '/* 數字字型：Barlow Condensed（子集），© The Barlow Project Authors，SIL Open Font License 1.1 */\n' + face(600) + '\n' + face(700) + '\n' + rd('src/styles.css');
 
 /* 3. 程式 */
-const jsFiles = [...dataFiles, 'src/app-core.js', 'src/app-anat.js', 'src/app-motion.js', 'src/app-views.js', 'src/app-game.js', 'src/app-tools.js', 'src/app-guide.js', 'src/app-hyper.js', 'src/app-onboard.js', 'src/app-share.js', 'src/app-terms.js', 'src/app-main.js'];
+const jsFiles = [...dataFiles, 'src/app-core.js', 'src/app-anat.js', 'src/app-motion.js', 'src/app-views.js', 'src/app-game.js', 'src/app-tools.js', 'src/app-guide.js', 'src/app-coach.js', 'src/app-hyper.js', 'src/app-onboard.js', 'src/app-share.js', 'src/app-terms.js', 'src/app-main.js'];
 /* 匿名瀏覽統計（Cloudflare Web Analytics）：analytics.json 有 cfToken 才開，只在獨立版網站 */
 let CF_TOKEN = '';
 try { CF_TOKEN = String(JSON.parse(rd('analytics.json')).cfToken || ''); } catch (e) { CF_TOKEN = ''; }
