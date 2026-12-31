@@ -28,7 +28,7 @@ jobs:
           mkdir -p /tmp/pw && npm i --prefix /tmp/pw --no-audit --no-fund playwright@1
           npx --prefix /tmp/pw playwright install --with-deps chromium
           mkdir -p out/site && cp icon-*.png apple-touch-icon.png out/site/ && node build.mjs
-          for t in coach regress flows hardening pwa; do echo "== $t"; COACH_LOG=1 NODE_PATH=/tmp/pw/node_modules node test/$t.cjs || exit 1; done
+          for t in coach regress flows hardening pwa; do echo "== $t"; NODE_PATH=/tmp/pw/node_modules node test/$t.cjs || exit 1; done
       - name: 語音帶練的截圖
         if: always()
         uses: actions/upload-artifact@v4
