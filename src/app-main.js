@@ -70,12 +70,19 @@ function refreshSheetBody(d, html) {
 }
 
 /* ---------- 動作說明 ---------- */
+/* 暖身和收操的一個項目裡有好幾個小動作：示範影片下面放一排按鈕，按了換看那一個 */
+function partsHTML(x, i) {
+  const ps = PARTS[x], p = ps[i];
+  return motionHTML(p.id, { name: p.n }) +
+    '<div class="parts" role="group" aria-label="選要看的小動作">' + ps.map((q, j) => '<button type="button" class="chip" data-act="exPart" data-x="' + x + '" data-i="' + j + '" aria-pressed="' + (j === i) + '">' + esc(q.n) + '</button>').join('') + '</div>' +
+    '<p class="part-d" role="status"><b>' + esc(p.n) + '</b>　' + esc(p.d) + (p.lr ? '。左右都要做' : '') + '</p>';
+}
 function openEx(x, rx, note, specJson) {
   const e = EX[x]; if (!e) return;
   const cat = CATS.find(c => c.k === e.c);
   let body = '';
   if (rx) body += '<div class="ex-rx"><b>' + esc(rx) + '</b>' + (note ? '<span class="small">' + esc(note) + '</span>' : '') + '</div>';
-  body += motionHTML(x);
+  body += typeof PARTS !== 'undefined' && PARTS[x] ? '<div id="exMo">' + partsHTML(x, 0) + '</div>' : motionHTML(x);
   body += '<p class="ex-d">' + esc(e.d) + '</p>';
   body += '<div class="ex-sec"><h4>要點</h4><ul>' + e.cues.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   if (e.err && e.err.length) body += '<div class="ex-sec err"><h4>常見錯誤</h4><ul>' + e.err.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
@@ -430,6 +437,10 @@ const ACT = {
   close: el => closeSheet(el),
   settings: () => openSettings(),
   ex: el => openEx(el.getAttribute('data-x'), el.getAttribute('data-rx'), el.getAttribute('data-note'), el.getAttribute('data-spec')),
+  exPart: el => {
+    const x = el.getAttribute('data-x'), i = +el.getAttribute('data-i'), box = el.closest('#exMo'); if (!box || !PARTS[x] || !PARTS[x][i]) return;
+    box.innerHTML = partsHTML(x, i); const b = $('[data-act="exPart"][aria-pressed="true"]', box); if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
+  },
   tool: el => {
     let sp = null; try { sp = JSON.parse(el.getAttribute('data-spec')); } catch (e) { sp = null; }
     if (!sp) return;

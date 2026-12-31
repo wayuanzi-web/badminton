@@ -714,6 +714,8 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .mo3-box video { width: 100%; height: 100%; display: block; object-fit: cover; }
 .mo3 figcaption { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "b c" "b t"; align-items: center; column-gap: 10px; min-height: 44px; }
 .mo3-cr { margin: 0; font-size: calc(11px * var(--fs)); color: var(--ink-3); text-align: right; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.part-d { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--court-soft); font-size: calc(16px * var(--fs)); line-height: 1.6; }
 .mo.sm svg { height: 200px; }
 .mo .mo-floor { fill: var(--mo-floor); }
 .mo .mo-fl { stroke: var(--mo-fl); stroke-width: 1; }

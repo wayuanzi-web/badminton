@@ -21,7 +21,7 @@ const top = w => { const dl = [...w.document.querySelectorAll('dialog[open]')]; 
 let w = boot('2026-12-14', base);
 click(w, '[data-tab="menu"]'); click(w, '[data-act="menuSeg"][data-v="ex"]');
 const ids = Object.keys(dctx.MO3D); assert.ok(ids.length >= 80, 'videos ' + ids.length);
-for (const x of ['hy_squat', 'tc_clear', 'fw_front', 'cl_back', 'st_pushup']) {
+for (const x of ['hy_squat', 'tc_clear', 'fw_front', 'fw_rear', 'st_pushup']) {
   const b = w.document.querySelector('[data-act="ex"][data-x="' + x + '"]'); assert.ok(b, 'no button ' + x); b.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   const dg = top(w), f = dg && dg.querySelector('.mo3'); assert.ok(f, 'no 3d ' + x);
   const vd = f.querySelector('video'), src = [...vd.querySelectorAll('source')].map(s => s.getAttribute('src'));

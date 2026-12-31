@@ -20,10 +20,10 @@ const SHORT = '羽球手冊';              // 手機主畫面圖示下方的名�
 const DESC = '羽球 12 週訓練計畫、日常菜單、規則與技術知識、計時與計分工具。資料只存在你的裝置。';
 
 /* 1. 資料檢查 */
-const dataFiles = ['src/data-ex.js', 'src/data-anat3d.js', 'src/data-anat.js', 'src/data-video.js', 'src/data-plan.js', 'src/data-learn.js', 'src/logic.js', 'src/data-hyper.js', 'src/data-motion.js', 'src/data-mo3d.js', 'src/game.js', 'src/data-voice.js', 'src/guide.js'];
+const dataFiles = ['src/data-ex.js', 'src/data-anat3d.js', 'src/data-anat.js', 'src/data-video.js', 'src/data-plan.js', 'src/data-learn.js', 'src/logic.js', 'src/data-hyper.js', 'src/data-motion.js', 'src/data-parts.js', 'src/data-mo3d.js', 'src/game.js', 'src/data-voice.js', 'src/guide.js'];
 const ctx = vm.createContext({ console });
 dataFiles.forEach(f => vm.runInContext(rd(f), ctx, { filename: f }));
-const errs = vm.runInContext('validateData().concat(validateGame(), validateAnat(), validateVideo(), validateHyper(), validateMotion(), validateMotionEq(), validateMo3d())', ctx);
+const errs = vm.runInContext('validateData().concat(validateGame(), validateAnat(), validateVideo(), validateHyper(), validateMotion(), validateMotionEq(), validateParts(), validateMo3d())', ctx);
 if (errs.length) { console.error('資料檢查失敗：\n' + [...errs].join('\n')); process.exit(1); }
 
 /* 2. 字型（數字用的窄體，內嵌後離線也能用） */
@@ -186,7 +186,7 @@ self.addEventListener('install', e => {
 
 /* 3D 示範影片和封面：看過就存起來，下次和離線都從這裡播（不跟著版本清掉）。
    影片播放會送分段請求（Range），從快取回應時要自己切出那一段，iPhone 才播得出來 */
-const MEDIA = 'badminton-media-v6', MEDIA_MAX = 220;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
+const MEDIA = 'badminton-media-v6', MEDIA_MAX = 260;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
 const isMedia = f => /^mo3d\\/[a-z0-9_]+\\.(mp4|webm|jpg)$/.test(f);
 /* 預錄語音：下載過就留著，換一套聲音（資料夾改名）時才清掉舊的 */
 const VOICE = 'badminton-voice-${VOICE_VER}';

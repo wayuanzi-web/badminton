@@ -47,6 +47,9 @@ function ik2(r, t, a, b, pole) {
   let p = V.sub(pole, V.mul(u, V.dot(pole, u))); if (V.len(p) < 1e-6) p = [0, 0, 1]; p = V.norm(p);
   return V.add(V.add(r, V.mul(u, x)), V.mul(p, h));
 }
+// 彎曲方向去掉沿著 r→t 的分量。姿勢帶 hinge:1 時（acts4 的動作）用它決定四肢骨頭的轉向，
+// 大腿或上臂剛好跟 pole 同方向時不會整根翻轉；舊的動作不帶這個旗標，輸出不變
+function perp(r, t, pole) { const u = V.norm(V.sub(t, r)), p = V.sub(pole, V.mul(u, V.dot(pole, u))); return V.len(p) < 1e-6 ? pole : V.norm(p); }
 /* 姿勢 → G: 每根骨頭的全域旋轉 q 與全域位置 h（骨頭頭部）；回傳 {q:[], h:[], extra} */
 function solve(P) {
   const n = B.length, Gq = new Array(n), Gh = new Array(n), Lq = new Array(n).fill(null);
@@ -70,12 +73,15 @@ function solve(P) {
     // 鎖骨：elev 上提、prot 前伸
     const c = (P.cla && P.cla[S]) || {};
     let A = (P.arm && P.arm[S]) || {};
+    if (A.hq) { const h = Q.norm(A.hq); A = Object.assign({}, A, { hand: { fwd: Q.rot(h, [0, -1, 0]), palm: Q.rot(h, [0, 0, 1]) } }); }   // 手的方向用四元數給，內插時照最短的轉法
     if (A.rel) {   // 目標寫在某根骨頭的靜止座標裡（例如 spC：跟著胸口動）
       const bi = IDX[A.rel], q = Gq[bi], h0 = Gh[bi], b0 = B[bi].head; A = Object.assign({}, A);
       if (A.ik) A.ik = V.add(h0, Q.rot(q, V.sub(A.ik, b0)));
       A.pole = Q.rot(q, A.pole || [0, 0, -1]);
       if (A.hand) A.hand = { fwd: Q.rot(q, A.hand.fwd), palm: Q.rot(q, A.hand.palm) };
     }
+    if (A.q) for (const nm of ['cla', 'uarm', 'farm', 'farm2', 'hand']) { Lq[IDX[nm + S]] = Q.norm(A.q[nm]); fk(IDX[nm + S]); }   // 直接給每節的局部旋轉（兩個姿勢之間照關節角度內插）
+    else {
     // 肩胛跟著手臂動（肩肱節律）：先估手臂在軀幹座標裡的方向
     const spq = Gq[IDX.spC];
     let adir;
@@ -91,7 +97,7 @@ function solve(P) {
     if (A.ik) {
       const a = restLen('uarm' + S), b = restLen('farm' + S) + restLen('farm2' + S);
       const el = ik2(sh, A.ik, a, b, A.pole || [0, 0, -1]);
-      const pl = A.pole || [0, 0, -1];
+      const pl = P.hinge ? perp(sh, A.ik, A.pole || [0, 0, -1]) : A.pole || [0, 0, -1];
       Gu = Q.frames(restDir('uarm' + S), [0, 0, -1], V.sub(el, sh), pl);
       const fd = V.norm(V.sub(B[hI].head, B[fI].head));
       Gf = Q.frames(fd, [0, 0, -1], V.sub(A.ik, el), pl);
@@ -110,7 +116,8 @@ function solve(P) {
       // 靜止時手指朝 -y、掌心朝 +z
       const Gh_ = Q.frames([0, -1, 0], [0, 0, 1], A.hand.fwd, A.hand.palm);
       const loc = Q.mul(Q.conj(Gf), Gh_);
-      const tw = Q.twistAngle(loc, fax);
+      let tw = Q.twistAngle(loc, fax);
+      if (P.hinge) { const c = 45 * sg; while (tw > c + 180) tw -= 360; while (tw <= c - 180) tw += 360; }   // 前臂扭轉角取人做得到的那一圈，不會多轉一圈
       pron = tw; const twq = Q.axis(fax, tw); wq = Q.mul(Q.conj(twq), loc);
     } else if (A.wrist) wq = Q.mul(Q.axis([1, 0, 0], -(A.wrist[0] || 0)), Q.axis([0, 0, 1], (A.wrist[1] || 0) * sg));
     else if (!A.hand) { pron = (A.pron || 0); }
@@ -118,6 +125,7 @@ function solve(P) {
     Lq[fI] = Q.mul(Q.conj(Gu), Q.mul(Gf, Q.axis(fax, twFull * 0.5))); fk(fI);
     Lq[f2I] = Q.axis(fax, twFull * 0.5); fk(f2I);
     Lq[hI] = wq; fk(hI);
+    }
     // 手指：grip 0 張開、1 握拳
     const g = (P.grip && P.grip[S] != null) ? P.grip[S] : 0.15;
     for (const f of ['index', 'middle', 'ring', 'little']) {
@@ -138,9 +146,9 @@ function solve(P) {
     if (Lg.ik) {
       const a = restLen('thigh' + S), b = restLen('shin' + S);
       const pl = Lg.pole || [0, 0, 1];
-      const kn = ik2(hip, Lg.ik, a, b, pl);
-      Gt = Q.frames(restDir('thigh' + S), [0, 0, 1], V.sub(kn, hip), pl);
-      Gs = Q.frames(restDir('shin' + S), [0, 0, 1], V.sub(Lg.ik, kn), pl);
+      const kn = ik2(hip, Lg.ik, a, b, pl), ph = P.hinge ? perp(hip, Lg.ik, pl) : pl;
+      Gt = Q.frames(restDir('thigh' + S), [0, 0, 1], V.sub(kn, hip), ph);
+      Gs = Q.frames(restDir('shin' + S), [0, 0, 1], V.sub(Lg.ik, kn), ph);
     } else {
       const h = Lg.hip || [0, 0, 0];
       Gt = Q.mul(Gq[IDX.pelvis], Q.mul(Q.axis([0, 0, 1], (h[1] || 0) * sg), Q.mul(Q.axis([1, 0, 0], -(h[0] || 0)), Q.axis(restDir('thigh' + S), -(h[2] || 0) * sg))));

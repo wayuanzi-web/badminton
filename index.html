@@ -744,6 +744,8 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .mo3-box video { width: 100%; height: 100%; display: block; object-fit: cover; }
 .mo3 figcaption { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "b c" "b t"; align-items: center; column-gap: 10px; min-height: 44px; }
 .mo3-cr { margin: 0; font-size: calc(11px * var(--fs)); color: var(--ink-3); text-align: right; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.part-d { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--court-soft); font-size: calc(16px * var(--fs)); line-height: 1.6; }
 .mo.sm svg { height: 200px; }
 .mo .mo-floor { fill: var(--mo-floor); }
 .mo .mo-fl { stroke: var(--mo-fl); stroke-width: 1; }
@@ -4221,6 +4223,83 @@ function validateMotionEq() {
 }
 
 /* ============================================================
+   暖身和收操拆成的小動作。一個項目裡有好幾個動作，這裡一個一個列出來：
+     id  示範影片的代碼（在 MO3D 裡；還沒有影片的先只顯示文字）
+     n   名稱    d  怎麼做（內容只用動作說明裡已經有的動作）
+     lr  1：左右兩邊各做一次
+   動作庫的說明頁用它切換示範，語音帶練用它一個一個帶
+   ============================================================ */
+const PARTS = {
+  wu_joint: [
+    { id: 'mv_ankle', n: '腳踝繞圈', d: '腳尖點地，腳踝慢慢繞圈', lr: 1 },
+    { id: 'mv_knee', n: '膝蓋繞圈', d: '雙手扶膝，膝蓋一起慢慢繞圈' },
+    { id: 'mv_hip', n: '髖部繞圈', d: '抬起膝蓋，從前面往外打開再放下', lr: 1 },
+    { id: 'mv_waist', n: '腰部繞圈', d: '雙手叉腰，腰慢慢繞圈' },
+    { id: 'wu_joint', n: '手臂繞大圈', d: '手臂伸直，慢慢繞大圈' },
+    { id: 'mv_elbow', n: '手肘和手腕繞圈', d: '手肘彎著，前臂和手腕一起繞圈' }
+  ],
+  wu_dynamic: [
+    { id: 'wu_dynamic', n: '弓箭步轉體', d: '弓箭步往前，上身轉向前腳那側' },
+    { id: 'mv_leg_fb', n: '腿前後擺', d: '站穩，一腳放鬆前後擺', lr: 1 },
+    { id: 'mv_leg_lr', n: '腿左右擺', d: '面向牆站穩，一腳在身體前面左右擺', lr: 1 },
+    { id: 'mv_knee_hug', n: '抱膝走', d: '每走一步，雙手把膝蓋抱向胸口' },
+    { id: 'mv_butt_kick', n: '後踢臀', d: '小跑步，腳跟往後踢向臀部' },
+    { id: 'mv_inchworm', n: '毛毛蟲走', d: '彎腰手撐地，手往前走到平板，再把腳走回來' }
+  ],
+  wu_activate: [
+    { id: 'mv_fast_feet', n: '小碎步', d: '前腳掌著地，原地快速小碎步' },
+    { id: 'mv_shuffle', n: '側併步', d: '壓低重心往側邊併步，兩腳不要交叉' },
+    { id: 'mv_cross', n: '交叉步', d: '往側邊移動，後腳一前一後交叉' },
+    { id: 'wu_activate', n: '高抬腿', d: '手腳快速交替，膝蓋抬高' },
+    { id: 'mv_sprint', n: '短距離加速', d: '從準備姿勢往前加速跑幾步' }
+  ],
+  wu_shadow: [
+    { id: 'wu_shadow', n: '高遠球', d: '轉身側對，在最高點揮拍' },
+    { id: 'tc_smash_block', n: '殺球', d: '在身體前方最高點往下揮' },
+    { id: 'mv_drive', n: '平抽', d: '拍子舉在胸前，短而快往前揮' },
+    { id: 'mv_lift', n: '挑球', d: '跨步，拍子由下往上揮' },
+    { id: 'mv_net', n: '放網', d: '跨步，拍面朝上輕輕往前托' }
+  ],
+  cl_lower: [
+    { id: 'mv_calf', n: '小腿，膝蓋伸直', d: '後腳膝蓋伸直，腳跟踩地', lr: 1 },
+    { id: 'mv_soleus', n: '小腿，膝蓋微彎', d: '後腳膝蓋微彎，腳跟踩地', lr: 1 },
+    { id: 'mv_ham', n: '大腿後側', d: '一腳往前伸直，身體前傾', lr: 1 },
+    { id: 'mv_quad', n: '大腿前側', d: '站穩，一手把腳跟拉向臀部', lr: 1 },
+    { id: 'mv_hip_flexor', n: '髖屈肌', d: '單膝跪地，骨盆往前推', lr: 1 },
+    { id: 'mv_glute', n: '臀部', d: '仰躺，腳踝放在另一腳大腿上，抱向胸口', lr: 1 }
+  ],
+  cl_upper: [
+    { id: 'mv_chest', n: '胸', d: '前臂靠牆，身體往前轉開', lr: 1 },
+    { id: 'mv_shoulder', n: '肩膀後側', d: '手臂橫過胸前，另一手往身體壓', lr: 1 },
+    { id: 'mv_triceps', n: '上臂後側', d: '手肘舉過頭，另一手輕輕往下壓', lr: 1 },
+    { id: 'mv_wrist_up', n: '前臂，掌心朝上', d: '手臂伸直，另一手把手指往身體方向帶', lr: 1 },
+    { id: 'mv_wrist_dn', n: '前臂，掌心朝下', d: '手臂伸直，另一手把手背往身體方向帶', lr: 1 }
+  ],
+  cl_back: [
+    { id: 'mv_catcow', n: '貓牛式', d: '四足跪姿，背往上拱，再往下凹，配合呼吸' },
+    { id: 'mv_child', n: '嬰兒式', d: '臀部坐向腳跟，手往前伸，放鬆' },
+    { id: 'mv_twist', n: '仰躺扭轉', d: '仰躺，膝蓋倒向一側，肩膀貼地', lr: 1 }
+  ],
+  cl_roll: [
+    { id: 'cl_roll', n: '小腿', d: '滾筒放小腿下，前後慢慢滾', lr: 1 },
+    { id: 'mv_roll_quad', n: '大腿前側', d: '趴著，滾筒放大腿前側', lr: 1 },
+    { id: 'mv_roll_side', n: '大腿外側', d: '側躺，滾筒放大腿外側', lr: 1 },
+    { id: 'mv_roll_glute', n: '臀部', d: '坐在滾筒上，重心偏向一側', lr: 1 },
+    { id: 'mv_roll_back', n: '上背', d: '仰躺，滾筒放上背，抬起臀部前後滾' }
+  ]
+};
+const PART_IDS = Object.keys(PARTS).reduce((a, k) => a.concat(PARTS[k].map(p => p.id)), []);
+function validateParts() {
+  const e = [];
+  Object.keys(PARTS).forEach(k => {
+    if (!EX[k]) e.push('PARTS ' + k + ' 不是動作庫裡的動作');
+    PARTS[k].forEach(p => { if (!/^[a-z0-9_]+$/.test(p.id) || !p.n || !p.d) e.push('PARTS ' + k + ' 資料不完整：' + p.id); });
+  });
+  if (new Set(PART_IDS).size !== PART_IDS.length) e.push('PARTS 有重複的代碼');
+  return e;
+}
+
+/* ============================================================
    3D 動作示範影片的資料（影片在 mo3d/ 資料夾，每個動作一支 mp4、一支 webm、一張封面 jpg）
    人體：BodyParts3D, © The Database Center for Life Science, CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）
    經 Human Atlas 與 Dagno 整理（@dagno/anatomy-model 0.1.2）。本專案加上骨架、擺出每個姿勢，離線渲染成灰白肌肉圖並把出力的肌群上紅色。
@@ -4310,13 +4389,48 @@ const MO3D = {
   "t":"動作配合呼吸"},"cl_roll":{"d":3.2,"q":[[0,"滾筒放在小腿下，手撐地"],[1.6,"前後慢慢滾，痠的點停一下"]],
   "t":"每個部位 30–60 秒"},"hy_press_floor":{"d":4,"q":[[0,"躺在地上，啞鈴慢慢放下"],[2,"上臂輕碰地面"],[2.3,"往上推"],[3.3,""]],
   "t":"下 2 秒、上 1 秒"},"hy_row_table":{"d":3.9,"q":[[0,"身體一直線，胸口拉向桌緣"],[1,"夾背"],[1.4,"慢慢放下"],[3.4,""]],
-  "t":"拉 1 秒、放 2 秒"}
+  "t":"拉 1 秒、放 2 秒"},"mv_ankle":{"d":3.2,"q":[[0,"腳尖點地，腳踝慢慢繞圈"],[1.6,""]],
+  "t":"每個方向 8–10 圈"},"mv_knee":{"d":4.4,"q":[[0,"雙手扶膝，膝蓋一起慢慢繞圈"],[2.2,""]],
+  "t":"每個方向 8–10 圈"},"mv_hip":{"d":2.7,"q":[[0,"抬起膝蓋"],[0.7,"往外打開"],[1.65,"慢慢放下"],[2.4,""]],
+  "t":"每邊慢慢繞 8–10 圈"},"mv_waist":{"d":4.8,"q":[[0,"雙手叉腰，腰慢慢繞圈"],[2.4,""]],
+  "t":"每個方向 8–10 圈"},"mv_elbow":{"d":2.4,"q":[[0,"手肘彎著，前臂和手腕一起繞圈"],[1.2,""]],
+  "t":"每個方向 8–10 圈"},"mv_leg_fb":{"d":3.4,"q":[[0,"站穩，一腳放鬆前後擺"],[1.7,"上身不要跟著晃"]],
+  "t":"放鬆擺，每邊 8–10 下"},"mv_leg_lr":{"d":3.4,"q":[[0,"手扶牆站穩，一腳左右擺"],[1.7,"腿從身體前面擺過去"]],
+  "t":"放鬆擺，每邊 8–10 下"},"mv_knee_hug":{"d":3.4,"q":[[0,"走一步，抱起膝蓋"],[0.6,"雙手把膝蓋抱向胸口"],[1.05,"放下，往前踩"],[1.7,"換另一腳"],[2.3,""],[2.75,""],[3.4,""]],
+  "t":"8–10 下，每步抱一下"},"mv_butt_kick":{"d":1.2,"q":[[0,"小跑步，腳跟踢向臀部"],[0.6,""]],
+  "t":"8–10 下，節奏輕快"},"mv_inchworm":{"d":6.6,"q":[[0,"彎腰，手撐地"],[0.3,""],[1.3,"手往前走"],[2.8,"走到平板，肚子收緊"],[3.4,"把腳走回來"],[4.85,"站直"]],
+  "t":"慢慢走，膝蓋可以微彎"},"mv_fast_feet":{"d":1.067,"q":[[0,"前腳掌著地，越快越好"],[0.53,"膝蓋微彎，重心放低"]],
+  "t":"10 秒，越快越好"},"mv_shuffle":{"d":3.3,"q":[[0,"壓低重心，往側邊併步"],[1.65,"兩腳不要交叉"]],
+  "t":"10 秒，不交叉"},"mv_cross":{"d":2.9,"q":[[0,"往側邊移動，後腳一前一後交叉"],[1.45,"上身朝前，換方向"]],
+  "t":"10 秒，由慢到快"},"mv_sprint":{"d":3.1,"q":[[0,"從準備姿勢出發"],[0.4,"往前加速跑幾步"],[1.8,"慢慢停下來"]],
+  "t":"短距離，慢慢煞車"},"mv_drive":{"d":1.3,"q":[[0,"拍子舉在胸前"],[0.26,""],[0.41,"正手短而快往前揮"],[0.65,""],[0.91,""],[1.06,"反手短而快往前揮"]],
+  "t":"短揮拍、快回位"},"mv_lift":{"d":2.8,"q":[[0,"從中心出發"],[0.3,"跨步，拍子在下方"],[0.7,"由下往上揮"],[0.88,"拍子往上順勢收"],[1.2,""],[1.55,"推蹬退回"],[2,""],[2.4,""]],
+  "t":"跨步到位，由下往上揮"},"mv_net":{"d":2.8,"q":[[0,"從中心出發"],[0.3,"跨步，拍面朝上"],[0.75,"輕輕往前托"],[1.1,""],[1.55,"推蹬退回"],[2,""],[2.4,""]],
+  "t":"跨步到位，輕輕托"},"mv_calf":{"d":4.2,"q":[[0,"後腳膝蓋伸直"],[1,"腳跟踩地，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，不要彈"},"mv_soleus":{"d":4.2,"q":[[0,"後腳膝蓋微彎"],[1,"腳跟踩地，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，不要彈"},"mv_ham":{"d":4.2,"q":[[0,"一腳往前伸直，腳尖翹起"],[1,"背打直往前傾，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，不要彈"},"mv_quad":{"d":4.8,"q":[[0,"站穩，彎膝抓住腳背"],[0.8,"把腳跟拉向臀部"],[1.4,"膝蓋朝下，停 30 秒"],[3.3,"慢慢放下"],[3.8,""],[4.5,""]],
+  "t":"停 30 秒，不要彈"},"mv_hip_flexor":{"d":4.2,"q":[[0,"單膝跪地，上身挺直"],[1,"骨盆往前推，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，不要彈"},"mv_glute":{"d":4.2,"q":[[0,"仰躺，腳踝放另一腳大腿上"],[1,"抱向胸口，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，不要彈"},"mv_chest":{"d":4.2,"q":[[0,"前臂靠牆，手肘和肩膀同高"],[1,"身體往前轉開，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，不要彈"},"mv_shoulder":{"d":4.2,"q":[[0,"手臂橫過胸前"],[1,"另一手往身體壓，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，不要彈"},"mv_triceps":{"d":4.4,"q":[[0,"手肘舉過頭"],[0.55,""],[1.1,"另一手輕輕往下壓，停 30 秒"],[3,"慢慢回來"],[3.5,""],[4.05,""]],
+  "t":"停 30 秒，不要彈"},"mv_wrist_up":{"d":4.2,"q":[[0,"手臂伸直，掌心朝上"],[1,"把手指往身體帶，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，不要彈"},"mv_wrist_dn":{"d":4.2,"q":[[0,"手臂伸直，掌心朝下"],[1,"把手背往身體帶，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，不要彈"},"mv_catcow":{"d":5.4,"q":[[0,"吐氣，背往上拱"],[1.1,""],[1.8,"吸氣，背往下凹"],[3.6,""],[4.3,"配合呼吸，慢慢來"]],
+  "t":"10 下，動作配合呼吸"},"mv_child":{"d":4.2,"q":[[0,"臀部坐向腳跟"],[1,"手往前伸，放鬆，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，正常呼吸"},"mv_twist":{"d":4.2,"q":[[0,"膝蓋慢慢倒向一側"],[1,"肩膀貼地，停 30 秒"],[2.9,"慢慢回來"],[3.8,""]],
+  "t":"停 30 秒，正常呼吸"},"mv_roll_quad":{"d":3.6,"q":[[0,"趴著，滾筒放大腿前側"],[1.8,"手肘撐地，前後慢慢滾"]],
+  "t":"慢慢滾 30–60 秒"},"mv_roll_side":{"d":3.6,"q":[[0,"側躺，滾筒放大腿外側"],[1.8,"手肘撐地，前後慢慢滾"]],
+  "t":"慢慢滾 30–60 秒"},"mv_roll_glute":{"d":3.6,"q":[[0,"坐在滾筒上，重心偏向一側"],[1.8,"前後慢慢滾"]],
+  "t":"慢慢滾 30–60 秒"},"mv_roll_back":{"d":3.6,"q":[[0,"滾筒放上背，抬起臀部"],[1.8,"用腳推，前後慢慢滾"]],
+  "t":"慢慢滾 30–60 秒"}
 };
 function validateMo3d() {
   const errs = [];
   Object.keys(MO3D).forEach(id => {
     const v = MO3D[id];
-    if (typeof EX !== 'undefined' && !EX[id] && ['hy_press_floor', 'hy_row_table'].indexOf(id) < 0) errs.push('MO3D ' + id + ' 不是動作庫裡的動作');
+    if (typeof EX !== 'undefined' && !EX[id] && !(typeof PART_IDS !== 'undefined' && PART_IDS.indexOf(id) >= 0) && ['hy_press_floor', 'hy_row_table'].indexOf(id) < 0) errs.push('MO3D ' + id + ' 不是動作庫裡的動作');
     if (!(v.d > 0) || !v.q.length) errs.push('MO3D ' + id + ' 長度或提示字不對');
     v.q.forEach((q, i) => { if (!(q[0] >= 0 && q[0] <= v.d) || (i && q[0] < v.q[i - 1][0])) errs.push('MO3D ' + id + ' 提示字時間不對'); });
   });
@@ -4817,7 +4931,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-30 預錄語音版 2';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-31 小動作示範版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -5577,7 +5691,7 @@ function motionHTML(id, opt) {
 const MO3_CR = '人體：BodyParts3D © DBCLS（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>），本 App 改作成動畫';
 function mo3HTML(id, alt, v, opt) {
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const name = typeof EX !== 'undefined' && EX[id] ? EX[id].n : '', src = 'mo3d/' + alt;
+  const name = opt.name || (typeof EX !== 'undefined' && EX[id] ? EX[id].n : ''), src = 'mo3d/' + alt;
   return '<figure class="mo3' + (opt.small ? ' sm' : '') + '" data-mo3="' + alt + '" data-id="' + id + '" data-eq="' + esc(opt.eq || '') + '" data-play="' + (reduce ? '0' : '1') + '">' +
     '<div class="mo3-box"><video muted playsinline loop preload="metadata"' + (reduce ? '' : ' autoplay') + ' poster="' + src + '.jpg" aria-label="' + esc('3D 動作示範影片' + (name ? '：' + name : '')) + '">' +
     '<source src="' + src + '.mp4" type="video/mp4"><source src="' + src + '.webm" type="video/webm"></video></div>' +
@@ -8052,12 +8166,19 @@ function refreshSheetBody(d, html) {
 }
 
 /* ---------- 動作說明 ---------- */
+/* 暖身和收操的一個項目裡有好幾個小動作：示範影片下面放一排按鈕，按了換看那一個 */
+function partsHTML(x, i) {
+  const ps = PARTS[x], p = ps[i];
+  return motionHTML(p.id, { name: p.n }) +
+    '<div class="parts" role="group" aria-label="選要看的小動作">' + ps.map((q, j) => '<button type="button" class="chip" data-act="exPart" data-x="' + x + '" data-i="' + j + '" aria-pressed="' + (j === i) + '">' + esc(q.n) + '</button>').join('') + '</div>' +
+    '<p class="part-d" role="status"><b>' + esc(p.n) + '</b>　' + esc(p.d) + (p.lr ? '。左右都要做' : '') + '</p>';
+}
 function openEx(x, rx, note, specJson) {
   const e = EX[x]; if (!e) return;
   const cat = CATS.find(c => c.k === e.c);
   let body = '';
   if (rx) body += '<div class="ex-rx"><b>' + esc(rx) + '</b>' + (note ? '<span class="small">' + esc(note) + '</span>' : '') + '</div>';
-  body += motionHTML(x);
+  body += typeof PARTS !== 'undefined' && PARTS[x] ? '<div id="exMo">' + partsHTML(x, 0) + '</div>' : motionHTML(x);
   body += '<p class="ex-d">' + esc(e.d) + '</p>';
   body += '<div class="ex-sec"><h4>要點</h4><ul>' + e.cues.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   if (e.err && e.err.length) body += '<div class="ex-sec err"><h4>常見錯誤</h4><ul>' + e.err.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
@@ -8412,6 +8533,10 @@ const ACT = {
   close: el => closeSheet(el),
   settings: () => openSettings(),
   ex: el => openEx(el.getAttribute('data-x'), el.getAttribute('data-rx'), el.getAttribute('data-note'), el.getAttribute('data-spec')),
+  exPart: el => {
+    const x = el.getAttribute('data-x'), i = +el.getAttribute('data-i'), box = el.closest('#exMo'); if (!box || !PARTS[x] || !PARTS[x][i]) return;
+    box.innerHTML = partsHTML(x, i); const b = $('[data-act="exPart"][aria-pressed="true"]', box); if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
+  },
   tool: el => {
     let sp = null; try { sp = JSON.parse(el.getAttribute('data-spec')); } catch (e) { sp = null; }
     if (!sp) return;

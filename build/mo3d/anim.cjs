@@ -14,7 +14,7 @@ function at(act, sec) {
   const seq = act.seq, tot = total(act); let t = ((sec % tot) + tot) % tot, i = 0;
   while (t > seq[i][1] && i < seq.length - 1) { t -= seq[i][1]; i++; }
   const a = act.keys[seq[i][0]], b = act.keys[seq[(i + 1) % seq.length][0]];
-  const u = seq[i][1] ? Math.min(1, t / seq[i][1]) : 0, e = seq[i][3] === 'lin' ? u : ease(u);
+  const u = seq[i][1] ? Math.min(1, t / seq[i][1]) : 0, e = seq[i][3] === 'lin' ? u : seq[i][3] === 'in' ? 1 - Math.cos(Math.PI * u / 2) : seq[i][3] === 'out' ? Math.sin(Math.PI * u / 2) : ease(u);   // in、out：經過中間姿勢不停頓
   return { pose: lerp(a, b, e), seg: i, u };
 }
 function frameScene(act, sec) {
@@ -89,7 +89,7 @@ function autoCam(act, W, H) {
 }
 function sceneAt(act, sec, cam, W, H, ss) {
   const s = frameScene(act, sec);
-  return render({ G: s.G, props: s.props, cam: camAt(act, cam, sec), W, H, ss: ss || 2, hi: act.hi || {}, court: act.court, floor: act.floor, marks: act.marks });
+  return render({ G: s.G, props: s.props, cam: camAt(act, cam, sec), W, H, ss: ss || 2, hi: act.hi || {}, court: act.court, floor: act.floor, marks: typeof act.marks === 'function' ? act.marks(sec) : act.marks });
 }
 function sheet(act, n, file, W, H) {
   W = W || 320; H = H || 240; const cam = autoCam(act, W, H); const tot = total(act); const fs = require('fs');
@@ -103,8 +103,9 @@ async function video(act, base, W, H, fps) {
   W = W || 720; H = H || 540; fps = fps || 30; const cam = autoCam(act, W, H); const tot = total(act); const n = Math.round(tot * fps);
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', W + 'x' + H, '-r', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-pix_fmt', 'yuv420p', '-profile:v', 'main', '-movflags', '+faststart', base + '.mp4']);
   const w = buf => new Promise(res => { if (!ff.stdin.write(buf)) ff.stdin.once('drain', res); else res(); });
-  let poster = null;
-  for (let i = 0; i < n; i++) { const img = sceneAt(act, i / fps, cam, W, H, 2); if (i === (act.posterFrame != null ? Math.round(act.posterFrame * fps) : 0)) poster = img; await w(img); }
+  let poster = null; const done = new Map();   // 停住不動或重複的一圈：畫面一樣就不重畫
+  const key = sec => { const s = frameScene(act, sec), h = require('crypto').createHash('md5'), r = a => { for (const v of a) h.update(v.toFixed(4) + ' '); }; s.G.q.forEach(r); s.G.h.forEach(r); s.props.forEach(p => r(p.tris)); if (typeof act.marks === 'function') act.marks(sec).forEach(m => r([m.x, m.z])); return cam.track ? 'f' + sec : h.digest('hex'); };
+  for (let i = 0; i < n; i++) { const kk = key(i / fps); let img = done.get(kk); if (!img) { img = sceneAt(act, i / fps, cam, W, H, 2); done.set(kk, img); } if (i === (act.posterFrame != null ? Math.round(act.posterFrame * fps) : 0)) poster = img; await w(img); }
   ff.stdin.end(); await new Promise(res => ff.on('close', res));
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', base + '.mp4', '-c:v', 'libvpx-vp9', '-crf', '36', '-b:v', '0', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', base + '.webm']);
   require('./render.cjs').savePNG(poster, W, H, base + '_poster.png');
