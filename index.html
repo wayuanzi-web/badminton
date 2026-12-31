@@ -7351,6 +7351,7 @@ function gdUI(r) {
   st.key = key;
   $('#gdMoreRow', st.d).innerHTML = s.k === 'time' ? '<button class="btn sm ghost" type="button" data-act="gdMore">多 15 秒</button>' :
     s.k === 'count' && !s.beep && !s.words ? '<button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="0.5">數慢一點</button><span class="gd-per">每下 ' + r.per + ' 秒</span><button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="-0.5">數快一點</button>' : '';
+  if (st.row) $('#gdMoreRow', st.d).insertAdjacentHTML('beforeend', st.row(s));
   if (st.step !== r.i) {
     const x = s.g || s.x || '', how = $('#gdHow', st.d);
     if (how.getAttribute('data-x') !== x) { how.setAttribute('data-x', x); how.innerHTML = x ? motionHTML(x, { small: 1, name: s.g ? s.n.split('，第一邊')[0] : '' }) : ''; }
@@ -7529,6 +7530,7 @@ function openCoach(sid, ds, f, o) {
   st.leave = s => { if (s.last && s.key) gdTick(st, s); };
   st.end = () => gdFinish(st);
   st.ui = r => gdCoachUI(st, r);
+  st.row = s => (s.key ? '<button class="btn sm quiet" type="button" data-act="gdSkip">跳過這一項</button><button class="btn sm quiet" type="button" data-act="gdPain">會痛</button>' : '');
   st.speed = r => { const s = r.steps[r.i], x = s.pk || (s.g ? '' : s.x); if (x) { S.set.gd.per[x] = r.per; save(); } };
   st.warn = s => (s.ready && lastPain(S.day, s.x, ds) ? '上次這個動作會痛，今天放輕，不行就跳過。' : '');
   st.d = openSheet({
@@ -7574,8 +7576,8 @@ function gdRunStart(st) {
   if (p.redo) { const rec = dayRec(st.ds, st.sid); delete rec.sk; setDayRec(st.ds, st.sid, rec); save(); }
   gdPlay(st, p.steps); focusIn(st.d, '#gdPauseBtn');
 }
-/* 真的在練的時間：暫停的不算 */
-function gdClock(st, r) { const t = Date.now(); if (st.actAt) st.act += t - st.actAt; st.actAt = r && r.paused ? 0 : t; }
+/* 真的在練的時間：暫停的不算；畫面至少十幾秒會更新一次，隔更久就是手機睡著了 */
+function gdClock(st, r) { const t = Date.now(); if (st.actAt) st.act += Math.min(20000, t - st.actAt); st.actAt = r && r.paused ? 0 : t; }
 function gdTick(st, s) {
   const rec = dayRec(st.ds, st.sid);
   rec.ck[s.key] = 1; if (rec.sk) { delete rec.sk[s.key]; if (!Object.keys(rec.sk).length) delete rec.sk; }
@@ -7583,13 +7585,7 @@ function gdTick(st, s) {
   setDayRec(st.ds, st.sid, rec); st.done++; save();
 }
 function gdCoachUI(st, r) {
-  const s = r.steps[r.i], row = $('#gdMoreRow', st.d); gdClock(st, r);
-  if (!row || st.rowAt === r.i && row.querySelector('[data-act="gdSkip"]')) return;
-  st.rowAt = r.i;
-  setTimeout(() => {                                             // 等共用的那一排按鈕畫好，再把這兩個加在後面
-    if (GD !== st || !st.run || st.run.done || !row.isConnected || row.querySelector('[data-act="gdSkip"]')) return;
-    if (st.run.steps[st.run.i].key) row.insertAdjacentHTML('beforeend', '<button class="btn sm quiet" type="button" data-act="gdSkip">跳過這一項</button><button class="btn sm quiet" type="button" data-act="gdPain">會痛</button>');
-  }, 0);
+  const s = r.steps[r.i]; gdClock(st, r);
   const top = $('.gd-top', st.d), txt = s.key ? s.b + '　第 ' + s.no + ' / ' + s.of + ' 項' : '';
   if (top) top.textContent = txt; else { const g = $('#gdStage', st.d); if (g) g.insertAdjacentHTML('beforebegin', '<p class="gd-top">' + esc(txt) + '</p>'); }
 }
@@ -7601,7 +7597,7 @@ function gdSkipItem(st, pain) {
   if (pain) rec.pn = Object.assign({}, rec.pn, { [s.x]: 1 });
   setDayRec(st.ds, st.sid, rec); save(); st.skipN.push(s.item);
   let i = r.i; while (i < r.steps.length && r.steps[i].key === s.key) i++;
-  st.rowAt = -1; $('#gdAsk', st.d).innerHTML = ''; r.to(i);
+  $('#gdAsk', st.d).innerHTML = ''; r.to(i);
 }
 function gdPainAsk(st) {
   const r = st.run, s = r && r.steps[r.i]; if (!r || r.done || !s.key) return;
@@ -7637,7 +7633,7 @@ Object.assign(GD_ACT, {
   gdPainOff: () => { const st = GD; if (!st || !st.run) return; $('#gdAsk', st.d).innerHTML = ''; audioCtx(); st.run.resume(); },
   gdLog: () => { const st = GD; if (!st) return; st.go = () => openFinish(st.min); closeSheet(st.d); },
   /* 增肌課：暖身和收操用同一套帶 */
-  gdWarm: () => { const w = WO; if (w) openCoach(HY_SID, w.ds, 1, { only: [0], back: () => { if (WO === w && w.phase === 'warm') WO_ACT.woWarm(); } }); },
+  gdWarm: () => { const w = WO; if (w) openCoach(HY_SID, w.ds, 1, { only: [0], back: () => { if (WO === w && w.phase === 'warm') WO_ACT.woWarmSkip(); } }); },
   gdCool: () => { const w = WO; if (w) { const n = MENUS[HY_SID].blocks.length - 1; openCoach(HY_SID, w.ds, 1, { only: [n], back: () => toast('收操完成') }); } }
 });
 

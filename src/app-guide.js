@@ -79,6 +79,7 @@ function gdUI(r) {
   st.key = key;
   $('#gdMoreRow', st.d).innerHTML = s.k === 'time' ? '<button class="btn sm ghost" type="button" data-act="gdMore">多 15 秒</button>' :
     s.k === 'count' && !s.beep && !s.words ? '<button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="0.5">數慢一點</button><span class="gd-per">每下 ' + r.per + ' 秒</span><button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="-0.5">數快一點</button>' : '';
+  if (st.row) $('#gdMoreRow', st.d).insertAdjacentHTML('beforeend', st.row(s));
   if (st.step !== r.i) {
     const x = s.g || s.x || '', how = $('#gdHow', st.d);
     if (how.getAttribute('data-x') !== x) { how.setAttribute('data-x', x); how.innerHTML = x ? motionHTML(x, { small: 1, name: s.g ? s.n.split('，第一邊')[0] : '' }) : ''; }
