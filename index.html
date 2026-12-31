@@ -744,6 +744,8 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .mo3-box video { width: 100%; height: 100%; display: block; object-fit: cover; }
 .mo3 figcaption { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "b c" "b t"; align-items: center; column-gap: 10px; min-height: 44px; }
 .mo3-cr { margin: 0; font-size: calc(11px * var(--fs)); color: var(--ink-3); text-align: right; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.part-d { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--court-soft); font-size: calc(16px * var(--fs)); line-height: 1.6; }
 .mo.sm svg { height: 200px; }
 .mo .mo-floor { fill: var(--mo-floor); }
 .mo .mo-fl { stroke: var(--mo-fl); stroke-width: 1; }
@@ -4929,7 +4931,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-30 預錄語音版 2';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2026-12-31 小動作示範版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -5689,7 +5691,7 @@ function motionHTML(id, opt) {
 const MO3_CR = '人體：BodyParts3D © DBCLS（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY 4.0</a>），本 App 改作成動畫';
 function mo3HTML(id, alt, v, opt) {
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const name = typeof EX !== 'undefined' && EX[id] ? EX[id].n : '', src = 'mo3d/' + alt;
+  const name = opt.name || (typeof EX !== 'undefined' && EX[id] ? EX[id].n : ''), src = 'mo3d/' + alt;
   return '<figure class="mo3' + (opt.small ? ' sm' : '') + '" data-mo3="' + alt + '" data-id="' + id + '" data-eq="' + esc(opt.eq || '') + '" data-play="' + (reduce ? '0' : '1') + '">' +
     '<div class="mo3-box"><video muted playsinline loop preload="metadata"' + (reduce ? '' : ' autoplay') + ' poster="' + src + '.jpg" aria-label="' + esc('3D 動作示範影片' + (name ? '：' + name : '')) + '">' +
     '<source src="' + src + '.mp4" type="video/mp4"><source src="' + src + '.webm" type="video/webm"></video></div>' +
@@ -8164,12 +8166,19 @@ function refreshSheetBody(d, html) {
 }
 
 /* ---------- 動作說明 ---------- */
+/* 暖身和收操的一個項目裡有好幾個小動作：示範影片下面放一排按鈕，按了換看那一個 */
+function partsHTML(x, i) {
+  const ps = PARTS[x], p = ps[i];
+  return motionHTML(p.id, { name: p.n }) +
+    '<div class="parts" role="group" aria-label="選要看的小動作">' + ps.map((q, j) => '<button type="button" class="chip" data-act="exPart" data-x="' + x + '" data-i="' + j + '" aria-pressed="' + (j === i) + '">' + esc(q.n) + '</button>').join('') + '</div>' +
+    '<p class="part-d" role="status"><b>' + esc(p.n) + '</b>　' + esc(p.d) + (p.lr ? '。左右都要做' : '') + '</p>';
+}
 function openEx(x, rx, note, specJson) {
   const e = EX[x]; if (!e) return;
   const cat = CATS.find(c => c.k === e.c);
   let body = '';
   if (rx) body += '<div class="ex-rx"><b>' + esc(rx) + '</b>' + (note ? '<span class="small">' + esc(note) + '</span>' : '') + '</div>';
-  body += motionHTML(x);
+  body += typeof PARTS !== 'undefined' && PARTS[x] ? '<div id="exMo">' + partsHTML(x, 0) + '</div>' : motionHTML(x);
   body += '<p class="ex-d">' + esc(e.d) + '</p>';
   body += '<div class="ex-sec"><h4>要點</h4><ul>' + e.cues.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
   if (e.err && e.err.length) body += '<div class="ex-sec err"><h4>常見錯誤</h4><ul>' + e.err.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></div>';
@@ -8524,6 +8533,10 @@ const ACT = {
   close: el => closeSheet(el),
   settings: () => openSettings(),
   ex: el => openEx(el.getAttribute('data-x'), el.getAttribute('data-rx'), el.getAttribute('data-note'), el.getAttribute('data-spec')),
+  exPart: el => {
+    const x = el.getAttribute('data-x'), i = +el.getAttribute('data-i'), box = el.closest('#exMo'); if (!box || !PARTS[x] || !PARTS[x][i]) return;
+    box.innerHTML = partsHTML(x, i); const b = $('[data-act="exPart"][aria-pressed="true"]', box); if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* 忽略 */ }
+  },
   tool: el => {
     let sp = null; try { sp = JSON.parse(el.getAttribute('data-spec')); } catch (e) { sp = null; }
     if (!sp) return;

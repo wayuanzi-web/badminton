@@ -186,7 +186,7 @@ self.addEventListener('install', e => {
 
 /* 3D 示範影片和封面：看過就存起來，下次和離線都從這裡播（不跟著版本清掉）。
    影片播放會送分段請求（Range），從快取回應時要自己切出那一段，iPhone 才播得出來 */
-const MEDIA = 'badminton-media-v6', MEDIA_MAX = 220;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
+const MEDIA = 'badminton-media-v6', MEDIA_MAX = 260;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
 const isMedia = f => /^mo3d\\/[a-z0-9_]+\\.(mp4|webm|jpg)$/.test(f);
 /* 預錄語音：下載過就留著，換一套聲音（資料夾改名）時才清掉舊的 */
 const VOICE = 'badminton-voice-${VOICE_VER}';

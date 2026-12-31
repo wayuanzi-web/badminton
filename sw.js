@@ -1,6 +1,6 @@
 /* 羽球訓練手冊：離線快取 */
 const PREFIX = 'badminton-handbook-';
-const CACHE = PREFIX + '49c51ad5e3bc';
+const CACHE = PREFIX + '8a0eefd2c344';
 const SHELL = './';
 const FILES = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const PAGES = ["about.html","legal.html","learn/","learn/style.css","learn/rules.html","learn/court.html","learn/grip.html","learn/strokes.html","learn/footwork.html","learn/singles.html","learn/doubles.html","learn/gear.html","learn/injury.html","learn/training.html","learn/hyper.html","learn/safety.html","learn/matchday.html","learn/find.html","learn/manners.html","learn/terms.html"];      // 有就存，缺一頁不影響 App 安裝
@@ -25,7 +25,7 @@ self.addEventListener('install', e => {
 
 /* 3D 示範影片和封面：看過就存起來，下次和離線都從這裡播（不跟著版本清掉）。
    影片播放會送分段請求（Range），從快取回應時要自己切出那一段，iPhone 才播得出來 */
-const MEDIA = 'badminton-media-v6', MEDIA_MAX = 220;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
+const MEDIA = 'badminton-media-v6', MEDIA_MAX = 260;   // 影片重新產生時改版號，舊的那一份在 activate 時清掉
 const isMedia = f => /^mo3d\/[a-z0-9_]+\.(mp4|webm|jpg)$/.test(f);
 /* 預錄語音：下載過就留著，換一套聲音（資料夾改名）時才清掉舊的 */
 const VOICE = 'badminton-voice-bz1';
