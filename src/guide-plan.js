@@ -196,7 +196,7 @@ function guideAllTexts(want) {
       const s = G[id]; if (!want(s, id)) return;
       for (let lv = 0; lv < 3; lv++) [1, 1.1, 1.2, 0.6].forEach(f => {
         const only = s.kind === 'lift' ? s.blocks.map((b, i) => (/暖身|收操/.test(b.t) ? i : -1)).filter(i => i >= 0) : null;
-        add(guideSteps(s, lv, f, { only })); add(guideSteps(s, lv, f, { only, skip: { '0-0': 1 } }));
+        add(guideSteps(s, lv, f, { only, rnd: () => 0 })); add(guideSteps(s, lv, f, { only, rnd: () => 0, skip: { '0-0': 1 } }));     // 順序要固定，分開錄才不會漏
       });
     }));
   }));

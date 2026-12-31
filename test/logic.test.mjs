@@ -645,6 +645,7 @@ t('語音帶練：38 份課表、三種程度、四種負荷都排得出來，�
   const A = vm.runInContext('({ GuideRun, guideSteps, guideMinutes, guideTexts, gdSents, voiceTexts, gdTotal, GP_SET, SESS, MENUS, EX, MO3D, itemsOf, rxText, cleanDays, cleanGd, lastPain, gpSay })', ctx);
   const all = Object.assign({}, A.SESS, A.MENUS); assert.equal(Object.keys(all).length, 38);
   const rec = new Set(A.voiceTexts()); let runs = 0;
+  assert.deepEqual([...A.voiceTexts()], [...A.voiceTexts()], '錄音清單每次都要一樣，不然分開錄會漏');
   for (const [short, tap] of [[true, false], [false, false], [true, true]]) {
     A.GP_SET.short = short; A.GP_SET.tap = tap;
     for (const id of Object.keys(all)) for (let lv = 0; lv < 3; lv++) for (const f of [1, 1.1, 1.2, 0.6]) {

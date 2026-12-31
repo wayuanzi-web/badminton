@@ -10,6 +10,7 @@ units = [{'text': x['text'], 'ids': [x['id']]} for x in todo['lines']]
 nums = sorted(todo['nums'], key=lambda x: x['n'])
 for i in range(0, len(nums), 10):
     g = nums[i:i + 10]; units.append({'text': '，'.join(x['text'] for x in g) + '。', 'ids': [x['id'] for x in g], 'nums': [x['text'] for x in g]})
+# 每一份各自排一次順序，所以順序一定要固定
 # 重錄的句子（聽寫報告裡已經有）：換一批亂數、多試幾次，也跟上次的比，沒有更像就說出來
 rep = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'report.json')
 old = {r['text']: r for r in json.load(open(rep, encoding='utf-8'))} if os.path.exists(rep) else {}
