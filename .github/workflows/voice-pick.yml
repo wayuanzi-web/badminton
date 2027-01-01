@@ -1,9 +1,6 @@
 # 挑聲音：同一個語音模型（BreezyVoice），換台灣人的參考錄音（Common Voice，CC0），每種聲音錄同樣幾句
 name: 挑聲音
-on:
-  push:
-    branches: [pick-voice]
-    paths: ['build/pick/**', '.github/workflows/voice-pick.yml']
+on: workflow_dispatch      # 已經錄完；要再挑一次才手動跑
 permissions:
   contents: read
 concurrency: { group: voice-pick, cancel-in-progress: true }
