@@ -39,6 +39,7 @@ for n, text in enumerate(LINES):
         if best[3] >= .97 and k >= 2: break
     v, w, h, a, t, sec, li = best
     loud = np.sqrt(np.mean(np.concatenate([w[p:q] for p, q in librosa.effects.split(w, top_db=30)]) ** 2)); w = w * min(10 ** (-17 / 20) / loud, .89 / np.abs(w).max())
+    # 最後放上試聽頁前，還要用 ffmpeg 把每個檔調到一樣大聲（-17 LUFS），不然大聲的會比較吃香
     w = np.pad(librosa.effects.trim(w, top_db=45)[0], (700, 1800)); f = '%s/%s-%d' % (out, R['name'], n + 1); soundfile.write(f + '.wav', w, SR)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f + '.wav', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1', f + '.mp3'], check=True); os.remove(f + '.wav')
     rep.append(dict(n=n + 1, text=text, heard=h, alike=a, tw=t, lively=li, sec=round(sec, 2), pitch=round(pitch(librosa.resample(w, orig_sr=SR, target_sr=16000)))))

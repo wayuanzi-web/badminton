@@ -43,7 +43,8 @@
         "sec": 4.39,
         "pitch": 217
       }
-    ]
+    ],
+    "src": []
   },
   {
     "name": "f6",
@@ -51,23 +52,19 @@
     "src": [
       {
         "file": "data/test-00000-of-00001.parquet",
-        "sentence_id": "cf1cf0f03bc1433472f019756412870be52ac8254404769fa20aefef41f2a20a",
-        "sentence": "ＡＩＴ是很敏感的建築物"
+        "sentence_id": "cf1cf0f03bc1433472f019756412870be52ac8254404769fa20aefef41f2a20a"
       },
       {
         "file": "data/test-00000-of-00001.parquet",
-        "sentence_id": "fddcc381c6fb58677a6dd43bef6f6520593f0556229ff283bf507d6c5df578e8",
-        "sentence": "拿掉一些重複的資料檢查"
+        "sentence_id": "fddcc381c6fb58677a6dd43bef6f6520593f0556229ff283bf507d6c5df578e8"
       },
       {
         "file": "data/test-00000-of-00001.parquet",
-        "sentence_id": "304135637c396f8b335bbe02e6ac48a3ec2aa185c433b15f20d3bbf53dc1384d",
-        "sentence": "聽起來簡直像在安慰自己"
+        "sentence_id": "304135637c396f8b335bbe02e6ac48a3ec2aa185c433b15f20d3bbf53dc1384d"
       },
       {
         "file": "data/test-00000-of-00001.parquet",
-        "sentence_id": "a4e9070d868d8bb89cc47c68a7557c4879d469cf80c50a047feb57f36b490a85",
-        "sentence": "在市場裡面"
+        "sentence_id": "a4e9070d868d8bb89cc47c68a7557c4879d469cf80c50a047feb57f36b490a85"
       }
     ],
     "accent": 0.982,
@@ -153,28 +150,23 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "5817672cdd06c782b8f1491155ee067d7465828ca5b636905b544c62425ea001",
-        "sentence": "終於熬到十點"
+        "sentence_id": "5817672cdd06c782b8f1491155ee067d7465828ca5b636905b544c62425ea001"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "7fb07f169143f733d1c40e09480073935e70c4354eb384d19d793d8f377ae1fd",
-        "sentence": "沒一個有聽過的"
+        "sentence_id": "7fb07f169143f733d1c40e09480073935e70c4354eb384d19d793d8f377ae1fd"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "be48f4566fb9f6378193a611d1f1b220ac6fb196537366f8d161f676cf485a10",
-        "sentence": "相信開放政府"
+        "sentence_id": "be48f4566fb9f6378193a611d1f1b220ac6fb196537366f8d161f676cf485a10"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "43330150ee7780ab45627f44b8ac0f6baf4a543bc22c5294b66f918d19bdb614",
-        "sentence": "準備這些東西做什麼"
+        "sentence_id": "43330150ee7780ab45627f44b8ac0f6baf4a543bc22c5294b66f918d19bdb614"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "8d4a3bb02b7c39662a911aaa5ce8bc70a38bb28ac904c662f9a0faed697a14b2",
-        "sentence": "原來可以預約呀"
+        "sentence_id": "8d4a3bb02b7c39662a911aaa5ce8bc70a38bb28ac904c662f9a0faed697a14b2"
       }
     ],
     "accent": 0.911,
@@ -222,23 +214,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "e299fd5cffdfa2cc7b6b444761a7fbd09d98f40f41ff5800858562124940eed1",
-        "sentence": "我今天到了一間百年歷史的國際化工公司"
+        "sentence_id": "e299fd5cffdfa2cc7b6b444761a7fbd09d98f40f41ff5800858562124940eed1"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "f3d14f3f3ff20ae0f1597eec7b5cd12614b961b9ecaa10582cecbdf505eda098",
-        "sentence": "趕快轉貼告知大家吧！"
+        "sentence_id": "f3d14f3f3ff20ae0f1597eec7b5cd12614b961b9ecaa10582cecbdf505eda098"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "96cc538519c3d803ca812e30e9cb5161ec4e403c57625f03ecc704b99f0db98a",
-        "sentence": "每個人都可以自己印一件"
+        "sentence_id": "96cc538519c3d803ca812e30e9cb5161ec4e403c57625f03ecc704b99f0db98a"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "bcf1425e48a257d72d0da040f538722b43f343a05c3f793482eade6a2f5cb032",
-        "sentence": "現在依照衛星廣播電視法"
+        "sentence_id": "bcf1425e48a257d72d0da040f538722b43f343a05c3f793482eade6a2f5cb032"
       }
     ],
     "accent": 0.852,
@@ -296,28 +284,23 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "5817672cdd06c782b8f1491155ee067d7465828ca5b636905b544c62425ea001",
-        "sentence": "終於熬到十點"
+        "sentence_id": "5817672cdd06c782b8f1491155ee067d7465828ca5b636905b544c62425ea001"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "7fb07f169143f733d1c40e09480073935e70c4354eb384d19d793d8f377ae1fd",
-        "sentence": "沒一個有聽過的"
+        "sentence_id": "7fb07f169143f733d1c40e09480073935e70c4354eb384d19d793d8f377ae1fd"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "be48f4566fb9f6378193a611d1f1b220ac6fb196537366f8d161f676cf485a10",
-        "sentence": "相信開放政府"
+        "sentence_id": "be48f4566fb9f6378193a611d1f1b220ac6fb196537366f8d161f676cf485a10"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "43330150ee7780ab45627f44b8ac0f6baf4a543bc22c5294b66f918d19bdb614",
-        "sentence": "準備這些東西做什麼"
+        "sentence_id": "43330150ee7780ab45627f44b8ac0f6baf4a543bc22c5294b66f918d19bdb614"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "8d4a3bb02b7c39662a911aaa5ce8bc70a38bb28ac904c662f9a0faed697a14b2",
-        "sentence": "原來可以預約呀"
+        "sentence_id": "8d4a3bb02b7c39662a911aaa5ce8bc70a38bb28ac904c662f9a0faed697a14b2"
       }
     ],
     "accent": 0.911,
@@ -375,23 +358,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "98a9c4180bf3b5160f33d1ad38cbce01c48e8f1eff323aadbc8642a21202a202",
-        "sentence": "要坐在右側才可以看海"
+        "sentence_id": "98a9c4180bf3b5160f33d1ad38cbce01c48e8f1eff323aadbc8642a21202a202"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "c4fac8c9a8b18888531e37683acffe966a5d123f8c4bc723fb0c81a9070b36d8",
-        "sentence": "都賭些小錢"
+        "sentence_id": "c4fac8c9a8b18888531e37683acffe966a5d123f8c4bc723fb0c81a9070b36d8"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "db3c1b25d186c47a934d9b47b2d8ed5542acda346a0bc67f61ba75eb1945058e",
-        "sentence": "喝久了小七的咖啡"
+        "sentence_id": "db3c1b25d186c47a934d9b47b2d8ed5542acda346a0bc67f61ba75eb1945058e"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "35ce9d782fd9399aceb5d98017cf438f98d4fc077337f6be294145bc522f0025",
-        "sentence": "在田裡也需幫忙"
+        "sentence_id": "35ce9d782fd9399aceb5d98017cf438f98d4fc077337f6be294145bc522f0025"
       }
     ],
     "accent": 0.92,
@@ -467,23 +446,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "1c5b2ed1c0ae370084e57edf4f371c0d492061294a1adfb1d88f14e8e9d6e370",
-        "sentence": "聽到了有點罪惡感"
+        "sentence_id": "1c5b2ed1c0ae370084e57edf4f371c0d492061294a1adfb1d88f14e8e9d6e370"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "103d0483b1fe1b9ca56acb8490144aabb3d5cfaf17b2474365c79f8fae786945",
-        "sentence": "這也是我們臺灣人的真情"
+        "sentence_id": "103d0483b1fe1b9ca56acb8490144aabb3d5cfaf17b2474365c79f8fae786945"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "ca9271d63826b4e27f54496b7c115cd636c09e13c9d76b29c340aa1e9ce63597",
-        "sentence": "太陽斜傾"
+        "sentence_id": "ca9271d63826b4e27f54496b7c115cd636c09e13c9d76b29c340aa1e9ce63597"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "d86a1411e4478f599879df004f142c04b9d4a3adb5d22ac7fb65cf8f19404329",
-        "sentence": "一定要想個辦法"
+        "sentence_id": "d86a1411e4478f599879df004f142c04b9d4a3adb5d22ac7fb65cf8f19404329"
       }
     ],
     "accent": 0.976,
@@ -541,23 +516,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "1c5b2ed1c0ae370084e57edf4f371c0d492061294a1adfb1d88f14e8e9d6e370",
-        "sentence": "聽到了有點罪惡感"
+        "sentence_id": "1c5b2ed1c0ae370084e57edf4f371c0d492061294a1adfb1d88f14e8e9d6e370"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "103d0483b1fe1b9ca56acb8490144aabb3d5cfaf17b2474365c79f8fae786945",
-        "sentence": "這也是我們臺灣人的真情"
+        "sentence_id": "103d0483b1fe1b9ca56acb8490144aabb3d5cfaf17b2474365c79f8fae786945"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "ca9271d63826b4e27f54496b7c115cd636c09e13c9d76b29c340aa1e9ce63597",
-        "sentence": "太陽斜傾"
+        "sentence_id": "ca9271d63826b4e27f54496b7c115cd636c09e13c9d76b29c340aa1e9ce63597"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "d86a1411e4478f599879df004f142c04b9d4a3adb5d22ac7fb65cf8f19404329",
-        "sentence": "一定要想個辦法"
+        "sentence_id": "d86a1411e4478f599879df004f142c04b9d4a3adb5d22ac7fb65cf8f19404329"
       }
     ],
     "accent": 0.976,
@@ -605,23 +576,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "98a9c4180bf3b5160f33d1ad38cbce01c48e8f1eff323aadbc8642a21202a202",
-        "sentence": "要坐在右側才可以看海"
+        "sentence_id": "98a9c4180bf3b5160f33d1ad38cbce01c48e8f1eff323aadbc8642a21202a202"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "c4fac8c9a8b18888531e37683acffe966a5d123f8c4bc723fb0c81a9070b36d8",
-        "sentence": "都賭些小錢"
+        "sentence_id": "c4fac8c9a8b18888531e37683acffe966a5d123f8c4bc723fb0c81a9070b36d8"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "db3c1b25d186c47a934d9b47b2d8ed5542acda346a0bc67f61ba75eb1945058e",
-        "sentence": "喝久了小七的咖啡"
+        "sentence_id": "db3c1b25d186c47a934d9b47b2d8ed5542acda346a0bc67f61ba75eb1945058e"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "35ce9d782fd9399aceb5d98017cf438f98d4fc077337f6be294145bc522f0025",
-        "sentence": "在田裡也需幫忙"
+        "sentence_id": "35ce9d782fd9399aceb5d98017cf438f98d4fc077337f6be294145bc522f0025"
       }
     ],
     "accent": 0.92,
@@ -679,18 +646,15 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "4aaefbbede2cd24949da52b7a55f76d195b8b5ef1753f5072679ab36317883a8",
-        "sentence": "自我兩個月前申請好電子發票載具後"
+        "sentence_id": "4aaefbbede2cd24949da52b7a55f76d195b8b5ef1753f5072679ab36317883a8"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "1a5ff2f5ca6406186bd4ad05ebd957754afc5cce13f5d12c783f2544cd453ade",
-        "sentence": "那就是你的元神宮"
+        "sentence_id": "1a5ff2f5ca6406186bd4ad05ebd957754afc5cce13f5d12c783f2544cd453ade"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "486698078d1c88dba817f8b0a237609befee8a214ba4ee1bcdbadcaf68b34db5",
-        "sentence": "與惡的距離"
+        "sentence_id": "486698078d1c88dba817f8b0a237609befee8a214ba4ee1bcdbadcaf68b34db5"
       }
     ],
     "accent": 0.961,
@@ -748,23 +712,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "ac0a21c5691f03f2ef9c48558847f6cdd72b50dc58ce35690720e6542fb9675d",
-        "sentence": "開口比較寬"
+        "sentence_id": "ac0a21c5691f03f2ef9c48558847f6cdd72b50dc58ce35690720e6542fb9675d"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "8fbdc767f3ca41032d462be338ba06df5e8ea6e3c4041e0a48f95efed6a5bc20",
-        "sentence": "肯定骨折或需要開刀"
+        "sentence_id": "8fbdc767f3ca41032d462be338ba06df5e8ea6e3c4041e0a48f95efed6a5bc20"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "34ceaecc5c5c55d01a3fa328e1dd1bf72919fe4567f700563f5aea02d72ef4f0",
-        "sentence": "用來蒐集意見"
+        "sentence_id": "34ceaecc5c5c55d01a3fa328e1dd1bf72919fe4567f700563f5aea02d72ef4f0"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "89d74b9b5969ff2e512a5bc916aec410ffe89cbb6c4080b771028c03ae6f2188",
-        "sentence": "終於不再追尋的我"
+        "sentence_id": "89d74b9b5969ff2e512a5bc916aec410ffe89cbb6c4080b771028c03ae6f2188"
       }
     ],
     "accent": 0.924,
@@ -812,23 +772,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "ac0a21c5691f03f2ef9c48558847f6cdd72b50dc58ce35690720e6542fb9675d",
-        "sentence": "開口比較寬"
+        "sentence_id": "ac0a21c5691f03f2ef9c48558847f6cdd72b50dc58ce35690720e6542fb9675d"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "8fbdc767f3ca41032d462be338ba06df5e8ea6e3c4041e0a48f95efed6a5bc20",
-        "sentence": "肯定骨折或需要開刀"
+        "sentence_id": "8fbdc767f3ca41032d462be338ba06df5e8ea6e3c4041e0a48f95efed6a5bc20"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "34ceaecc5c5c55d01a3fa328e1dd1bf72919fe4567f700563f5aea02d72ef4f0",
-        "sentence": "用來蒐集意見"
+        "sentence_id": "34ceaecc5c5c55d01a3fa328e1dd1bf72919fe4567f700563f5aea02d72ef4f0"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "89d74b9b5969ff2e512a5bc916aec410ffe89cbb6c4080b771028c03ae6f2188",
-        "sentence": "終於不再追尋的我"
+        "sentence_id": "89d74b9b5969ff2e512a5bc916aec410ffe89cbb6c4080b771028c03ae6f2188"
       }
     ],
     "accent": 0.924,
@@ -886,18 +842,15 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "4aaefbbede2cd24949da52b7a55f76d195b8b5ef1753f5072679ab36317883a8",
-        "sentence": "自我兩個月前申請好電子發票載具後"
+        "sentence_id": "4aaefbbede2cd24949da52b7a55f76d195b8b5ef1753f5072679ab36317883a8"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "1a5ff2f5ca6406186bd4ad05ebd957754afc5cce13f5d12c783f2544cd453ade",
-        "sentence": "那就是你的元神宮"
+        "sentence_id": "1a5ff2f5ca6406186bd4ad05ebd957754afc5cce13f5d12c783f2544cd453ade"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "486698078d1c88dba817f8b0a237609befee8a214ba4ee1bcdbadcaf68b34db5",
-        "sentence": "與惡的距離"
+        "sentence_id": "486698078d1c88dba817f8b0a237609befee8a214ba4ee1bcdbadcaf68b34db5"
       }
     ],
     "accent": 0.961,
@@ -945,23 +898,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "ca44a85dc1f217c8fb181b019213f52f58c6bc3da2296c3cc0d6dba8fd0eeeda",
-        "sentence": "作為正義最後一道防線"
+        "sentence_id": "ca44a85dc1f217c8fb181b019213f52f58c6bc3da2296c3cc0d6dba8fd0eeeda"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "4193839a2103de5e5ac071b175e79e0df3199e117a456ee287fdc1e6ed567e92",
-        "sentence": "立刻幫所有的年輕人加薪"
+        "sentence_id": "4193839a2103de5e5ac071b175e79e0df3199e117a456ee287fdc1e6ed567e92"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "b42a3e602e4443684a76d21c93eff7c2d4a27cbbc3b63110ad481dd4d3940fd2",
-        "sentence": "另外在長期照顧的議題上"
+        "sentence_id": "b42a3e602e4443684a76d21c93eff7c2d4a27cbbc3b63110ad481dd4d3940fd2"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "cf01bedb8cf1fa05ff80d8b3c7fb24ae6b17e6e0fcbd32706e1901c0bd0a046e",
-        "sentence": "新政府會立刻展開行動"
+        "sentence_id": "cf01bedb8cf1fa05ff80d8b3c7fb24ae6b17e6e0fcbd32706e1901c0bd0a046e"
       }
     ],
     "accent": 0.981,
@@ -1009,23 +958,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "ca44a85dc1f217c8fb181b019213f52f58c6bc3da2296c3cc0d6dba8fd0eeeda",
-        "sentence": "作為正義最後一道防線"
+        "sentence_id": "ca44a85dc1f217c8fb181b019213f52f58c6bc3da2296c3cc0d6dba8fd0eeeda"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "4193839a2103de5e5ac071b175e79e0df3199e117a456ee287fdc1e6ed567e92",
-        "sentence": "立刻幫所有的年輕人加薪"
+        "sentence_id": "4193839a2103de5e5ac071b175e79e0df3199e117a456ee287fdc1e6ed567e92"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "b42a3e602e4443684a76d21c93eff7c2d4a27cbbc3b63110ad481dd4d3940fd2",
-        "sentence": "另外在長期照顧的議題上"
+        "sentence_id": "b42a3e602e4443684a76d21c93eff7c2d4a27cbbc3b63110ad481dd4d3940fd2"
       },
       {
         "file": "data/validated_without_test-00000-of-00003.parquet",
-        "sentence_id": "cf01bedb8cf1fa05ff80d8b3c7fb24ae6b17e6e0fcbd32706e1901c0bd0a046e",
-        "sentence": "新政府會立刻展開行動"
+        "sentence_id": "cf01bedb8cf1fa05ff80d8b3c7fb24ae6b17e6e0fcbd32706e1901c0bd0a046e"
       }
     ],
     "accent": 0.981,
@@ -1111,7 +1056,8 @@
         "sec": 4.75,
         "pitch": 232
       }
-    ]
+    ],
+    "src": []
   },
   {
     "name": "f6",
@@ -1119,23 +1065,19 @@
     "src": [
       {
         "file": "data/test-00000-of-00001.parquet",
-        "sentence_id": "cf1cf0f03bc1433472f019756412870be52ac8254404769fa20aefef41f2a20a",
-        "sentence": "ＡＩＴ是很敏感的建築物"
+        "sentence_id": "cf1cf0f03bc1433472f019756412870be52ac8254404769fa20aefef41f2a20a"
       },
       {
         "file": "data/test-00000-of-00001.parquet",
-        "sentence_id": "fddcc381c6fb58677a6dd43bef6f6520593f0556229ff283bf507d6c5df578e8",
-        "sentence": "拿掉一些重複的資料檢查"
+        "sentence_id": "fddcc381c6fb58677a6dd43bef6f6520593f0556229ff283bf507d6c5df578e8"
       },
       {
         "file": "data/test-00000-of-00001.parquet",
-        "sentence_id": "304135637c396f8b335bbe02e6ac48a3ec2aa185c433b15f20d3bbf53dc1384d",
-        "sentence": "聽起來簡直像在安慰自己"
+        "sentence_id": "304135637c396f8b335bbe02e6ac48a3ec2aa185c433b15f20d3bbf53dc1384d"
       },
       {
         "file": "data/test-00000-of-00001.parquet",
-        "sentence_id": "a4e9070d868d8bb89cc47c68a7557c4879d469cf80c50a047feb57f36b490a85",
-        "sentence": "在市場裡面"
+        "sentence_id": "a4e9070d868d8bb89cc47c68a7557c4879d469cf80c50a047feb57f36b490a85"
       }
     ],
     "accent": 0.982,
@@ -1183,23 +1125,19 @@
     "src": [
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "e299fd5cffdfa2cc7b6b444761a7fbd09d98f40f41ff5800858562124940eed1",
-        "sentence": "我今天到了一間百年歷史的國際化工公司"
+        "sentence_id": "e299fd5cffdfa2cc7b6b444761a7fbd09d98f40f41ff5800858562124940eed1"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "f3d14f3f3ff20ae0f1597eec7b5cd12614b961b9ecaa10582cecbdf505eda098",
-        "sentence": "趕快轉貼告知大家吧！"
+        "sentence_id": "f3d14f3f3ff20ae0f1597eec7b5cd12614b961b9ecaa10582cecbdf505eda098"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "96cc538519c3d803ca812e30e9cb5161ec4e403c57625f03ecc704b99f0db98a",
-        "sentence": "每個人都可以自己印一件"
+        "sentence_id": "96cc538519c3d803ca812e30e9cb5161ec4e403c57625f03ecc704b99f0db98a"
       },
       {
         "file": "data/validated_without_test-00001-of-00003.parquet",
-        "sentence_id": "bcf1425e48a257d72d0da040f538722b43f343a05c3f793482eade6a2f5cb032",
-        "sentence": "現在依照衛星廣播電視法"
+        "sentence_id": "bcf1425e48a257d72d0da040f538722b43f343a05c3f793482eade6a2f5cb032"
       }
     ],
     "accent": 0.852,
