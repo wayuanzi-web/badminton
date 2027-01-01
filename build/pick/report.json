@@ -1,0 +1,1182 @@
+[
+  {
+    "name": "old",
+    "text": "在密碼學中，加密是將明文資訊改變為難以讀取的密文內容，使之不可讀的方法。只有擁有解密方法的對象，經由解密過程，才能將密文還原為正常可讀的內容。",
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "深蹲第二組準備開始。",
+        "alike": 1,
+        "tw": 0.802,
+        "lively": 3.46,
+        "sec": 3.96,
+        "pitch": 245
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.331,
+        "lively": 2.6,
+        "sec": 5.83,
+        "pitch": 238
+      },
+      {
+        "n": 5,
+        "text": "來，下一個動作是深蹲，總共做兩組，每組十下，膝蓋對準腳尖，不要往內夾。",
+        "heard": "來 下一個動作是深蹲 總共做兩組 每組十下 膝蓋對準腳尖 不要往內夾。",
+        "alike": 1,
+        "tw": 0.438,
+        "lively": 2.38,
+        "sec": 10.04,
+        "pitch": 205
+      },
+      {
+        "n": 7,
+        "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+        "heard": "今天的訓練全部完成,辛苦了,記得喝水。",
+        "alike": 1,
+        "tw": 0.616,
+        "lively": 3.01,
+        "sec": 4.39,
+        "pitch": 217
+      }
+    ],
+    "src": []
+  },
+  {
+    "name": "f6",
+    "text": "ＡＩＴ是很敏感的建築物。拿掉一些重複的資料檢查。聽起來簡直像在安慰自己。在市場裡面。",
+    "src": [
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sentence_id": "cf1cf0f03bc1433472f019756412870be52ac8254404769fa20aefef41f2a20a"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sentence_id": "fddcc381c6fb58677a6dd43bef6f6520593f0556229ff283bf507d6c5df578e8"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sentence_id": "304135637c396f8b335bbe02e6ac48a3ec2aa185c433b15f20d3bbf53dc1384d"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sentence_id": "a4e9070d868d8bb89cc47c68a7557c4879d469cf80c50a047feb57f36b490a85"
+      }
+    ],
+    "accent": 0.982,
+    "snr": 57,
+    "sec": 8.3,
+    "pitch": 239,
+    "rate": 4.19,
+    "lively": 3.02,
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "深蹲第二組,準備開始!",
+        "alike": 1,
+        "tw": 0.863,
+        "lively": 2.67,
+        "sec": 3.22,
+        "pitch": 257
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.674,
+        "lively": 3.69,
+        "sec": 4.6,
+        "pitch": 231
+      },
+      {
+        "n": 5,
+        "text": "來，下一個動作是深蹲，總共做兩組，每組十下，膝蓋對準腳尖，不要往內夾。",
+        "heard": "來 下一個動作是深蹲 總共做兩組每組時下 膝蓋對準角肩不要往內夾",
+        "alike": 1,
+        "tw": 0.528,
+        "lively": 3.11,
+        "sec": 8.77,
+        "pitch": 237
+      },
+      {
+        "n": 7,
+        "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+        "heard": "今天的訓練全部完成。辛苦了!記得喝水。",
+        "alike": 1,
+        "tw": 0.745,
+        "lively": 3.48,
+        "sec": 6.28,
+        "pitch": 283
+      }
+    ]
+  },
+  {
+    "name": "x1",
+    "text": "过去的辖区包含现在的宇土市部份地区与宇城市的部分地区。",
+    "src": [],
+    "accent": 0.002,
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒,全教掌踩地,教根步離地。",
+        "alike": 1,
+        "tw": 0.036,
+        "lively": 2.18,
+        "sec": 4.48,
+        "pitch": 115
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好 休息30秒 等一下蹲的時候 記得整個腳掌都踩在地上 腳跟不要離開地面了",
+        "alike": 0.97,
+        "tw": 0.001,
+        "lively": 2.13,
+        "sec": 9.21,
+        "pitch": 118
+      }
+    ]
+  },
+  {
+    "name": "f1",
+    "text": "終於熬到十點。沒一個有聽過的。相信開放政府。準備這些東西做什麼。原來可以預約呀。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "5817672cdd06c782b8f1491155ee067d7465828ca5b636905b544c62425ea001"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "7fb07f169143f733d1c40e09480073935e70c4354eb384d19d793d8f377ae1fd"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "be48f4566fb9f6378193a611d1f1b220ac6fb196537366f8d161f676cf485a10"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "43330150ee7780ab45627f44b8ac0f6baf4a543bc22c5294b66f918d19bdb614"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "8d4a3bb02b7c39662a911aaa5ce8bc70a38bb28ac904c662f9a0faed697a14b2"
+      }
+    ],
+    "accent": 0.911,
+    "snr": 77.2,
+    "sec": 10.2,
+    "pitch": 274,
+    "rate": 3.42,
+    "lively": 3.41,
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒,全腳張採地,腳跟不離地。",
+        "alike": 1,
+        "tw": 0.482,
+        "lively": 4.05,
+        "sec": 5.8,
+        "pitch": 243
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好,休息30秒,等一下蹲的時候。記得整個腳掌都踩在地上,腳跟不要離開地面哦。",
+        "alike": 1,
+        "tw": 0.33,
+        "lively": 3.52,
+        "sec": 11.64,
+        "pitch": 254
+      },
+      {
+        "n": 6,
+        "text": "很好，再撐一下，剩最後五秒。",
+        "heard": "很好再撐一下,剩最後5秒。",
+        "alike": 1,
+        "tw": 0.35,
+        "lively": 3.55,
+        "sec": 3.54,
+        "pitch": 284
+      }
+    ]
+  },
+  {
+    "name": "f8",
+    "text": "我今天到了一間百年歷史的國際化工公司。趕快轉貼告知大家吧。每個人都可以自己印一件。現在依照衛星廣播電視法。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "e299fd5cffdfa2cc7b6b444761a7fbd09d98f40f41ff5800858562124940eed1"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "f3d14f3f3ff20ae0f1597eec7b5cd12614b961b9ecaa10582cecbdf505eda098"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "96cc538519c3d803ca812e30e9cb5161ec4e403c57625f03ecc704b99f0db98a"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "bcf1425e48a257d72d0da040f538722b43f343a05c3f793482eade6a2f5cb032"
+      }
+    ],
+    "accent": 0.852,
+    "snr": 55.6,
+    "sec": 9.3,
+    "pitch": 243,
+    "rate": 5.24,
+    "lively": 3.37,
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "深蹲 第二組 準備 開始",
+        "alike": 1,
+        "tw": 0.905,
+        "lively": 3.96,
+        "sec": 3.34,
+        "pitch": 257
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.086,
+        "lively": 3.04,
+        "sec": 5.82,
+        "pitch": 242
+      },
+      {
+        "n": 5,
+        "text": "來，下一個動作是深蹲，總共做兩組，每組十下，膝蓋對準腳尖，不要往內夾。",
+        "heard": "來,下一個動作是深蹲,總共做兩組,每組十下,膝蓋對準角尖。不要往內夾。",
+        "alike": 1,
+        "tw": 0.29,
+        "lively": 3.39,
+        "sec": 8.1,
+        "pitch": 234
+      },
+      {
+        "n": 7,
+        "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+        "heard": "今天的訓練全部完成,辛苦了,記得喝水。",
+        "alike": 1,
+        "tw": 0.516,
+        "lively": 4.06,
+        "sec": 3.94,
+        "pitch": 261
+      }
+    ]
+  },
+  {
+    "name": "f1",
+    "text": "終於熬到十點。沒一個有聽過的。相信開放政府。準備這些東西做什麼。原來可以預約呀。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "5817672cdd06c782b8f1491155ee067d7465828ca5b636905b544c62425ea001"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "7fb07f169143f733d1c40e09480073935e70c4354eb384d19d793d8f377ae1fd"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "be48f4566fb9f6378193a611d1f1b220ac6fb196537366f8d161f676cf485a10"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "43330150ee7780ab45627f44b8ac0f6baf4a543bc22c5294b66f918d19bdb614"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "8d4a3bb02b7c39662a911aaa5ce8bc70a38bb28ac904c662f9a0faed697a14b2"
+      }
+    ],
+    "accent": 0.911,
+    "snr": 77.2,
+    "sec": 10.2,
+    "pitch": 274,
+    "rate": 3.42,
+    "lively": 3.41,
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "深蹲第二組,準備開始。",
+        "alike": 1,
+        "tw": 0.523,
+        "lively": 5.11,
+        "sec": 4.2,
+        "pitch": 220
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.301,
+        "lively": 3.8,
+        "sec": 6.25,
+        "pitch": 254
+      },
+      {
+        "n": 5,
+        "text": "來，下一個動作是深蹲，總共做兩組，每組十下，膝蓋對準腳尖，不要往內夾。",
+        "heard": "來 下一個動作是深蹲 總共做兩組每組十下 膝蓋對準腳尖不要往內夾",
+        "alike": 1,
+        "tw": 0.463,
+        "lively": 4.36,
+        "sec": 9.62,
+        "pitch": 256
+      },
+      {
+        "n": 7,
+        "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+        "heard": "今天的訓練全部完成,辛苦了,記得喝水。",
+        "alike": 1,
+        "tw": 0.669,
+        "lively": 4.48,
+        "sec": 5.4,
+        "pitch": 260
+      }
+    ]
+  },
+  {
+    "name": "f2",
+    "text": "要坐在右側才可以看海。都賭些小錢。喝久了小七的咖啡。在田裡也需幫忙。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "98a9c4180bf3b5160f33d1ad38cbce01c48e8f1eff323aadbc8642a21202a202"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "c4fac8c9a8b18888531e37683acffe966a5d123f8c4bc723fb0c81a9070b36d8"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "db3c1b25d186c47a934d9b47b2d8ed5542acda346a0bc67f61ba75eb1945058e"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "35ce9d782fd9399aceb5d98017cf438f98d4fc077337f6be294145bc522f0025"
+      }
+    ],
+    "accent": 0.92,
+    "snr": 62,
+    "sec": 9.4,
+    "pitch": 252,
+    "rate": 3.2,
+    "lively": 3.37,
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒,全腳掌踩地,腳跟不離地。",
+        "alike": 1,
+        "tw": 0.529,
+        "lively": 3.61,
+        "sec": 6.72,
+        "pitch": 215
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好,休息三十秒,等一下蹲的時候,記得整個腳掌都踩在地上,腳跟不要離開地面喔。",
+        "alike": 1,
+        "tw": 0.257,
+        "lively": 3.3,
+        "sec": 13.27,
+        "pitch": 213
+      },
+      {
+        "n": 6,
+        "text": "很好，再撐一下，剩最後五秒。",
+        "heard": "很好,再撐一下,剩最後五秒。",
+        "alike": 1,
+        "tw": 0.411,
+        "lively": 2.71,
+        "sec": 5.28,
+        "pitch": 211
+      }
+    ]
+  },
+  {
+    "name": "x1",
+    "text": "过去的辖区包含现在的宇土市部份地区与宇城市的部分地区。",
+    "src": [],
+    "accent": 0.002,
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "深蹲第二組,準備開始。",
+        "alike": 1,
+        "tw": 0.19,
+        "lively": 2.35,
+        "sec": 2.71,
+        "pitch": 127
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.003,
+        "lively": 2.32,
+        "sec": 5.48,
+        "pitch": 123
+      }
+    ]
+  },
+  {
+    "name": "f7",
+    "text": "聽到了有點罪惡感。這也是我們臺灣人的真情。太陽斜傾。一定要想個辦法。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "1c5b2ed1c0ae370084e57edf4f371c0d492061294a1adfb1d88f14e8e9d6e370"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "103d0483b1fe1b9ca56acb8490144aabb3d5cfaf17b2474365c79f8fae786945"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "ca9271d63826b4e27f54496b7c115cd636c09e13c9d76b29c340aa1e9ce63597"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "d86a1411e4478f599879df004f142c04b9d4a3adb5d22ac7fb65cf8f19404329"
+      }
+    ],
+    "accent": 0.976,
+    "snr": 75.9,
+    "sec": 8.2,
+    "pitch": 234,
+    "rate": 3.66,
+    "lively": 3.02,
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "深蹲,第二組準備開始。",
+        "alike": 1,
+        "tw": 0.529,
+        "lively": 2.43,
+        "sec": 4.89,
+        "pitch": 237
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.457,
+        "lively": 3.24,
+        "sec": 5.57,
+        "pitch": 222
+      },
+      {
+        "n": 5,
+        "text": "來，下一個動作是深蹲，總共做兩組，每組十下，膝蓋對準腳尖，不要往內夾。",
+        "heard": "來,下一個動作是深蹲總共做兩組。每組十下,膝蓋對準腳尖,不要往內夾。",
+        "alike": 1,
+        "tw": 0.572,
+        "lively": 2.53,
+        "sec": 11.67,
+        "pitch": 236
+      },
+      {
+        "n": 7,
+        "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+        "heard": "今天的訓練全部完成,辛苦了!記得喝水!",
+        "alike": 1,
+        "tw": 0.873,
+        "lively": 3.38,
+        "sec": 5.05,
+        "pitch": 254
+      }
+    ]
+  },
+  {
+    "name": "f7",
+    "text": "聽到了有點罪惡感。這也是我們臺灣人的真情。太陽斜傾。一定要想個辦法。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "1c5b2ed1c0ae370084e57edf4f371c0d492061294a1adfb1d88f14e8e9d6e370"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "103d0483b1fe1b9ca56acb8490144aabb3d5cfaf17b2474365c79f8fae786945"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "ca9271d63826b4e27f54496b7c115cd636c09e13c9d76b29c340aa1e9ce63597"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "d86a1411e4478f599879df004f142c04b9d4a3adb5d22ac7fb65cf8f19404329"
+      }
+    ],
+    "accent": 0.976,
+    "snr": 75.9,
+    "sec": 8.2,
+    "pitch": 234,
+    "rate": 3.66,
+    "lively": 3.02,
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒全教長踩地,腳跟不離地。",
+        "alike": 1,
+        "tw": 0.806,
+        "lively": 2.63,
+        "sec": 4.93,
+        "pitch": 224
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好,休息30秒。等一下蹲的時候,記得整個腳掌都踩在地上。腳跟不要離開地面哦。",
+        "alike": 1,
+        "tw": 0.398,
+        "lively": 2.79,
+        "sec": 11.69,
+        "pitch": 226
+      },
+      {
+        "n": 6,
+        "text": "很好，再撐一下，剩最後五秒。",
+        "heard": "很好,再撐一下,深最後五秒。",
+        "alike": 0.909,
+        "tw": 0.821,
+        "lively": 2.93,
+        "sec": 4.13,
+        "pitch": 249
+      }
+    ]
+  },
+  {
+    "name": "f2",
+    "text": "要坐在右側才可以看海。都賭些小錢。喝久了小七的咖啡。在田裡也需幫忙。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "98a9c4180bf3b5160f33d1ad38cbce01c48e8f1eff323aadbc8642a21202a202"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "c4fac8c9a8b18888531e37683acffe966a5d123f8c4bc723fb0c81a9070b36d8"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "db3c1b25d186c47a934d9b47b2d8ed5542acda346a0bc67f61ba75eb1945058e"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "35ce9d782fd9399aceb5d98017cf438f98d4fc077337f6be294145bc522f0025"
+      }
+    ],
+    "accent": 0.92,
+    "snr": 62,
+    "sec": 9.4,
+    "pitch": 252,
+    "rate": 3.2,
+    "lively": 3.37,
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "深蹲第二組,準備開始。",
+        "alike": 1,
+        "tw": 0.736,
+        "lively": 4.04,
+        "sec": 5.97,
+        "pitch": 275
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.226,
+        "lively": 3.61,
+        "sec": 8.13,
+        "pitch": 247
+      },
+      {
+        "n": 5,
+        "text": "來，下一個動作是深蹲，總共做兩組，每組十下，膝蓋對準腳尖，不要往內夾。",
+        "heard": "來,下一個動作是深蹲,總共做兩組。每組時下,膝蓋對準腳尖,不要往內夾。",
+        "alike": 1,
+        "tw": 0.235,
+        "lively": 4.11,
+        "sec": 12.7,
+        "pitch": 222
+      },
+      {
+        "n": 7,
+        "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+        "heard": "今天的訓練全部完成,辛苦了!記得喝水!",
+        "alike": 1,
+        "tw": 0.46,
+        "lively": 3.39,
+        "sec": 6.66,
+        "pitch": 231
+      }
+    ]
+  },
+  {
+    "name": "f4",
+    "text": "自我兩個月前申請好電子發票載具後。那就是你的元神宮。與惡的距離。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "4aaefbbede2cd24949da52b7a55f76d195b8b5ef1753f5072679ab36317883a8"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "1a5ff2f5ca6406186bd4ad05ebd957754afc5cce13f5d12c783f2544cd453ade"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "486698078d1c88dba817f8b0a237609befee8a214ba4ee1bcdbadcaf68b34db5"
+      }
+    ],
+    "accent": 0.961,
+    "snr": 58.9,
+    "sec": 8.5,
+    "pitch": 213,
+    "rate": 3.39,
+    "lively": 4.18,
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "身蹲第二組,準備開始。",
+        "alike": 1,
+        "tw": 0.822,
+        "lively": 4.35,
+        "sec": 3.9,
+        "pitch": 254
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.303,
+        "lively": 3.96,
+        "sec": 6.75,
+        "pitch": 208
+      },
+      {
+        "n": 5,
+        "text": "來，下一個動作是深蹲，總共做兩組，每組十下，膝蓋對準腳尖，不要往內夾。",
+        "heard": "來下一個動作是深蹲總共做兩組,每組時下膝蓋最準腳尖,不要往內夾。",
+        "alike": 0.966,
+        "tw": 0.741,
+        "lively": 3.45,
+        "sec": 9.81,
+        "pitch": 216
+      },
+      {
+        "n": 7,
+        "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+        "heard": "今天的訓練全部完成,辛苦了,記得喝水。",
+        "alike": 1,
+        "tw": 0.935,
+        "lively": 4.1,
+        "sec": 5.41,
+        "pitch": 216
+      }
+    ]
+  },
+  {
+    "name": "f5",
+    "text": "開口比較寬。肯定骨折或需要開刀。用來蒐集意見。終於不再追尋的我。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "ac0a21c5691f03f2ef9c48558847f6cdd72b50dc58ce35690720e6542fb9675d"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "8fbdc767f3ca41032d462be338ba06df5e8ea6e3c4041e0a48f95efed6a5bc20"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "34ceaecc5c5c55d01a3fa328e1dd1bf72919fe4567f700563f5aea02d72ef4f0"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "89d74b9b5969ff2e512a5bc916aec410ffe89cbb6c4080b771028c03ae6f2188"
+      }
+    ],
+    "accent": 0.924,
+    "snr": 77.1,
+    "sec": 7.7,
+    "pitch": 229,
+    "rate": 3.63,
+    "lively": 3.78,
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒,全腳掌踩地,腳跟不離地。",
+        "alike": 1,
+        "tw": 0.795,
+        "lively": 4.72,
+        "sec": 6.27,
+        "pitch": 236
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好,休息三十秒,等一下蹲的時候,記得整個腳掌都踩在地上,腳跟不要離開地面喔。",
+        "alike": 1,
+        "tw": 0.258,
+        "lively": 4.49,
+        "sec": 10.76,
+        "pitch": 243
+      },
+      {
+        "n": 6,
+        "text": "很好，再撐一下，剩最後五秒。",
+        "heard": "很好,再撐一下剩最後五秒。",
+        "alike": 1,
+        "tw": 0.477,
+        "lively": 4,
+        "sec": 5.13,
+        "pitch": 259
+      }
+    ]
+  },
+  {
+    "name": "f5",
+    "text": "開口比較寬。肯定骨折或需要開刀。用來蒐集意見。終於不再追尋的我。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "ac0a21c5691f03f2ef9c48558847f6cdd72b50dc58ce35690720e6542fb9675d"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "8fbdc767f3ca41032d462be338ba06df5e8ea6e3c4041e0a48f95efed6a5bc20"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "34ceaecc5c5c55d01a3fa328e1dd1bf72919fe4567f700563f5aea02d72ef4f0"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "89d74b9b5969ff2e512a5bc916aec410ffe89cbb6c4080b771028c03ae6f2188"
+      }
+    ],
+    "accent": 0.924,
+    "snr": 77.1,
+    "sec": 7.7,
+    "pitch": 229,
+    "rate": 3.63,
+    "lively": 3.78,
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "深蹲第二組準備開始。",
+        "alike": 1,
+        "tw": 0.944,
+        "lively": 5.4,
+        "sec": 3.75,
+        "pitch": 242
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.133,
+        "lively": 4.05,
+        "sec": 6.27,
+        "pitch": 266
+      },
+      {
+        "n": 5,
+        "text": "來，下一個動作是深蹲，總共做兩組，每組十下，膝蓋對準腳尖，不要往內夾。",
+        "heard": "來,下一個動作是深蹲總共做兩組。每一組時下,細蓋對準腳尖,不要往內夾。",
+        "alike": 0.983,
+        "tw": 0.709,
+        "lively": 4.71,
+        "sec": 10.68,
+        "pitch": 239
+      },
+      {
+        "n": 7,
+        "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+        "heard": "今天的訓練全部完成。辛苦了,記得喝水。",
+        "alike": 1,
+        "tw": 0.822,
+        "lively": 5.05,
+        "sec": 5.75,
+        "pitch": 253
+      }
+    ]
+  },
+  {
+    "name": "f4",
+    "text": "自我兩個月前申請好電子發票載具後。那就是你的元神宮。與惡的距離。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "4aaefbbede2cd24949da52b7a55f76d195b8b5ef1753f5072679ab36317883a8"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "1a5ff2f5ca6406186bd4ad05ebd957754afc5cce13f5d12c783f2544cd453ade"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "486698078d1c88dba817f8b0a237609befee8a214ba4ee1bcdbadcaf68b34db5"
+      }
+    ],
+    "accent": 0.961,
+    "snr": 58.9,
+    "sec": 8.5,
+    "pitch": 213,
+    "rate": 3.39,
+    "lively": 4.18,
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒,全腳掌踩地,腳跟不離地。",
+        "alike": 1,
+        "tw": 0.708,
+        "lively": 3.25,
+        "sec": 5.45,
+        "pitch": 206
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好 休息一三十秒 等一下蹲的時候記得整個膠脹多踩在地上 腳跟不要離開地面哦",
+        "alike": 0.955,
+        "tw": 0.474,
+        "lively": 2.83,
+        "sec": 12.95,
+        "pitch": 207
+      },
+      {
+        "n": 6,
+        "text": "很好，再撐一下，剩最後五秒。",
+        "heard": "很好再撐一下,剩最後 5 秒。",
+        "alike": 1,
+        "tw": 0.572,
+        "lively": 4.7,
+        "sec": 4.69,
+        "pitch": 232
+      }
+    ]
+  },
+  {
+    "name": "f3",
+    "text": "作為正義最後一道防線。立刻幫所有的年輕人加薪。另外在長期照顧的議題上。新政府會立刻展開行動。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "ca44a85dc1f217c8fb181b019213f52f58c6bc3da2296c3cc0d6dba8fd0eeeda"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "4193839a2103de5e5ac071b175e79e0df3199e117a456ee287fdc1e6ed567e92"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "b42a3e602e4443684a76d21c93eff7c2d4a27cbbc3b63110ad481dd4d3940fd2"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "cf01bedb8cf1fa05ff80d8b3c7fb24ae6b17e6e0fcbd32706e1901c0bd0a046e"
+      }
+    ],
+    "accent": 0.981,
+    "snr": 62.9,
+    "sec": 9.6,
+    "pitch": 249,
+    "rate": 4.36,
+    "lively": 3.06,
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒 全教長才弟 腳跟不離地。",
+        "alike": 1,
+        "tw": 0.902,
+        "lively": 2.79,
+        "sec": 3.99,
+        "pitch": 247
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好 休息30秒等一下蹲的時候記得整個腳掌都踩在地上腳跟不要離開地面哦",
+        "alike": 1,
+        "tw": 0.693,
+        "lively": 2.27,
+        "sec": 8.51,
+        "pitch": 243
+      },
+      {
+        "n": 6,
+        "text": "很好，再撐一下，剩最後五秒。",
+        "heard": "很好 再撐一下 剩最後五秒。",
+        "alike": 1,
+        "tw": 0.908,
+        "lively": 2.62,
+        "sec": 3.41,
+        "pitch": 244
+      }
+    ]
+  },
+  {
+    "name": "f3",
+    "text": "作為正義最後一道防線。立刻幫所有的年輕人加薪。另外在長期照顧的議題上。新政府會立刻展開行動。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "ca44a85dc1f217c8fb181b019213f52f58c6bc3da2296c3cc0d6dba8fd0eeeda"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "4193839a2103de5e5ac071b175e79e0df3199e117a456ee287fdc1e6ed567e92"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "b42a3e602e4443684a76d21c93eff7c2d4a27cbbc3b63110ad481dd4d3940fd2"
+      },
+      {
+        "file": "data/validated_without_test-00000-of-00003.parquet",
+        "sentence_id": "cf01bedb8cf1fa05ff80d8b3c7fb24ae6b17e6e0fcbd32706e1901c0bd0a046e"
+      }
+    ],
+    "accent": 0.981,
+    "snr": 62.9,
+    "sec": 9.6,
+    "pitch": 249,
+    "rate": 4.36,
+    "lively": 3.06,
+    "lines": [
+      {
+        "n": 1,
+        "text": "深蹲，第二組。準備，開始。",
+        "heard": "深蹲第二組準備開始。",
+        "alike": 1,
+        "tw": 0.827,
+        "lively": 2.98,
+        "sec": 4.66,
+        "pitch": 261
+      },
+      {
+        "n": 3,
+        "text": "一，二，三，四，五，六，七，八，九，十。",
+        "heard": "1 2 3 4 5 6 7 8 9 10",
+        "alike": 1,
+        "tw": 0.419,
+        "lively": 3.27,
+        "sec": 6.32,
+        "pitch": 224
+      },
+      {
+        "n": 5,
+        "text": "來，下一個動作是深蹲，總共做兩組，每組十下，膝蓋對準腳尖，不要往內夾。",
+        "heard": "來,下一的動作是深蹲,總共做兩組,每組十下。膝蓋對準腳尖不要往內夾。",
+        "alike": 0.966,
+        "tw": 0.677,
+        "lively": 3.04,
+        "sec": 10.65,
+        "pitch": 244
+      },
+      {
+        "n": 7,
+        "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+        "heard": "今天的訓練全部完成,辛苦了記得喝水。",
+        "alike": 1,
+        "tw": 0.927,
+        "lively": 3,
+        "sec": 4.21,
+        "pitch": 269
+      }
+    ]
+  },
+  {
+    "name": "old",
+    "text": "在密碼學中，加密是將明文資訊改變為難以讀取的密文內容，使之不可讀的方法。只有擁有解密方法的對象，經由解密過程，才能將密文還原為正常可讀的內容。",
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒,全腳掌踩地,腳跟步離地。",
+        "alike": 1,
+        "tw": 0.896,
+        "lively": 3.41,
+        "sec": 6.05,
+        "pitch": 208
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好休息30秒等一下蹲的時候,記得整個腳掌都踩在地上,腳跟不要離開地面喔。",
+        "alike": 1,
+        "tw": 0.697,
+        "lively": 2.65,
+        "sec": 8.64,
+        "pitch": 210
+      },
+      {
+        "n": 6,
+        "text": "很好，再撐一下，剩最後五秒。",
+        "heard": "很好 再撐一下 剩最後5秒。",
+        "alike": 1,
+        "tw": 0.727,
+        "lively": 3.16,
+        "sec": 4.75,
+        "pitch": 232
+      }
+    ],
+    "src": []
+  },
+  {
+    "name": "f6",
+    "text": "ＡＩＴ是很敏感的建築物。拿掉一些重複的資料檢查。聽起來簡直像在安慰自己。在市場裡面。",
+    "src": [
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sentence_id": "cf1cf0f03bc1433472f019756412870be52ac8254404769fa20aefef41f2a20a"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sentence_id": "fddcc381c6fb58677a6dd43bef6f6520593f0556229ff283bf507d6c5df578e8"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sentence_id": "304135637c396f8b335bbe02e6ac48a3ec2aa185c433b15f20d3bbf53dc1384d"
+      },
+      {
+        "file": "data/test-00000-of-00001.parquet",
+        "sentence_id": "a4e9070d868d8bb89cc47c68a7557c4879d469cf80c50a047feb57f36b490a85"
+      }
+    ],
+    "accent": 0.982,
+    "snr": 57,
+    "sec": 8.3,
+    "pitch": 239,
+    "rate": 4.19,
+    "lively": 3.02,
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒,全腳張彩地,腳根不離地。",
+        "alike": 1,
+        "tw": 0.885,
+        "lively": 2.96,
+        "sec": 4.3,
+        "pitch": 234
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好 休息30秒 等一下蹲的時候記得整個腳掌都踩在地上 腳跟不要離開地面喔",
+        "alike": 1,
+        "tw": 0.44,
+        "lively": 3.17,
+        "sec": 7.72,
+        "pitch": 259
+      },
+      {
+        "n": 6,
+        "text": "很好，再撐一下，剩最後五秒。",
+        "heard": "陪好 再撐一下 剩最後五秒",
+        "alike": 0.909,
+        "tw": 0.849,
+        "lively": 3.32,
+        "sec": 3.88,
+        "pitch": 251
+      }
+    ]
+  },
+  {
+    "name": "f8",
+    "text": "我今天到了一間百年歷史的國際化工公司。趕快轉貼告知大家吧。每個人都可以自己印一件。現在依照衛星廣播電視法。",
+    "src": [
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "e299fd5cffdfa2cc7b6b444761a7fbd09d98f40f41ff5800858562124940eed1"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "f3d14f3f3ff20ae0f1597eec7b5cd12614b961b9ecaa10582cecbdf505eda098"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "96cc538519c3d803ca812e30e9cb5161ec4e403c57625f03ecc704b99f0db98a"
+      },
+      {
+        "file": "data/validated_without_test-00001-of-00003.parquet",
+        "sentence_id": "bcf1425e48a257d72d0da040f538722b43f343a05c3f793482eade6a2f5cb032"
+      }
+    ],
+    "accent": 0.852,
+    "snr": 55.6,
+    "sec": 9.3,
+    "pitch": 243,
+    "rate": 5.24,
+    "lively": 3.37,
+    "lines": [
+      {
+        "n": 2,
+        "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
+        "heard": "休息30秒,全腳掌踩地,腳跟步立地。",
+        "alike": 1,
+        "tw": 0.841,
+        "lively": 4.03,
+        "sec": 4.81,
+        "pitch": 235
+      },
+      {
+        "n": 4,
+        "text": "好，休息三十秒，等一下蹲的時候，記得整個腳掌都踩在地上，腳跟不要離開地面喔。",
+        "heard": "好,休息30秒,等一下蹲的時候,記得整個腳掌都踩在地上。腳跟不要離開地面咯。",
+        "alike": 0.97,
+        "tw": 0.352,
+        "lively": 3.39,
+        "sec": 8,
+        "pitch": 260
+      },
+      {
+        "n": 6,
+        "text": "很好，再撐一下，剩最後五秒。",
+        "heard": "很好,再吹一下,甚至最後5秒。",
+        "alike": 0.783,
+        "tw": 0.821,
+        "lively": 4.6,
+        "sec": 3.78,
+        "pitch": 272
+      }
+    ]
+  }
+]
