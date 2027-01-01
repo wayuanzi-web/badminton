@@ -48,13 +48,14 @@ print('沒聽過的人，判對 %.3f（台灣 %.3f、大陸 %.3f）' % (((p > .5
 m = new().fit(X, y); pickle.dump(m, open(out + '/judge.pkl', 'wb'))
 tws = lambda w: round(float(m.predict_proba([feat(w)])[0, 1]), 3)
 print('官方示範人聲（現在的聲音）的台灣口音分數：', tws(load('bv/data/example.wav')))
+print('官方示範人聲的語調起伏', lively(load('bv/data/example.wav')))
 s = [tws(load(f)) for f in sorted(glob.glob(old + '/*.mp3')) if os.path.getsize(f) > 9000][:60]
 print('現在上線的錄音 %d 句，平均 %.3f、中位 %.3f' % (len(s), np.mean(s), np.median(s)), flush=True)
 # 挑人：至少 4 句、音質乾淨、口音分數高、聽寫對得上
 seen = set(twk[:N]); cand = []
 for k in twk:
     r = tw[k]; g = (r[0]['gender'] or '')
-    if len(r) < 4 or not g.startswith(('female', 'male')): continue
+    if len(r) < 4 or not g.startswith('female') or 'teen' in (r[0]['age'] or 'teens'): continue      # 只找成年女聲
     o = []
     for c in r[:8]:
         w = load(c['audio']['bytes']); 
@@ -64,8 +65,8 @@ for k in twk:
     cand.append((np.mean([z[0] for z in o]), k, 'f' if g[0] == 'f' else 'm', o))
 print('有資格的人', len(cand), flush=True)
 res = []
-for g in 'fm':
-    top = sorted([c for c in cand if c[2] == g], key=lambda c: -c[0])[:40]
+for g in 'f':
+    top = sorted([c for c in cand if c[2] == g], key=lambda c: -c[0])[:70]
     for q, k, _, o in top:
         z = []
         for sn, _, w, c in o:
@@ -80,17 +81,18 @@ for g in 'fm':
             if L > 7.5: break
         if L < 4.5: continue
         ac = float(np.mean([v[0] for v in z])); full = np.concatenate([v[3] for v in pick]); syl = sum(len(sound(v[4]['sentence'])) for v in pick) / L
-        res.append(dict(sex=g, score=ac + min(q, 60) / 200, accent=round(ac, 3), snr=round(float(q), 1), sec=round(L, 1), pitch=round(pitch(full)), rate=round(syl, 2), age=pick[0][4]['age'], born=pick[0][4]['accents'], pick=pick, k=k))
+        li = float(np.mean([lively(v[3]) for v in pick]))
+        res.append(dict(sex=g, lively=round(li, 2), score=ac + min(q, 60) / 200 + .2 * min(li, 5) + .4 * min(max((pitch(full) - 180) / 70, 0), 1.2), accent=round(ac, 3), snr=round(float(q), 1), sec=round(L, 1), pitch=round(pitch(full)), rate=round(syl, 2), age=pick[0][4]['age'], born=pick[0][4]['accents'], pick=pick, k=k))
         print({a: b for a, b in res[-1].items() if a not in ('pick', 'k')}, flush=True)
 def write(name, pick):
     gap = np.zeros(4000, np.float32); w = np.concatenate([x for v in pick for x in (tidy(v[3]), gap)])
     w = w * min(1, .9 / np.abs(w).max()); soundfile.write(out + '/%s.wav' % name, w, 16000)
     return ''.join(v[4]['sentence'].strip().rstrip('。，,.！!？?') + '。' for v in pick)
 refs = []
-for g, n in (('f', 7), ('m', 5)):
-    for i, r in enumerate(sorted([r for r in res if r['sex'] == g and r['accent'] > .7 and r['rate'] > 2.2], key=lambda r: -r['score'])[:n]):
+for g, n in (('f', 8),):
+    for i, r in enumerate(sorted([r for r in res if r['sex'] == g and r['accent'] > .7 and r['rate'] > 3], key=lambda r: -r['score'])[:n]):
         name = '%s%d' % (g, i + 1)
-        refs.append(dict(name=name, text=write(name, r['pick']), src=[dict(file=v[4]['src'], sentence_id=v[4]['sentence_id'], sentence=v[4]['sentence']) for v in r['pick']], **{a: r[a] for a in ('accent', 'snr', 'sec', 'pitch', 'rate', 'born')}))
+        refs.append(dict(name=name, text=write(name, r['pick']), src=[dict(file=v[4]['src'], sentence_id=v[4]['sentence_id'], sentence=v[4]['sentence']) for v in r['pick']], **{a: r[a] for a in ('accent', 'snr', 'sec', 'pitch', 'rate', 'lively', 'born')}))
 # 對照組：兩個大陸人當參考，看判讀器分不分得出合成出來的口音（不會公開）
 n = 0
 for k in cnk[:N]:
@@ -99,6 +101,6 @@ for k in cnk[:N]:
     w = load(wav[r['path']])
     if snr(w) < 38 or not 5 < len(w) / 16000 < 9 or tws(w) > .1 or alike(r['sentence'], hear(w)) < .95: continue
     n += 1; refs.append(dict(name='x%d' % n, text=write('x%d' % n, [(0, 0, 0, w, r)]), src=[], accent=tws(w)))
-    if n == 2: break
+    break
 json.dump(refs, open(out + '/refs.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-for r in refs: print('選中', r['name'], r['accent'], r.get('snr'), r.get('pitch'), r.get('rate'), r.get('born'), r['text'])
+for r in refs: print('選中', r['name'], r['accent'], r.get('snr'), r.get('pitch'), r.get('rate'), r.get('lively'), r.get('born'), r['text'])

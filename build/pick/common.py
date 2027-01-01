@@ -38,3 +38,8 @@ def snr(w):
 def pitch(w):
     f = librosa.yin(w, fmin=65, fmax=400, sr=16000, frame_length=1024); e = librosa.feature.rms(y=w, frame_length=1024, hop_length=256)[0]
     n = min(len(f), len(e)); return float(np.median(f[:n][e[:n] > np.percentile(e, 50)]))
+def lively(w):
+    """語調起伏：音高離中位數多少個半音（標準差）。太平就像機器"""
+    f, v, _ = librosa.pyin(w, fmin=65, fmax=420, sr=16000, frame_length=1024, hop_length=320); f = f[v & ~np.isnan(f)]
+    if len(f) < 15: return 0.0
+    d = 12 * np.log2(f / np.median(f)); return round(float(np.std(d[np.abs(d) < 11])), 2)
