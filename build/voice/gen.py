@@ -41,7 +41,11 @@ REF = os.environ['REF_WAV']   # 使用者選的「聲音 2」，由 ref.py 從 C
 REF_TEXT = json.load(open(REF[:-4] + '.json', encoding='utf-8'))['text']
 # 台灣的讀音跟大陸不同的字，直接標注音
 TWR = {'息': 'ㄒㄧ2', '擊': 'ㄐㄧ2', '質': 'ㄓ2', '微': 'ㄨㄟ2', '夾': 'ㄐㄧㄚ2', '股': 'ㄍㄨ3', '期': 'ㄑㄧ2', '突': 'ㄊㄨ2'}
-def mark(t): return ''.join(c + ('[:%s]' % TWR[c] if c in TWR else '') for c in t)
+SAY = {'著地': '著[:ㄓㄨㄛ2]地', '跟著': '跟著[:ㄓㄜ5]', '嗶': '嗶[:ㄅㄧ4]'}      # 聽寫發現會唸錯的詞
+def mark(t):
+    t = ''.join(c + ('[:%s]' % TWR[c] if c in TWR else '') for c in t)
+    for k, v in SAY.items(): t = t.replace(k, v)
+    return t
 CN = '零一二三四五六七八九'
 
 def num(m):
