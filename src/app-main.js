@@ -8,6 +8,7 @@ let renderedDay = '';
 function render(keep) {
   const y = window.scrollY, view = $('#view'), key = keep ? focusKey(view) : null;
   if (!own(VIEWS, UI.tab)) UI.tab = 'today';
+  gdSync();
   try {
     view.innerHTML = VIEWS[UI.tab]();
     $('#topPos').textContent = posLabel(todayInfo().w);
@@ -108,7 +109,7 @@ function openPreview(sid, w, date) {
     '<span class="pill">' + LEVELS[lv].n + '</span></div>' + rowsHTML(sess, lv, f, { live: false, hy });
   const foot = isToday
     ? '<button class="btn" type="button" data-act="goToday">到「今日」開始練</button>'
-    : '<button class="btn" type="button" data-act="do" data-sid="' + sid + '">今天做這份</button>';
+    : '<button class="btn' + (sess.kind === 'off' ? ' ghost' : '') + '" type="button" data-act="do" data-sid="' + sid + '">今天做這份</button>' + (sess.kind === 'off' ? '<button class="btn" type="button" data-act="gdDo" data-sid="' + sid + '">語音帶我做</button>' : '');
   openSheet({ title: sess.n, body, foot });
 }
 
@@ -118,10 +119,10 @@ function rpeHTML(val) {
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => '<button type="button" data-act="rpe" data-v="' + n + '" aria-pressed="' + (+val === n) + '">' + n + '</button>').join('') + '</div>' +
     '<input type="hidden" id="f-rpe" value="' + esc(val || '') + '"></div>';
 }
-function openFinish() {
+function openFinish(real) {
   const sh = SHOWN, sess = sh ? getSession(sh.sid) : null; if (!sess) return;
   if (sessLog(sh.ds, sh.sid)) { render(true); return; }
-  const min = sessionMinutes(sess, S.set.level, sh.f);
+  const min = real || sessionMinutes(sess, S.set.level, sh.f);
   const d = openSheet({
     title: '完成訓練',
     body: '<div class="form"><p class="muted">' + esc(sess.n) + '</p>' +
@@ -255,9 +256,10 @@ function settingsBody() {
     '<div class="field"><label for="s-start">計畫從哪一週開始</label><input class="inp" id="s-start" type="date" value="' + st.start + '" data-chg="start"><span class="small muted">選任何一天，會自動對齊到那一週的週一。</span></div>' +
     '<div class="field"><span class="lbl">平常打的計分制</span><div class="seg wide" role="group" aria-label="計分制"><button type="button" data-act="setSys" data-v="21" aria-pressed="' + (st.sys === 21) + '">21 分制</button><button type="button" data-act="setSys" data-v="15" aria-pressed="' + (st.sys === 15) + '">15 分制</button></div></div>' +
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
-    '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
+    '<label class="toggle" for="s-voice"><span>語音提示（帶練、步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     (isIOS() || navigator.audioSession ? '<label class="toggle" for="s-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="s-loud" data-chg="loud"' + (st.loud ? ' checked' : '') + '></label>' : '') +
     '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button> <button class="btn sm ghost" type="button" data-act="gdTrial">試聽帶練（3 分鐘）</button> <button class="btn sm ghost" type="button" data-act="ckOpen">聲音檢查（20 秒）</button></div>' +
+    gdSetHTML() +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">文字大小</span><div class="seg wide" role="group" aria-label="文字大小">' +
@@ -292,7 +294,7 @@ function creditsHTML() {
   return '<details class="field credits"><summary class="lbl">授權與來源</summary><ul class="small">' +
     '<li>3D 人體、肌肉圖與動作示範：BodyParts3D, © The Database Center for Life Science（DBCLS），' + a(CC_BY, 'CC BY 4.0') + ' 授權（' + a('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', '原始授權說明') + '）。本 App 加上骨架、姿勢、上色並算繪成圖片與影片，是改作的版本，與 DBCLS 無關。</li>' +
     '<li>數字字型：Barlow Condensed，SIL Open Font License 1.1。</li>' +
-    '<li>帶練語音：電腦合成的聲音，用 ' + a('https://github.com/mtkresearch/BreezyVoice', 'BreezyVoice') + '（聯發科技 MediaTek Research，Apache License 2.0）和它附的示範人聲產生，不是真人教練的錄音。</li>' +
+    '<li>帶練語音：電腦合成的聲音，用 ' + a('https://github.com/mtkresearch/BreezyVoice', 'BreezyVoice') + '（聯發科技 MediaTek Research，Apache License 2.0）產生，不是真人教練的錄音。聲音的範本是 ' + a('https://commonvoice.mozilla.org/zh-TW', 'Common Voice') + ' 台灣志工捐出的公開錄音（CC0）。</li>' +
     '<li>動作說明裡的「示範影片」連到 YouTube，影片屬於各頻道作者，本 App 沒有收錄或轉載。</li>' +
     '<li>訓練與安全建議的研究出處，列在「知識」的「安全訓練的依據」。</li>' +
     '<li>健康自評的題目由本 App 撰寫，不是醫療診斷，也不是任何正式量表。</li>' +
@@ -764,7 +766,7 @@ function updCheck(force) {
 }
 const updBusy = () => !!(WO || document.querySelector('dialog[open]'));       // 進行中的比分另外存著，重新載入不會不見
 function updBar() {
-  if (!UPD.ready || $('#updBar')) return;
+  if (!UPD.ready || $('#updBar') || gdBusy()) return;       // 帶練進行中不提示，結束再說
   const b = document.createElement('div');
   b.id = 'updBar'; b.className = 'upd-bar'; b.setAttribute('role', 'status');
   b.innerHTML = '<span>有新版本</span><button class="btn sm" type="button" data-act="reload">更新</button>';

@@ -45,7 +45,7 @@ const PARTS = {
     { id: 'mv_glute', n: '臀部', d: '仰躺，腳踝放在另一腳大腿上，抱向胸口', lr: 1 }
   ],
   cl_upper: [
-    { id: 'mv_chest', n: '胸', d: '前臂靠牆，身體往前轉開', lr: 1 },
+    { id: 'mv_chest', n: '胸口', d: '前臂靠牆，身體往前轉開', lr: 1 },
     { id: 'mv_shoulder', n: '肩膀後側', d: '手臂橫過胸前，另一手往身體壓', lr: 1 },
     { id: 'mv_triceps', n: '上臂後側', d: '手肘舉過頭，另一手輕輕往下壓', lr: 1 },
     { id: 'mv_wrist_up', n: '前臂，掌心朝上', d: '手臂伸直，另一手把手指往身體方向帶', lr: 1 },

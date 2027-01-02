@@ -299,7 +299,7 @@ const noMo3d = m => /net::ERR_FILE_NOT_FOUND/.test(m.text()) && /^file:\/\/.*\/m
       await q.context().close();
     }
 
-    /* ===== 13. 加量週看得出差別；菜單的時間照標示 ===== */
+    /* ===== 13. 加量週看得出差別；在家的菜單時間是實際加總 ===== */
     p = await page({ now: '2026-10-15', state: base() });                // 第 2 週（加量）週四：場外綜合
     const rx = await p.locator('.row-rx').allInnerTexts();
     p = await page({ now: '2026-10-08', state: base() });                // 第 1 週（基準）
@@ -307,7 +307,7 @@ const noMo3d = m => /net::ERR_FILE_NOT_FOUND/.test(m.text()) && /^file:\/\/.*\/m
     ok(rx.join('|') !== rx0.join('|'), '加量週的份量和基準週不同');
     ok(rx.includes('4 組 × 12 下') && rx0.includes('3 組 × 12 下'), '深蹲：基準 3 組 → 加量 4 組');
     await nav(p, 'menu'); await p.locator('.card', { hasText: '肩肘保養' }).click();
-    ok((await p.locator('dialog .pills').innerText()).includes('約 12 分鐘'));
+    ok((await p.locator('dialog .pills').innerText()).includes('約 18 分鐘'));
 
     /* ===== 14. 沒有語音的裝置：改用提示音並告知 ===== */
     p = await page({ now: '2026-10-06', state: Object.assign(base(), { set: Object.assign(base().set, { voice: true, sound: true }) }) });

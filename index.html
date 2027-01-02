@@ -880,6 +880,8 @@ input[type="date"].inp { -webkit-appearance: none; appearance: none; display: fl
 .tm.gd .stage[data-ph="pause"] { --s-fg: var(--ink); --s-dim: var(--ink-2); --s-soft: var(--line); background: var(--surface-2); }
 .tm.gd .stage { min-height: clamp(260px, 44vh, 440px); text-align: center; }
 .tm.gd .stage-ph { font-size: calc(24px * var(--fs)); letter-spacing: 0; }
+.stage-t.word { font: 800 clamp(56px, 19vw, 104px)/1.12 var(--font); }
+.gd-top { margin: 0 0 6px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--ink-2); }
 .gd-cue { font-size: calc(18px * var(--fs)); font-weight: 700; line-height: 1.45; min-height: 1.45em; }
 .gd-per { align-self: center; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--ink-2); }
 .gd-pre { margin: 0; padding-left: 1.6em; line-height: 1.6; list-style: decimal; }
@@ -1246,7 +1248,7 @@ const EX = {
   st_lunge: {
     n: '多方向弓箭步', c: 'st', need: ['weight'],
     d: '向正前、斜前、正側三個方向跨步下蹲再蹬回原位，模擬上網和接殺的蹬跨。三個方向各做一次算 1 下。',
-    cues: ['跨出腳腳跟先著地', '蹬回要快、要有力', '上身直立，膝蓋對準腳尖'],
+    cues: ['跨出的那隻腳，腳跟先著地', '蹬回要快、要有力', '上身直立，膝蓋對準腳尖'],
     q: '多方向弓箭步 訓練'
   },
   st_split: {
@@ -1797,7 +1799,8 @@ const CL_OFF = () => ({ t: '收操', fix: 1, items: [
 ] });
 const CL_ARM = () => ({ t: '收操', fix: 1, items: [it('cl_upper', T('每個部位 30 秒'))] });
 
-/* ---------------- 計畫課表 ---------------- */
+/* ---------------- 計畫課表 ----------------
+   dur：標示的分鐘數，只有場上的課在用；在家的課由 guideMinutes 把每一項加起來 */
 const SESS = {
   /* ===== 第一期：基礎 ===== */
   p1cA: {
@@ -2231,7 +2234,7 @@ const MENUS = {
     ]
   },
   m_home_str: {
-    n: '居家肌力 40 分', kind: 'off', where: 'home', ppl: 1, dur: [40, 50, 55],
+    n: '居家肌力', kind: 'off', where: 'home', ppl: 1, dur: [40, 50, 55],
     goal: '不用器材的全身肌力，重點在腿、臀、核心和肩胛。',
     blocks: [
       WU_OFF(),
@@ -2266,7 +2269,7 @@ const MENUS = {
     ]
   },
   m_foot: {
-    n: '一個人練步法 35 分', kind: 'off', where: 'any', ppl: 1, dur: [35, 35, 40],
+    n: '一個人練步法', kind: 'off', where: 'any', ppl: 1, dur: [35, 35, 40],
     goal: '有 4 × 4 公尺的空間就能做，不需要球。',
     blocks: [
       WU_OFF(),
@@ -2356,7 +2359,7 @@ const MENUS = {
     ]
   },
   m_cardio: {
-    n: '體能間歇 25 分', kind: 'off', where: 'any', ppl: 1, dur: [25, 25, 30],
+    n: '體能間歇', kind: 'off', where: 'any', ppl: 1, dur: [25, 25, 30],
     goal: '時間很少、又想顧體能的那一天。',
     blocks: [
       WU_OFF(),
@@ -2369,7 +2372,7 @@ const MENUS = {
     ]
   },
   m_leg: {
-    n: '護膝護踝 15 分', kind: 'off', where: 'home', ppl: 1, dur: [15, 15, 15],
+    n: '護膝護踝', kind: 'off', where: 'home', ppl: 1, dur: [15, 15, 15],
     goal: '預防腳踝扭傷、膝蓋和阿基里斯腱的問題。每週做 2 次，暖身後或打完球之後做。',
     blocks: [{ t: '下肢穩定', items: [
       it('st_ankle', H(2, [30, 30, 30]), { note: '左右各做' }),
@@ -2381,7 +2384,7 @@ const MENUS = {
     ] }]
   },
   m_arm: {
-    n: '肩肘保養 12 分', kind: 'off', where: 'home', ppl: 1, dur: [12, 12, 12],
+    n: '肩肘保養', kind: 'off', where: 'home', ppl: 1, dur: [12, 12, 12],
     goal: '打完隔天肩膀、手肘容易緊的人，每週做 2–3 次。先活動一下肩膀和手腕再開始。',
     blocks: [{ t: '肩胛與前臂', items: [
       it('st_er', S(2, '每邊 15 下')),
@@ -2392,7 +2395,7 @@ const MENUS = {
     ] }]
   },
   m_recover: {
-    n: '恢復伸展 12 分', kind: 'off', where: 'home', ppl: 1, dur: [12, 12, 12],
+    n: '恢復伸展', kind: 'off', where: 'home', ppl: 1, dur: [12, 12, 12],
     goal: '休息日或睡前做，放鬆打球最常用到的部位。',
     blocks: [{ t: '伸展放鬆', fix: 1, items: [
       it('cl_lower', T('每個部位 30 秒')), it('cl_upper', T('每個部位 30 秒')),
@@ -3269,6 +3272,7 @@ function toolSpec(rx, lv, f, bump) {
 }
 function sessionMinutes(sess, lv, f) {
   f = f || 1;
+  if (sess.kind === 'off' && typeof guideMinutes === 'function') return guideMinutes(sess, lv, f);      // 在家的課：把每一項實際加起來
   if (f === 1) return sess.dur[lv];
   return Math.round(sess.dur[lv] * (0.4 + 0.6 * f) / 5) * 5;      // 暖身收操不隨負荷增減
 }
@@ -3529,10 +3533,32 @@ function cleanDays(d) {
       const ck = {}, src = isObj(rec[sid]) ? rec[sid].ck : null;
       if (isObj(src)) Object.keys(src).forEach(k => { if (/^\d{1,2}-\d{1,2}$/.test(k) && src[k]) ck[k] = 1; });
       o[sid] = { ck };
+      /* 帶練時跳過的項目、會痛的動作：有才記 */
+      const sk = {}, pn = {}, s2 = isObj(rec[sid]) ? rec[sid] : {};
+      if (isObj(s2.sk)) Object.keys(s2.sk).forEach(k => { if (/^\d{1,2}-\d{1,2}$/.test(k) && s2.sk[k]) sk[k] = 1; });
+      if (isObj(s2.pn)) Object.keys(s2.pn).forEach(k => { if (own(EX, k) && s2.pn[k]) pn[k] = 1; });
+      if (Object.keys(sk).length) o[sid].sk = sk;
+      if (Object.keys(pn).length) o[sid].pn = pn;
     });
     if (Object.keys(o).length) out[ds] = o;
   });
   return out;
+}
+/* 帶練的設定：自己按還是語音數、暖身收操長短、每個動作一下幾秒 */
+function cleanGd(g) {
+  const o = { tap: isObj(g) && g.tap === true, full: isObj(g) && g.full === true, per: {} };
+  if (isObj(g) && isObj(g.per)) Object.keys(g.per).forEach(x => { const v = Number(g.per[x]); if ((own(EX, x) || x === 'mv_catcow') && v >= 0.4 && v <= 12) o.per[x] = Math.round(v * 10) / 10; });
+  return o;
+}
+/* 上一次練到這個動作時會不會痛：最近一次標了會痛、之後沒有再順利做完，就回傳那一天 */
+function lastPain(day, x, ds) {
+  const all = Object.keys(day).filter(d => d < ds).sort().reverse();
+  for (const d of all) for (const sid of Object.keys(day[d])) {
+    const r = day[d][sid], s = getSession(sid); if (!s) continue;
+    if (r.pn && r.pn[x]) return d;
+    if (s.blocks.some((b, bi) => b.items.some((i, ii) => i.x === x && r.ck && r.ck[bi + '-' + ii]))) return '';
+  }
+  return '';
 }
 function cleanOver(v) {
   const out = {};
@@ -4269,7 +4295,7 @@ const PARTS = {
     { id: 'mv_glute', n: '臀部', d: '仰躺，腳踝放在另一腳大腿上，抱向胸口', lr: 1 }
   ],
   cl_upper: [
-    { id: 'mv_chest', n: '胸', d: '前臂靠牆，身體往前轉開', lr: 1 },
+    { id: 'mv_chest', n: '胸口', d: '前臂靠牆，身體往前轉開', lr: 1 },
     { id: 'mv_shoulder', n: '肩膀後側', d: '手臂橫過胸前，另一手往身體壓', lr: 1 },
     { id: 'mv_triceps', n: '上臂後側', d: '手肘舉過頭，另一手輕輕往下壓', lr: 1 },
     { id: 'mv_wrist_up', n: '前臂，掌心朝上', d: '手臂伸直，另一手把手指往身體方向帶', lr: 1 },
@@ -4801,7 +4827,7 @@ function validateGame() {
 
 /* 預錄語音的清單。由 build/voice/make.mjs 產生，不要手改。
    ver 是資料夾名字（換聲音時改），ids 是已經錄好的句子編號，用逗號隔開；檔案在 voice/<ver>/<編號>.mp3 */
-const VOICE = { ver: 'bz1', ids: 'fn8ey2,1tvgpbv,yi6ay1,164mdzq,7l0csa,1hqqsf,12482qz,3fnyn8,q67h2y,14c4war,1sgquew,1rqche,1u4ogkq,1o1cojs,1ih9kng,1hmdgem,als8tu,1nxkqj1,1vbpir6,sywzk6' };
+const VOICE = { ver: 'bz2', ids: 'fn8ey2,1iax5kx,yi6ay1,164mdzq,1b2hlq8,1h7i4tc,12vl4mc,10xxt22,kcxrl0,als8tu,1r8ldzs,iqkdgy,rq3s1p,ryd3yo,1e4divo,1hqqsf,12482qz,3fnyn8,q67h2y,14c4war,1sgquew,1rqche,1u4ogkq,1o1cojs,1ih9kng,1ajkmd7,c02lya,m9p2d2,g0pu5v,k3h9se,1766f63,zgccjd,60hegw,5a84tj,1tadwoo,18r06dn,8brnxv,ysvne1,1mrf8ap,xkhadm,1t3vnio,f0qx5x,xzf768,11sdy3e,wezcum,42imqb,nhghfr,w8w03y,tbgvpl,6io1f6,2jlf3e,z3xv89,zbpuxc,176rabr,1gufhox,90lf5i,1godhtt,1tqacy5,f330yq,1b6ekvo,1iwd82p,4ao2uu,1fuk2v,13ji8mm,1bmtgu3,1rfvhno,olf4jk,1fb33it,ezcn8p,d12keb,1i4pnyz,6qq9uc,li39lt,n4m0rb,okqg13,1hbac83,b7n9wk,wfn9ps,18ijycw,1wkaib6,1phy9sv,d7dq9h,v95l6w,1fhfer7,tf0kdj,rajm9e,18dfrf0,1jxxg5h,7qd8p5,1wlemx8,127zarf,7jp7hb,wlgjgu,1q4s4mv,1x3n4uc,1ara8wr,f92kqi,a7hthh,leqfjp,ok1j1d,ahhp65,13a0bd1,yz2p01,3b7sb,gbvva3,mcmvym,se8p39,1saa5ca,dmfgif,kpj8gz,er9k1f,2ql06x,l5tl0m,yxed7l,1e4x66z,23l14x,1vkfxgj,1msxkrf,1qjl03l,1yu6j48,17b04k2,1onqy3p,1759xjq,1e2x803,apu83o,1wq48fz,1251dl1,7rmqnu,820rvv,iiowde,iwo9a4,e45s0y,6ugot5,1g7y0cn,1r4rq12,1ykmp1c,1gagi4b,195s3o3,j58qoo,1x886t7,1rmq4iz,p9h5dt,yogqj,js07nx,zdtyaj,17hvjau,wzlyg1,1oi46uc,1gyjrkx,1hw98wp,1xw9gwb,1m8lt0b,1jheur,1n9vtfc,pu6p97,b24agc,6y3ci3,i6v9q8,oanthr,8xt1s1,1odoedt,8ojm5a,xh97f9,1n2gi67,1bcp0gr,wrwt45,7z4twr,1gkybzf,1gifl40,poj50v,1yhkvkx,i01yiv,574pb7,pdpuwf,zgvw32,ncvpcs,6a1muq,4x412q,18hg3g0,10nb3dk,fzyd20,12ymi0m,qih7t,tx739z,1wu324s,lv87et,1yw910v,1aonvsf,74hqle,1cjcnb6,15dlirg,17i634t,2fxct8,1f2f1ak,1adbpxi,1x9jy18,486wmz,gmqugh,1m4s1kw,qfol23,lticg,ua60yt,1tom5p0,19q9vnz,wq2his,1wip8kl,mn0xko,tzrmv8,1r3q8hs,1gp6man,1psshr6,1nhvaud,1nrrach,1xncgap,xinl0k,a6oths,13o8e6q,8yv66e,w8f3tj,1dlnye3,okbyzg,mid69z,ao39po,u3b1bz,xenq5n,1n35s7t,13o77in,1ueca3u,1ot22vk,1vxtcgd,hb8iaw,15btix4,tha4b7,1m77ntz,1p6mb9o,1jcm3sw,1lrkgxy,1i9bkyu,1fjussn,lvw99j,1vlvjni,5bgffi,za3y5t,1in5otc,10etsx6,jq6d1r,qb53gj,1sod5ha,1f7033a,12o57lx,1iip177,7fvpc7,1kghe6p,e0z531,26ucmi,1hg163r,ia4tnh,1cg7y0c,tmwt8d,gq7636,vzvyn7,406623,12r3h21,182su0k,wophoa,ex72lo,1ks7wvs,1yi905,xclz73,1n4cmvr,1mql5ij,g2bt03,1khgjqh,17i5bjt,1hbd49p,jqh5nc,jelqau,p49e4y,13n75ly,14xyvny,yx2q3n,18ow31x,1oqrszt,a0ui87,reibub,lvkk9d,1pir1f6,smw7mu,1cn4uyb,152mov2,1ate1y7,1kb394n,8t22uh,8nxrxo,ataonw,1odellf,7tmxy3,2r2rq,se7pf,16p4y00,w29p9a,q4qq2b,hfwvd6,ewewzd,1np51ld,1tfgamz,cylvok,1dpye8f,rhzmgt,1vgqi4z,1epbxyh,12htop4,1ub02ye,2ocbbv,1iok31t,1xyzwp9,18dxmbb,66da5l,4v4wqe,1kk3095,16g794j,1bs2pjn,14yvjyr,1i46p2f,1i91ds8,1esa0m4,1ejb35d,1gyzyv1,ibjzaf,1muhewf,l5fn13,jtevgq,1mbjxca,qto1xd,7aqny4,1hr0ine,1i8051u,fnsu6v,7k89yy,cck9mq,1bh6xl0,1wv9h4k,1uvsas2,prq3l9,1gfg5nf,sktlry,1eubts3,19n7788,1vj7npb,1t7bncr,15hper9,1s9uaql,1h5d0x1,1b2ixqb,1tuwuce,1noh53z,18gqjf8,obmkhb,1nywjaw,n8l05e,8bv1vc,13va4o9,1kc6cf4,1x6qqj9,10k715d,o4ei31,xx4atx,ep4g7h,1l0gaoz,vmlf0r,d9mtzg,1qn67je,1ehf39j,x5dlni,1l8vfet,1obx9w2,1dlnnxx,1ubivny,sg0oqv,1xjm50t,ks4po8,cx5il2,1mdvig7,kziyfs,rtluob,mn8it4,ehw5v2,lffsut,1792b9i,wmgkne,1o99wn7,1y49wsy,hefhvk,1vzd0w2,rpe6fo,1nzitfs,1tifa9a,brfh3o,aikd6f,1vz7t2r,m2lq2p,ev4taf,6cl8g5,y2ty1a,r7dqep,1v8vqr7,1yxxs1y,1iudxxo,kt3sd2,16aqohw,1amazx4,1gejgpv,ngocx0,nrwkm2,scbdva,1g42j82,phoc9h,126vbx2,1js41d7,842x57,1tccyeu,5jnh2k,47oe44,1war2i4,1ypv8ia,fqx23o,zyqvea,cemoyw,197oia5,1qyxwp4,uimfxh,j3py13,kbcvrk,1khi9at,40h29x,ns6inq,1liu1it,magepn,p1lwuz,1l3kw3r,qz5q6a,6yob37,1vzb1ki,ty6783,jdctfk,nj3l8l,1gze0oc,16vi4wh,qatgji,d2vf3a,10c6cjf,1wam50u,1lh5p78,16xjvnt,1l4lzbl,1984p8h,chs4e7,cwurwq,12a0fx2,p1zgw2,q2wt66,clb6r,c0rfgo,dfg0ge,1731myn,1v0gm0t,1ciqwj,n4du4z,17si87u,ili8ks,1pytctl,1g51mik,11cv8en,hbl21t,13fko19,kt90lx,v882y9,frqtm7,o4igt3,192a7m,s4qhuq,iypo1o,buaiv5,molv6y,16pepmq,qbjl60,ib475r,gzfiwi,fnz5q8,knh4ma,kxdvqt,b4asrf,quqg43,1wmflr4,1fherhq,fs7b4u,xwcs3c,1h6h52s,1w7g12p,1vdzg0y,lv18b5,ut6ib6,10g3xi5,1ihz0vz,m87p8r,1p5jkc7,zui8si,xdqcd0,oycgqb,16s0w9e,m42g11,451hx0,yo8v8u,1gnihbr,zlhnjt,nsyg2v,1uxolsr,19z006t,ecr9fn,gcum0w,k2dt7e,1vk3u90,18je6em,zps2af,1s9xcat,1i7jbwp,ylnyk8,11cbaro,1n6tgtl,1mzvaqg,1nf2bnz,1oyoayy' };
 /* 句子的編號：由文字算出來，改了字就是新的一句 */
 function voiceId(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 
@@ -4810,24 +4836,26 @@ function voiceId(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h
    把一堂課排成一連串步驟，照順序走。步驟有三種：
      say    只說一句話
      time   倒數 dur 秒；over 為真時，語音和倒數同時進行（休息用）
-     count  數 reps 下、每下 per 秒；beep 為真時用嗶聲數（太快、語音跟不上的動作）
+     count  數 reps 下、每下 per 秒；beep 為真時用嗶聲數（太快、語音跟不上的動作）；words 是要喊的字（步法點位），lead 為真時一開始就喊第一個
+     wait   等使用者自己按「做完了」；est 是估計要幾秒，只用來算總時間
    時鐘、語音、提示音都由外面給，測試時可以用加速的時鐘從頭跑到尾
    ============================================================ */
 const GD_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-const gdNum = n => n <= 10 ? GD_NUM[n] : n < 20 ? '十' + GD_NUM[n - 10] : n < 100 ? GD_NUM[Math.floor(n / 10)] + '十' + (n % 10 ? GD_NUM[n % 10] : '') : String(n);
+const gdNum = n => n <= 10 ? GD_NUM[n] : n < 20 ? '十' + GD_NUM[n - 10] : n < 100 ? GD_NUM[Math.floor(n / 10)] + '十' + (n % 10 ? GD_NUM[n % 10] : '') : n === 100 ? '一百' : String(n);
 /* 語音沒有回報「說完了」的時候（有些手機不會回報），最多等多久；沒有語音時，留多久給人看字 */
-const gdSayMax = t => 1.5 + String(t).length * 0.32;
+const gdSents = t => String(t).match(/[^。]+。?/g) || [];
+const gdSayMax = t => 1.5 + String(t).length * 0.32 + gdSents(t).length * 0.25;
 const gdRead = t => Math.min(5, 1.2 + String(t).length * 0.1);
-const gdDur = s => s.k === 'time' ? s.dur : s.k === 'count' ? s.reps * s.per + (s.beep ? 0 : 0.7) : 0;
-/* 預估總秒數：一個字大約 0.22 秒 */
-function gdTotal(steps) { return steps.reduce((n, s) => n + gdDur(s) + (s.say && !s.over ? 0.6 + s.say.length * 0.22 : 0), 0); }
+const gdDur = s => s.k === 'time' ? s.dur : s.k === 'wait' ? s.est || 0 : s.k === 'count' ? s.reps * s.per + (s.beep ? 0 : 0.7) : 0;
+/* 預估總秒數：錄好的語音一個字大約 0.25 秒 */
+function gdTotal(steps) { return steps.reduce((n, s) => n + gdDur(s) + (s.say && !s.over ? 0.6 + s.say.length * 0.25 : 0), 0); }
 
 const GD_TAIL = 0.7;     // 用語音數完最後一下，等這麼久再往下走，不然「十」會被下一句蓋掉
 const GD_GAP = 2.5;      // 兩次檢查隔超過這麼久，表示手機睡著或切走了，那段時間不能算
 function GuideRun(steps, io) {
   const r = { steps, i: 0, ph: 'say', paused: false, done: false, why: '', dur: 0, per: 0, idx: 0, t0: 0, el: 0, last: 0, tok: 0, stops: 0, end: 0, flags: {} };
   const cur = () => r.steps[r.i];
-  const total = s => s.k === 'count' ? s.reps * r.per : r.dur;
+  const total = s => s.k === 'count' ? s.reps * r.per : s.k === 'wait' ? Infinity : r.dur;
   const go = () => {
     const s = cur(); r.ph = 'go'; r.t0 = io.now(); r.el = 0; r.idx = 0; r.flags = {};
     if (s.k === 'say') { next(); return; }
@@ -4847,6 +4875,7 @@ function GuideRun(steps, io) {
     else if (s.say) talk(); else go();
   };
   const next = () => {
+    if (io.leave) io.leave(cur());
     if (r.i >= r.steps.length - 1) { r.done = true; r.ph = 'done'; r.tok++; io.ui(r); io.done(r); return; }
     r.i++; enter();
   };
@@ -4860,14 +4889,16 @@ function GuideRun(steps, io) {
     if (r.ph === 'say') { if (t >= r.end) go(); return; }
     const s = cur(); r.el = t - r.t0;
     if (s.k === 'count') {
-      const k = Math.min(s.reps, Math.floor(r.el / r.per + 1e-6));
+      const k = Math.min(s.reps, Math.floor(r.el / r.per + 1e-6) + (s.lead ? 1 : 0));
       if (k > r.idx) { r.idx = k; io.count(k, s, r); io.ui(r); }
+    } else if (s.k === 'wait') {
+      const sec = Math.floor(r.el); if (sec !== r.flags.sec) { r.flags.sec = sec; io.ui(r); }
     } else {
       const left = Math.ceil(r.dur - r.el - 1e-6);
       if (s.at && !r.flags.at && left <= s.at.left && r.dur > s.at.left + 4) { r.flags.at = 1; io.say(s.at.say, () => {}); }
       if (left !== r.flags.sec) { r.flags.sec = left; if (left <= 3 && left >= 1) io.beep('tick'); io.ui(r); }
     }
-    if (r.el >= total(s) + (s.k === 'count' && !s.beep ? GD_TAIL : 0) - 1e-6) next();
+    if (r.el >= total(s) + (s.k === 'count' && !s.beep && !s.lead ? GD_TAIL : 0) - 1e-6) next();
   };
   r.pause = why => {
     if (r.paused || r.done) return;
@@ -4880,10 +4911,13 @@ function GuideRun(steps, io) {
     if (!r.paused || r.done) return;
     r.paused = false; r.why = ''; r.last = io.now();
     if (r.ph === 'say') { talk(); return; }                      // 話說到一半停下來：整句重說
-    if (cur().k === 'count') r.el = r.idx * r.per;               // 數到一半：從這一下重新開始
+    if (cur().k === 'count') r.el = Math.max(0, r.idx - (cur().lead ? 1 : 0)) * r.per;      // 數到一半：從這一下重新開始
+    if (cur().lead) r.idx = Math.max(0, r.idx - 1);              // 點位要再喊一次
     r.t0 = io.now() - r.el; io.ui(r);
   };
   r.next = () => { if (r.done) return; r.paused = false; r.why = ''; r.last = io.now(); r.tok++; io.hush(); next(); };
+  /* 直接跳到第 i 步（跳過一個項目時用），不算做完 */
+  r.to = i => { if (r.done || i <= r.i) return; r.paused = false; r.why = ''; r.last = io.now(); r.tok++; io.hush(); r.i = Math.min(i, r.steps.length - 1); enter(); };
   r.more = sec => { const s = cur(); if (r.done || s.k !== 'time') return; r.dur += sec; io.ui(r); };
   r.speed = d => {
     const s = cur(); if (r.done || s.k !== 'count') return;
@@ -4898,25 +4932,238 @@ function GuideRun(steps, io) {
 function guideTrial() {
   const sq = EX.st_squat, pg = EX.pw_pogo;
   return [
-    { k: 'say', n: '準備', sub: '手機放在看得到的地方', say: '試聽帶練，大約三分鐘。先暖身。' },
+    { k: 'say', n: '準備', sub: '手機放在看得到的地方', say: '試聽帶練，大約三分鐘，先暖身。' },
     { k: 'time', n: '腳踝繞圈，左邊', sub: '關節活動', cue: '幅度由小到大', dur: 15, say: '腳踝，左邊慢慢繞圈，幅度由小到大。' },
     { k: 'time', n: '腳踝繞圈，右邊', sub: '關節活動', cue: '幅度由小到大', dur: 15, say: '換邊。' },
-    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 1 組，共 2 組', cue: sq.cues[0], reps: 10, per: 4, say: '暖身完成。第一個動作，深蹲，第一組，共兩組，每組十下。' + sq.cues[0] + '。準備，開始。' },
-    { k: 'time', rest: 1, over: 1, n: '休息', sub: '下一組：深蹲，第 2 組', cue: sq.cues[1], dur: 30, say: '休息三十秒。' + sq.cues[1] + '。', at: { left: 10, say: '準備第二組。' } },
-    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 2 組，共 2 組', cue: sq.cues[1], reps: 10, per: 4, say: '深蹲，第二組。準備，開始。' },
-    { k: 'count', x: 'pw_pogo', n: pg.n, sub: '1 組，用嗶聲數', cue: pg.cues[0], reps: 20, per: 0.5, beep: 1, say: '下一個，原地彈跳，二十下，跟著嗶聲。' + pg.cues[0] + '。準備，開始。' },
-    { k: 'say', n: '完成', sub: '', say: '今天全部完成。' }
+    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 1 組，共 2 組', cue: sq.cues[0], reps: 10, per: 4, say: '暖身完成，第一個動作是深蹲，每組十下，總共兩組。' + sq.cues[0] + '。第一組，準備，開始。' },
+    { k: 'time', rest: 1, over: 1, n: '休息', sub: '下一組：深蹲，第 2 組', cue: sq.cues[1], dur: 30, say: '好，休息三十秒。' + sq.cues[1] + '。', at: { left: 10, say: '準備第二組。' } },
+    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 2 組，共 2 組', cue: sq.cues[1], reps: 10, per: 4, say: '第二組，準備，開始。' },
+    { k: 'count', x: 'pw_pogo', n: pg.n, sub: '1 組，用嗶聲數', cue: pg.cues[0], reps: 20, per: 0.5, beep: 1, say: '下一個是原地彈跳，做二十下，跟著嗶聲做。' + pg.cues[0] + '。準備，開始。' },
+    { k: 'say', n: '完成', sub: '', say: '今天的訓練全部完成，辛苦了，記得喝水。' }
   ];
 }
-/* 一串步驟會說到的每一句話（數數也算），用來錄音和先下載 */
+/* 一段話照句號拆開錄：每一句本身要是講得完整的一段（短的用逗號連起來），不然分開錄會一截一截的，聽起來像機器 */
 function guideTexts(steps) {
-  const o = [];
-  steps.forEach(s => { if (s.say) o.push(s.say); if (s.at) o.push(s.at.say); if (s.k === 'count' && !s.beep) for (let i = 1; i <= s.reps; i++) o.push(gdNum(i)); });
-  return Array.from(new Set(o));
+  const o = {}, add = t => gdSents(t).forEach(q => { o[q] = 1; });
+  steps.forEach(s => {
+    if (s.say) add(s.say); if (s.at) add(s.at.say);
+    if (s.words) s.words.forEach(w => { o[w] = 1; }); else if (s.k === 'count' && !s.beep) for (let i = 1; i <= s.reps; i++) o[gdNum(i)] = 1;
+  });
+  return Object.keys(o);
 }
 const VOICE_TEST = '試聽，聽得到嗎';
-/* 全部要錄的句子 */
-function voiceTexts() { return Array.from(new Set([VOICE_TEST].concat(guideTexts(guideTrial())))); }
+/* 全部要錄的句子：試聽版、在家的課、暖身和收操 */
+function voiceTexts() {
+  const tr = guideTrial(), whole = []; tr.forEach(s => [s.say, s.at && s.at.say].forEach(t => { if (t) whole.push.apply(whole, gdSents(t)); }));
+  return Array.from(new Set([VOICE_TEST].concat(whole, Array.from({ length: 10 }, (_, i) => gdNum(i + 1)), guideAllTexts(s => s.kind !== 'court'))));
+}
+
+/* ============================================================
+   把一份課表排成語音帶練的步驟（純邏輯，不碰畫面）
+   每個步驟帶著 key（段落-項目，和打勾用的一樣），做完一項就打一項的勾
+   ============================================================ */
+/* 一下要幾秒：照動作說明的快慢定的，在帶練畫面可以調，調過的記在設定裡 */
+const GP_SEC = {
+  st_squat: 4, st_lunge: 9, st_split: 4, st_rdl: 4, st_bridge: 4, st_calf: 5, st_deadbug: 4, st_antirot: 4, st_er: 3, st_forearm: 3, st_row: 3, st_pushup: 3, st_ytw: 3,
+  pw_pogo: 0.5, pw_squat_jump: 4, pw_skater: 3, pw_hop_stick: 5, pw_split_jump: 2, so_swing: 3, so_finger: 1, so_grip: 1, wu_shadow: 3, mv_catcow: 6,
+  fw_ready: 3, fw_front: 4, fw_rear: 4,
+  fw_six: 18, fw_two: 5, so_serve: 6, cd_shuttle: 3, mb_net: 3, mb_rear: 3, mb_four: 3, mb_defense: 3, mb_smash_net: 4, tc_net_kill: 5      // 這一行自己按下一個，秒數只用來估時間
+};
+const GP_BEEP = ['pw_pogo', 'so_finger', 'so_grip'];                         // 太快，語音跟不上，用嗶聲數
+const GP_ALT = ['st_deadbug', 'pw_skater', 'pw_split_jump', 'fw_front', 'fw_rear'];      // 左右輪流做的動作，不是一邊做完再換邊
+const GP_BOTH = ['st_side_plank', 'st_ankle'];                               // 計時的動作裡，要換邊的
+const GP_VAR = { st_forearm: ['腕屈', '腕伸', '旋前旋後'], st_ytw: ['手臂擺成 Y', '手臂擺成 T', '手臂擺成 W'] };      // 「每個動作」「各」指的是哪幾個
+const gpRest = x => (/^pw/.test(x) || /^mb/.test(x) ? 60 : /^st_(squat|lunge|split|rdl)/.test(x) ? 45 : x === 'cd_shuttle' ? 90 : 30);
+const CALL_PTS = {}; CALL_POINTS.forEach(p => { CALL_PTS[p.id] = p.n; });
+const GP_GO = '準備，開始。', GP_PRESS = '做完按下一個。', GP_MOVE = 12;        // 換動作時至少留 12 秒走位、拿器材；要說的話比較長就跟著加長
+/* 暖身和收操每個小動作做多久：[完整版, 短版]。次數的用下數，其他是秒數（要換邊的是每一邊） */
+const GP_PART = { wu_joint: [15, 8], wu_dynamic: [25, 16], wu_activate: [10, 10], wu_shadow: [10, 4], cl_lower: [30, 20], cl_upper: [30, 20], cl_back: [30, 30], cl_roll: [45, 30] };
+const GP_RX = { wu_joint: '各約 8 秒', wu_dynamic: '每個動作約 16 秒', wu_activate: '各 10 秒 × 1', wu_shadow: '各 4 下', cl_lower: '每個部位每邊 20 秒', cl_upper: '每個部位每邊 20 秒', cl_roll: '每個部位 30 秒' };
+/* 使用者選的設定，由畫面那邊填進來。short：在家的課用短版暖身和收操（場上的課一律完整版） */
+const GP_SET = { short: true, tap: false, per: {} };
+const gpShort = sess => !!GP_SET.short && sess.kind !== 'court';
+const gpIsPart = i => typeof PARTS !== 'undefined' && !!PARTS[i.x] && i.rx.k === 'txt' && !/正手、反手/.test(i.rx.v[0]);
+/* 這一項在這一週的份量（固定的段落不隨負荷增減） */
+const gpF = (b, f) => (b.fix === 2 ? Math.min(1, f) : b.fix ? 1 : f);
+/* 畫面上的份量文字：短版就寫短版的，不會寫 30 秒卻只帶 20 秒 */
+function rxText(sess, i, lv, f, bump) { return gpIsPart(i) && gpShort(sess) && GP_RX[i.x] ? GP_RX[i.x] : fmtRx(i.rx, lv, f, bump); }
+
+/* 要說出口的文字：數字換成中文，符號換成唸得出來的說法 */
+function gpSay(t) {
+  return String(t).replace(/（[^）]*）/g, '').replace(/(\d+)\s*(?:–|-)\s*(\d+)/g, '$1到$2').replace(/\s*×\s*/g, '，做')
+    .replace(/(^|[^\d])2(?=\s*(下|組|輪|趟|回|分鐘|局|次|顆))/g, '$1兩').replace(/\d+/g, n => gdNum(+n)).replace(/Y-T-W/g, 'Y T W')
+    .replace(/([\u4e00-\u9fff，、。])\s+(?=[\u4e00-\u9fff])/g, '$1').replace(/([\u4e00-\u9fff])\s+(?=[A-Z])/g, '$1').trim();
+}
+const gpDot = t => (/[。！？]$/.test(t) ? t : t + '。');
+const gpLen = s => (s % 60 === 0 ? gpSay(s / 60 + ' 分鐘') : gpSay(s + ' 秒'));
+const gpAll = (n, u) => (n > 1 ? '總共' : '做') + gpSay(n + ' ' + u) + '。';
+const gpNth = (n, u) => '第' + gdNum(n) + u;
+
+/* 一堂課的全部步驟。o.only：只排這幾段；o.skip：這些 key 已經做完，不排；o.rnd：步法點位的亂數 */
+function guideSteps(sess, lv, f, o) {
+  o = o || {}; f = f || 1;
+  const out = [], short = gpShort(sess); let prev = null, no = 0;
+  const all = [];
+  sess.blocks.forEach((b, bi) => {
+    if (o.only && o.only.indexOf(bi) < 0) return;
+    itemsOf(b, lv).forEach((i, n) => all.push({ b, bi, i, n, key: bi + '-' + b.items.indexOf(i) }));
+  });
+  const todo = all.filter(a => !(o.skip && o.skip[a.key])), cont = todo.length < all.length;
+  todo.forEach(a => {
+    const st = gpItem(sess, a.i, lv, gpF(a.b, f), a.n % 2 === 0, short, o.rnd);
+    if (!st.length) return;
+    /* 換段落時多說一句：先暖身、暖身完成、接著收操 */
+    const warm = b => /暖身/.test(b.t), cool = b => /收操|伸展放鬆/.test(b.t);
+    let pre = '';
+    if (!prev) pre = cont ? '接著做，' : warm(a.b) ? '先暖身，' : '';
+    else if (prev !== a.b) pre = warm(prev) ? '暖身完成，' : cool(a.b) ? '主課完成，接著收操，' : '';
+    const nm = gpSay(EX[a.i.x].n), s0 = st[0], t0 = s0.say || '';
+    s0.say = pre + (prev && !/收操/.test(pre) ? '下一個是' : '') + nm + (/^做/.test(t0) ? '，' : '。') + t0;      // 短句用逗號連起來，錄的時候一口氣講完，語調才不會斷
+    if (s0.ready) s0.dur = Math.max(GP_MOVE, Math.ceil(s0.say.length * 0.27 + gdSents(s0.say).length * 0.2) + 2);
+    prev = a.b; no++;
+    st.forEach((s, k) => { s.key = a.key; s.b = a.b.t; s.no = no; s.of = todo.length; s.x = a.i.x; s.item = EX[a.i.x].n; if (a.i.note) s.note = a.i.note; s.last = k === st.length - 1; out.push(s); });
+  });
+  if (out.length) out.push({ k: 'say', n: '完成', sub: '', say: '今天的訓練全部完成，辛苦了，記得喝水。' });
+  return out;
+}
+
+/* 一個項目排成幾個步驟 */
+function gpItem(sess, i, lv, f, bump, short, rnd) {
+  const x = i.x, e = EX[x], rx = i.rx, st = [], cue = k => e.cues[k % e.cues.length], per = GP_SET.per[x] || GP_SEC[x] || 4;
+  const T = (n, sub, dur, say, more) => st.push(Object.assign({ k: 'time', n, sub, dur, say, cue: cue(0) }, more));
+  const rest = (sec, sub, k, next) => T('休息', sub, sec, '好，休息' + gpLen(sec) + '。' + gpDot(gpSay(cue(k))), { rest: 1, over: 1, cue: cue(k), at: next && sec >= 20 ? { left: 10, say: next } : undefined });
+  const move = say => T('準備', '接下來：' + e.n, GP_MOVE, say, { rest: 1, over: 1, ready: 1 });
+  const wait = (n, sub, say, est, more) => st.push(Object.assign({ k: 'wait', n, sub, say: say + GP_PRESS, est: est || 0, cue: cue(0) }, more));
+  const c0 = gpDot(gpSay(cue(0)));
+
+  if (gpIsPart(i)) { gpParts(x, short, st); return st; }
+
+  if (rx.k === 'min') {
+    const sec = scaleN(rx.v[lv], f) * 60, swap = /過半交換|交換角色/.test(i.note || '');
+    T(e.n, i.note || '', sec, '做' + gpLen(sec) + '。' + c0, { at: swap ? { left: sec / 2, say: '時間過半，交換角色。' } : sec >= 300 ? { left: 60, say: '剩最後一分鐘。' } : undefined });
+  } else if (rx.k === 'hold') {
+    const n = setsFor(rx.s[lv], f, bump), sec = rx.sec[lv], two = GP_BOTH.indexOf(x) >= 0 || /左右/.test(i.note || '');
+    move(c0 + (two ? '每邊' : '每組') + gpLen(sec) + '，' + gpAll(n, '組'));
+    for (let k = 1; k <= n; k++) {
+      const s = '第 ' + k + ' 組，共 ' + n + ' 組';
+      T(e.n + (two ? '，第一邊' : ''), s, sec, gpNth(k, '組') + '，' + GP_GO, { cue: cue(k - 1) });
+      if (two) T(e.n + '，另一邊', s, sec, '換邊，' + GP_GO, { cue: cue(k - 1) });
+      if (k < n) rest(30, '下一組：第 ' + (k + 1) + ' 組', k, '準備' + gpNth(k + 1, '組') + '。');
+    }
+  } else if (rx.k === 'int') {
+    const n = Math.max(2, Math.round(rx.n[lv] * f)), g = rx.g[lv], w = rx.w[lv], r = rx.r[lv];
+    move(c0 + '動' + gpLen(w) + '，休息' + gpLen(r) + '，' + (g > 1 ? '每組' + gpSay(n + ' 回') + '，' + gpAll(g, '組') : gpAll(n, '回')));
+    for (let s = 1; s <= g; s++) {
+      for (let k = 1; k <= n; k++) {
+        T(e.n, '第 ' + k + ' 回，共 ' + n + ' 回' + (g > 1 ? '，第 ' + s + ' 組' : ''), w, k === 1 ? GP_GO : '', { cue: cue(k - 1) });
+        if (k < n) T('休息', '下一回：第 ' + (k + 1) + ' 回', r, '休息。', { rest: 1, over: 1, cue: cue(k), at: r >= 20 ? { left: 10, say: '準備' + gpNth(k + 1, '回') + '。' } : undefined });
+      }
+      if (s < g) rest(120, '下一組：第 ' + (s + 1) + ' 組', s, '準備' + gpNth(s + 1, '組') + '。');
+    }
+  } else if (rx.k === 'call') {
+    const n = setsFor(rx.s[lv], f, bump), pts = rx.n[lv], gap = rx.gap[lv];
+    move(c0 + '每組' + gpSay(pts + ' 個點') + '，' + gpAll(n, '組'));
+    for (let k = 1; k <= n; k++) {
+      const w = []; let p = 0; for (let q = 0; q < pts; q++) { p = nextCall([1, 2, 3, 4, 5, 6], p, rnd); w.push(CALL_PTS[p]); }
+      st.push({ k: 'count', lead: 1, words: w, n: e.n, sub: '第 ' + k + ' 組，共 ' + n + ' 組', cue: cue(k - 1), reps: pts, per: gap, say: gpNth(k, '組') + '，' + GP_GO });
+      if (k < n) rest(60, '下一組：第 ' + (k + 1) + ' 組', k, '準備' + gpNth(k + 1, '組') + '。');
+    }
+  } else if (rx.k === 'sets') {
+    gpSets(i, setsFor(rx.s[lv], f, bump), String(rx.r[lv]), { x, e, st, cue, per, c0, move, wait, rest });
+  } else {
+    const t = String(rx.v[lv]), m = t.match(/(\d+) 分鐘/), c = t.match(/(\d+) 下/);
+    if (/每人/.test(t) && m) {
+      for (let k = 0; k < Math.max(2, sess.ppl); k++) T(e.n, t, m[1] * 60, k ? '換人。' : gpDot(gpSay(t)) + c0);
+    } else if (m && !/回/.test(t)) T(e.n, t, m[1] * 60, '做' + gpLen(m[1] * 60) + '。' + c0);
+    else if (c && !/回/.test(t) && per) gpSets(i, 1, t, { x, e, st, cue, per, c0, move, wait, rest });
+    else {
+      /* 顛球、比賽這類：說份量，做完自己按。估得出來的才算時間 */
+      const q = t.match(/× (\d+) 回/), two = /正手、反手各/.test(t) ? 2 : 1, n = q ? +q[1] : 1;
+      const est = c && q ? (c[1] * two + 15) * n : m && q ? (m[1] * 60 + 15) * n : /輪|顆/.test(t) ? (+(t.match(/(\d+)/) || [0, 1])[1]) * per : 0;
+      wait(e.n, t, gpDot(gpSay(t)) + c0, est, est ? {} : { open: 1 });
+    }
+  }
+  return st;
+}
+
+/* 幾組 × 幾下 */
+function gpSets(i, n, r, h) {
+  const { x, e, st, cue, per, c0, move, wait, rest } = h, m = r.match(/(\d+)(?:–(\d+))?\s*(下|次|趟|輪|顆)/), cnt = m ? +(m[2] || m[1]) : 10, u = m ? m[3] : '下';
+  const alt = GP_ALT.indexOf(x) >= 0, hand = /正手、反手|正反手/.test(r), swap = x === 'so_grip', beep = GP_BEEP.indexOf(x) >= 0, gap = gpRest(x);
+  const count = u === '下' || u === '次' || (alt && u === '趟');
+  const two = !alt && !swap && !hand && /每邊|左右|單腳/.test(r);
+  const vars = GP_VAR[x] && /各|每個/.test(r) ? GP_VAR[x] : hand && !swap ? ['正手', '反手'] : two ? ['第一邊', '另一邊'] : [''];
+  const reps = alt || (swap && hand) ? cnt * 2 : cnt;
+  const pre = (r.match(/^(單腳|跪姿)/) || [''])[0], load = /加重量/.test(r) ? '加重量，' : '';
+  const amt = load + (pre ? pre + '，' : '') + (alt ? '左右輪流，每組' : vars.length > 1 ? (two ? '每邊' : hand ? '正手、反手各' : '每個動作') : '每組') + gpSay(reps + ' ' + u);
+  const setsub = k => '第 ' + k + ' 組，共 ' + n + ' 組';
+  if (!count) {
+    /* 發球、多球、折返跑：語音沒辦法替你數，做完自己按 */
+    for (let k = 1; k <= n; k++) {
+      wait(e.n + '，' + r, setsub(k), k === 1 ? c0 + amt + '，' + gpAll(n, '組') : gpNth(k, '組') + '，', cnt * vars.length * (GP_SEC[x] || 5) * (/每條路線/.test(r) ? 3 : 1), { cue: cue(k - 1) });
+      if (k < n) rest(gap, '下一組：第 ' + (k + 1) + ' 組', k, '準備' + gpNth(k + 1, '組') + '。');
+    }
+    return;
+  }
+  move(c0 + amt + '，' + gpAll(n, '組') + (beep ? '跟著嗶聲做。' : ''));
+  for (let k = 1; k <= n; k++) {
+    vars.forEach((v, vi) => {
+      const say = (vi === 0 ? gpNth(k, '組') + '，' + (v && !two ? gpSay(v) + '，' : '') : two ? '換邊，' : gpSay(v) + '，');
+      const s = { n: e.n + (v ? '，' + v : ''), sub: setsub(k) + (load ? '，加重量' : '') + (pre ? '，' + pre : ''), cue: cue(k - 1) };
+      if (GP_SET.tap && !beep) st.push(Object.assign(s, { k: 'wait', n: s.n + '，' + reps + ' ' + u, say: say + GP_PRESS, est: reps * per }));
+      else st.push(Object.assign(s, { k: 'count', reps, per, say: say + GP_GO }, beep ? { beep: 1 } : {}));
+    });
+    if (k < n) rest(gap, '下一組：第 ' + (k + 1) + ' 組', k, '準備' + gpNth(k + 1, '組') + '。');
+  }
+}
+
+/* 暖身和收操：一個小動作一個步驟，要換邊的分兩步 */
+function gpParts(x, short, st) {
+  const e = EX[x], ps = PARTS[x], d = GP_PART[x][short ? 1 : 0], rounds = x === 'wu_activate' && !short ? 2 : 1, half = x === 'cl_roll' || x === 'wu_dynamic';
+  for (let r = 1; r <= rounds; r++) {
+    ps.forEach((p, k) => {
+      const sub = e.n + ' ' + (k + 1) + ' / ' + ps.length + (rounds > 1 ? '，第 ' + r + ' 輪' : ''), g = p.id;
+      const say = (k || r > 1 ? '' : gpDot(gpSay(e.cues[0]))) + (r > 1 ? gpDot(gpSay(p.n)) : gpSay(p.n) + '，' + gpDot(gpSay(p.d)));
+      if (x === 'wu_shadow' || g === 'mv_catcow') {
+        const reps = x === 'wu_shadow' ? d : 10, per = GP_SET.per[g] || GP_SEC[x === 'wu_shadow' ? x : g];
+        st.push({ k: 'count', g, pk: x === 'wu_shadow' ? '' : g, n: p.n, sub, cue: p.d, reps, per, say: say + GP_GO }); return;
+      }
+      const sec = p.lr && half ? Math.round(d / 2) : d;
+      st.push({ k: 'time', g, n: p.n + (p.lr ? '，第一邊' : ''), sub, cue: p.d, dur: sec, say });
+      if (p.lr) st.push({ k: 'time', g, n: p.n + '，另一邊', sub, cue: p.d, dur: sec, say: '換邊。' });
+    });
+  }
+}
+
+/* 估一堂課幾分鐘。場上的課有比賽和對練，先照原本標示的時間 */
+const gpMin = {};
+function guideMinutes(sess, lv, f) {
+  f = f || 1;
+  const id = Object.keys(SESS).find(k => SESS[k] === sess) || Object.keys(MENUS).find(k => MENUS[k] === sess) || '';
+  const k = [id, lv, f, gpShort(sess), GP_SET.tap, JSON.stringify(GP_SET.per)].join('|');
+  if (id && gpMin[k]) return gpMin[k];
+  const m = Math.max(1, Math.round(gdTotal(guideSteps(sess, lv, f, { rnd: () => 0 })) / 60));
+  if (id) gpMin[k] = m;
+  return m;
+}
+/* 全部可能說到的句子（在家的課、暖身和收操；短版和完整版都要） */
+function guideAllTexts(want) {
+  const o = {}, keep = { short: GP_SET.short, tap: GP_SET.tap };
+  const add = ss => guideTexts(ss).forEach(t => { o[t] = 1; });
+  [true, false].forEach(short => [false, true].forEach(tap => {
+    GP_SET.short = short; GP_SET.tap = tap;
+    [SESS, MENUS].forEach(G => Object.keys(G).forEach(id => {
+      const s = G[id]; if (!want(s, id)) return;
+      for (let lv = 0; lv < 3; lv++) [1, 1.1, 1.2, 0.6].forEach(f => {
+        const only = s.kind === 'lift' ? s.blocks.map((b, i) => (/暖身|收操/.test(b.t) ? i : -1)).filter(i => i >= 0) : null;
+        add(guideSteps(s, lv, f, { only, rnd: () => 0 })); add(guideSteps(s, lv, f, { only, rnd: () => 0, skip: { '0-0': 1 } }));     // 順序要固定，分開錄才不會漏
+      });
+    }));
+  }));
+  Object.assign(GP_SET, keep);
+  Object.keys(CALL_PTS).forEach(k => { o[CALL_PTS[k]] = 1; });
+  return Object.keys(o);
+}
 
 /* ============================================================
    App 核心：狀態、儲存、小工具、圖示、球場圖、對話面板、聲音
@@ -4931,7 +5178,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 /* ---------- 狀態與儲存 ---------- */
 const KEY = 'badminton-handbook-v1';
-const APP_VER = '2026-12-31 小動作示範版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
+const APP_VER = '2027-01-02 語音帶練版';           // 設定面板最下面顯示，用來確認手機上已經換成新版
 const store = {
   ok: true,          // 這個環境能不能讀寫儲存空間
   empty: false,      // 讀得到，但裡面還沒有資料
@@ -4961,7 +5208,7 @@ function defaultStart() {
 function defaultState() {
   return {
     v: 2, setup: false,
-    set: { level: 0, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, loud: false, kg: null, eq: 'none', kgs: [] },
+    set: { level: 0, days: ['rest', 'court', 'rest', 'off', 'rest', 'court', 'rest'], start: defaultStart(), sys: 21, sound: true, voice: true, loud: false, kg: null, eq: 'none', kgs: [], gd: cleanGd(null) },
     day: {},        // day[日期][課表代碼] = { ck: { '段落-項目': 1 } }
     over: {},       // over[日期] = 當天改做的課表代碼
     logs: [],       // { id, date, kind, title, min, rpe, note, result, score, sid }
@@ -4996,7 +5243,8 @@ function normalize(s) {
       calf: st.calf === true,
       theme: st.theme === 'light' || st.theme === 'dark' ? st.theme : 'auto',
       goal: ['foot', 'skill', 'muscle', 'safe'].indexOf(st.goal) >= 0 ? st.goal : null,
-      fs: [1, 1.15, 1.3].indexOf(Number(st.fs)) >= 0 ? Number(st.fs) : 1
+      fs: [1, 1.15, 1.3].indexOf(Number(st.fs)) >= 0 ? Number(st.fs) : 1,
+      gd: cleanGd(st.gd)
     },
     day: cleanDays(s.day), over: cleanOver(s.over), logs: cleanLogs(s.logs), tests: cleanTests(s.tests), arch: cleanArch(s.arch),
     sb: { names: cleanNames(sb.names), mode: sb.mode === 'S' ? 'S' : 'D', first: Number(sb.first) === 1 ? 1 : 0 },
@@ -5350,7 +5598,7 @@ const clipPath = id => 'voice/' + VOICE.ver + '/' + id + '.mp3';
 /* 開始前先把這一堂的句子抓下來：說的時候不會慢半拍，之後沒有網路也能用（離線程式會存起來） */
 function clipLoad(texts) {
   if (typeof fetch !== 'function' || !window.URL || !window.URL.createObjectURL) return;
-  Array.from(new Set(texts.map(clipId))).filter(id => id && !CLIP.url[id]).forEach(id => {
+  Array.from(new Set(texts.reduce((a, t) => a.concat(clipId(t) ? clipId(t) : gdSents(t).map(clipId)), []))).filter(id => id && !CLIP.url[id]).forEach(id => {
     fetch(clipPath(id)).then(r => (r.ok ? r.blob() : null)).then(b => { if (b) CLIP.url[id] = window.URL.createObjectURL(b); }).catch(() => {});
   });
 }
@@ -5402,10 +5650,26 @@ function hasVoice() { return !!zhVoice(); }
    1.8 秒還沒開始說，就換手機預設的中文語音再試一次；連續兩句都說不出來，這次就不再試，改用提示音 */
 const SPK = { id: 0, u: null, bad: 0, ok: 0, last: '', cx: 0 };
 function speakCancel() { try { if (canSpeak()) { window.speechSynthesis.cancel(); SPK.cx = Date.now(); } } catch (e) { /* 忽略 */ } }
-function speakStop() { SPK.id++; clipStop(); speakCancel(); }
+function speakStop() { seqN++; SPK.id++; clipStop(); speakCancel(); }
 function speakReset() { SPK.bad = 0; SPK.ok = 0; SPK.last = ''; CLIP.bad = {}; CLIP.ok = 0; CLIP.last = ''; }
-/* 有錄好的這一句就播錄好的，沒有才用手機的語音 */
+/* 一段話裡有幾句是分開錄的：一句接一句播，沒錄到的那一句用手機的語音補 */
+let seqN = 0;
+function speakSeq(list, onFail, onEnd) {
+  const n = seqN; let i = 0, ok = 0;
+  const go = () => {
+    if (n !== seqN) return;
+    if (i >= list.length) { if (ok) { if (onEnd) onEnd(); } else if (onFail) onFail(); return; }
+    if (!speakOne(list[i++], go, () => { ok++; go(); })) go();
+  };
+  go(); return true;
+}
 function speak(text, onFail, onEnd) {
+  seqN++;
+  if (S.set.voice && !clipId(text)) { const q = gdSents(text); if (q.length > 1 && q.some(clipId)) return speakSeq(q, onFail, onEnd); }
+  return speakOne(text, onFail, onEnd);
+}
+/* 有錄好的這一句就播錄好的，沒有才用手機的語音 */
+function speakOne(text, onFail, onEnd) {
   const rec = S.set.voice ? clipId(text) : '';
   if (rec) {
     audioUse(); SPK.id++; if (canSpeak() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) speakCancel();
@@ -5875,7 +6139,7 @@ function rowsHTML(sess, lv, f, opt) {
     const ff = b.fix === 2 ? Math.min(1, f) : b.fix ? 1 : f;       // fix 1：固定不變；fix 2（跳躍）：不加量，但減量週和輕量版要跟著減
     const rows = items.map((i, n) => {
       const key = bi + '-' + b.items.indexOf(i), ex = EX[i.x], bump = n % 2 === 0;
-      const hp = opt.hy && opt.hy[i.x], nm = hp ? hp.n : ex.n, rx = hp ? hp.sets + ' 組 × ' + hp.lo + '–' + hp.hi + ' 下' : fmtRx(i.rx, lv, ff, bump), spec = hp ? null : toolSpec(i.rx, lv, ff, bump), sj = spec ? esc(JSON.stringify(spec)) : '';
+      const hp = opt.hy && opt.hy[i.x], nm = hp ? hp.n : ex.n, rx = hp ? hp.sets + ' 組 × ' + hp.lo + '–' + hp.hi + ' 下' : rxText(sess, i, lv, ff, bump), spec = hp ? null : toolSpec(i.rx, lv, ff, bump), sj = spec ? esc(JSON.stringify(spec)) : '';
       const done = !!(opt.ck && opt.ck[key]);
       return '<li class="row' + (opt.live ? '' : ' plain') + (done ? ' is-done' : '') + '" data-key="' + key + '">' +
         (opt.live ? '<label class="ck-wrap"><input class="ck" type="checkbox" id="ck-' + key + '" data-ck="' + key + '"' + (done ? ' checked' : '') + ' aria-label="完成：' + esc(nm) + '"></label>' : '') +
@@ -6023,6 +6287,7 @@ function viewToday() {
     }
     /* 今天的課表要儘快看得到：只有跟「今天能不能練」有關的提醒放在前面，其他放到課表後面 */
     html += alertsHTML(ti) + hint + sys15HTML() + hyMissHTML(ti) + hyTodayHTML(ti) + vitHTML(ti) + readyHTML(ti);
+    if (ti.sess.kind === 'off' && !lg) html += gdCardHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2, hy: ti.sid === HY_SID ? hyRows(ti) : null });
     if (lg) {
       const nxd = nextPlanned(t);
@@ -6146,7 +6411,7 @@ function viewMenu() {
     html += '<div class="cards">' + list.map(id => {
       const m = MENUS[id];
       return '<button class="card" type="button" data-act="preview" data-sid="' + id + '"><b>' + esc(m.n) + '</b><p>' + esc(m.goal) + '</p>' +
-        '<span class="pills"><span class="pill">' + m.dur[lv] + ' 分鐘</span><span class="pill">' + pplLabel(m.ppl) + '</span>' +
+        '<span class="pills"><span class="pill">' + sessionMinutes(m, lv, 1) + ' 分鐘</span><span class="pill">' + pplLabel(m.ppl) + '</span>' +
         '<span class="pill ' + (m.where === 'court' ? 'court' : 'off') + '">' + (m.where === 'court' ? '球場' : m.where === 'home' ? '在家' : '任何空地') + '</span></span></button>';
     }).join('') + '</div>';
   } else if (UI.menuSeg === 'ex') {
@@ -7007,7 +7272,7 @@ function sbSaveLog() {
 }
 
 /* ============================================================
-   語音帶練的畫面。現在只有試聽版：先確認手機上的聲音、螢幕、暫停都正常，再接上全部課表
+   語音帶練的畫面：試聽版在這裡，整堂課的在 app-coach.js，兩邊共用同一個播放畫面
    ============================================================ */
 let GD = null;
 const GD_Q = [
@@ -7015,8 +7280,10 @@ const GD_Q = [
   { k: 'tone', q: '開靜音時，聽得到嗶聲嗎', o: ['聽得到', '沒有', '沒注意'] },
   { k: 'clear', q: '語音聽得懂嗎', o: ['清楚', '有幾句怪怪的', '聽不懂'] }
 ];
+/* 一串步驟會說到的話，連數字和點位一起 */
+const stepSays = steps => steps.reduce((a, s) => a.concat(s.say || [], s.at ? s.at.say : []), []).concat(guideTexts(steps));
 function openGuideTrial() {
-  clipLoad(guideTexts(guideTrial()));
+  clipLoad(stepSays(guideTrial()));
   const st = { run: null, h: null, ans: {}, squat: 4, step: -1 };
   GD = st;
   st.d = openSheet({
@@ -7034,25 +7301,32 @@ function gdIntroHTML() {
 }
 function gdStart() {
   const st = GD; if (!st) return;
-  clearInterval(st.h); st.ans = {}; st.step = -1; st.squat = 4; st.lit = null; st.skips = 0;
+  st.ans = {}; st.squat = 4; gdPlay(st, guideTrial());
+}
+/* 開始走一串步驟。一定要在使用者按下去的當下呼叫，手機才會允許出聲 */
+function gdPlay(st, steps) {
+  clearInterval(st.h); st.step = -1; st.key = ''; st.lit = null; st.skips = 0;
   audioCtx(); wakeOn(); speakReset();
-  if (S.set.voice && canSpeak() && !hasVoice() && !clipId(guideTrial()[0].say)) toast('這台裝置沒有中文語音，改用提示音和大字');
+  if (S.set.voice && canSpeak() && !hasVoice() && !stepSays(steps.slice(0, 1)).some(clipId)) toast('這台裝置沒有中文語音，改用提示音和大字');
   setSheetBody(st.d, '<div class="tm run gd"><div class="stage" id="gdStage" data-ph="prep"><div class="stage-ph" id="gdN"></div><div class="stage-t" id="gdT"></div><div class="stage-s" id="gdS"></div><div class="gd-cue" id="gdC"></div>' +
     '<div class="stage-bar"><i id="gdBar"></i></div></div><p class="sr" id="gdSay" role="status" aria-live="polite"></p>' +
     '<div class="ctl"><button class="btn quiet" type="button" data-act="gdPause" id="gdPauseBtn">暫停</button><button class="btn" type="button" data-act="gdNext" id="gdNextBtn">做完了</button></div>' +
-    '<div class="ctl" id="gdMoreRow"></div><div id="gdHow"></div></div>');
-  st.run = GuideRun(guideTrial(), {
+    '<div class="ctl" id="gdMoreRow"></div><div id="gdAsk"></div><div id="gdHow"></div></div>');
+  const sb = $('.sheet-b', st.d); if (sb) sb.scrollTop = 0;            // 小螢幕：開始前捲到下面按開始，開始後要看得到大字
+  st.run = GuideRun(steps, {
+    leave: s => { if (st.leave) st.leave(s); },
     now: () => performance.now() / 1000,
     say: (t, cb) => speak(t, cb, cb),
     hush: speakStop,
     beep: k => { if (k === 'go') { beep(1175, 420, 0.6); buzz(180); } else beep(880, 110, 0.4); },
     count: (n, s) => {
+      if (s.words) { if (!speak(s.words[n - 1], () => beep(880, 140, 0.5))) beep(880, 140, 0.5); return; }
       if (n === s.reps && s.beep) { beep(1175, 420, 0.6); return; }
       const b = () => beep(n === s.reps ? 1175 : 880, 90, 0.5);
       if (s.beep || !speak(gdNum(n), b)) b();
     },
     ui: gdUI,
-    done: () => gdEnd(st)
+    done: () => (st.end ? st.end() : gdEnd(st))
   });
   st.t0 = Date.now();
   st.run.start();
@@ -7064,24 +7338,26 @@ function gdUI(r) {
   if (!stage) return;
   stage.setAttribute('data-ph', r.paused ? 'pause' : r.ph === 'say' ? 'prep' : s.rest ? 'rest' : 'work');
   set('#gdN', s.n);
-  const big = r.paused ? '暫停' : r.ph === 'say' ? (s.k === 'count' ? s.reps + ' 下' : s.k === 'time' ? fmtClock(s.dur) : '') : s.k === 'count' ? String(r.idx) : fmtClock(r.left());
-  set('#gdT', big); $('#gdT', st.d).classList.toggle('long', big.length >= 3);
+  const big = r.paused ? '暫停' : s.k === 'wait' ? (r.ph === 'say' ? '開始' : fmtClock(r.el)) : s.words && r.ph === 'go' ? s.words[Math.max(0, r.idx - 1)] : r.ph === 'say' ? (s.k === 'count' ? s.reps + (s.words ? ' 點' : ' 下') : s.k === 'time' ? fmtClock(s.dur) : '') : s.k === 'count' ? String(r.idx) : fmtClock(r.left());
+  set('#gdT', big); $('#gdT', st.d).classList.toggle('long', big.length >= 3); $('#gdT', st.d).classList.toggle('word', /[\u4e00-\u9fff]/.test(big));
   set('#gdS', r.paused && r.why ? '你離開了畫面，先停在這裡。按「繼續」接著做' : s.sub || '');
-  set('#gdC', s.cue || '');
-  const pct = r.ph === 'say' ? 0 : s.k === 'count' ? r.idx / s.reps : 1 - r.left() / r.dur;
+  set('#gdC', (st.warn ? st.warn(s) : '') + (s.cue || ''));
+  const pct = r.ph === 'say' || s.k === 'wait' ? 0 : s.k === 'count' ? r.idx / s.reps : 1 - r.left() / r.dur;
   $('#gdBar', st.d).style.width = Math.min(100, pct * 100).toFixed(1) + '%';
   set('#gdPauseBtn', r.paused ? '繼續' : '暫停');
-  set('#gdNextBtn', s.rest ? '休息結束' : '做完了');
+  set('#gdNextBtn', s.ready ? '準備好了' : s.rest ? '休息結束' : s.k === 'wait' ? '做完了，下一個' : '做完了');
+  if (st.ui) st.ui(r, s);
   if (s.x === 'st_squat') st.squat = r.per;
   const key = r.i + (s.k === 'count' ? ':' + r.per : '');
   if (st.key === key && st.step === r.i) return;
   st.key = key;
   $('#gdMoreRow', st.d).innerHTML = s.k === 'time' ? '<button class="btn sm ghost" type="button" data-act="gdMore">多 15 秒</button>' :
-    s.k === 'count' && !s.beep ? '<button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="0.5">數慢一點</button><span class="gd-per">每下 ' + r.per + ' 秒</span><button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="-0.5">數快一點</button>' : '';
+    s.k === 'count' && !s.beep && !s.words ? '<button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="0.5">數慢一點</button><span class="gd-per">每下 ' + r.per + ' 秒</span><button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="-0.5">數快一點</button>' : '';
+  if (st.row) $('#gdMoreRow', st.d).insertAdjacentHTML('beforeend', st.row(s));
   if (st.step !== r.i) {
-    const x = s.x || '', how = $('#gdHow', st.d);
-    if (how.getAttribute('data-x') !== x) { how.setAttribute('data-x', x); how.innerHTML = x ? motionHTML(x, { small: 1 }) : ''; }
-    if (!S.set.voice || !(hasVoice() || clipId(s.say || ''))) set('#gdSay', s.n + (s.sub ? '，' + s.sub : ''));         // 沒有語音時才交給螢幕報讀，不然兩個聲音會疊在一起
+    const x = s.g || s.x || '', how = $('#gdHow', st.d);
+    if (how.getAttribute('data-x') !== x) { how.setAttribute('data-x', x); how.innerHTML = x ? motionHTML(x, { small: 1, name: s.g ? s.n.split('，第一邊')[0] : '' }) : ''; }
+    if (!S.set.voice || !(hasVoice() || clipId(s.say || '') || gdSents(s.say || '').some(clipId))) set('#gdSay', s.n + (s.sub ? '，' + s.sub : ''));         // 沒有語音時才交給螢幕報讀，不然兩個聲音會疊在一起
     st.step = r.i;
   }
 }
@@ -7124,7 +7400,7 @@ const GD_ACT = {
   gdPause: () => { const r = GD && GD.run; if (!r) return; if (r.paused) { audioCtx(); r.resume(); } else r.pause(''); },
   gdNext: () => { const r = GD && GD.run; if (r) { GD.skips++; r.next(); } },
   gdMore: () => { const r = GD && GD.run; if (r) r.more(15); },
-  gdSpeed: el => { const r = GD && GD.run; if (r) r.speed(+el.getAttribute('data-d')); },
+  gdSpeed: el => { const r = GD && GD.run; if (!r) return; r.speed(+el.getAttribute('data-d')); if (GD.speed) GD.speed(r); },
   gdAns: el => { const st = GD; if (!st) return; st.ans[el.getAttribute('data-k')] = +el.getAttribute('data-v'); gdAskRender(st); },
   gdCopy: () => gdCopyFrom(GD && $('#gd-out', GD.d))
 };
@@ -7219,6 +7495,148 @@ Object.assign(GD_ACT, {
   },
   ckLoud: () => { const st = CK; if (!st) return; st.rounds.push({ mute: true, heard: 0, ev: st.ev }); ckIntro(st, false); },
   ckCopy: () => gdCopyFrom(CK && $('#ck-out', CK.d))
+});
+
+/* ============================================================
+   語音帶練：把今天這一堂從暖身帶到收操
+   做完一項就幫今日清單打勾；中途關掉，今天再打開會從沒做完的那一項接著做
+   ============================================================ */
+const gdBusy = () => !!(GD && GD.run && !GD.run.done);
+/* 使用者的帶練設定放進排步驟的程式裡。每次畫面重畫前都同步一次 */
+function gdSync() { const g = S.set.gd || cleanGd(null); GP_SET.short = !g.full; GP_SET.tap = !!g.tap; GP_SET.per = g.per; }
+
+/* 今日頁的卡片（在家的課才有；場上的課之後再接） */
+function gdCardHTML(ti) {
+  const res = ti.chk ? ti.chk.res : null; if (res === 'recover' || res === 'rest') return '';
+  const pg = progOf(ti.sess, S.set.level, dayRec(ti.ds, ti.sid));
+  return '<div class="note-box hy"><div><b>語音帶練</b><span>從暖身帶到收操：說下一個動作、數次數、算休息。做完的項目自動打勾。</span>' +
+    '<div class="btn-row"><button class="btn sm" type="button" data-act="gdOpen">' + (pg.done && pg.done < pg.total ? '接著做' : '開始帶練') + '</button></div></div></div>';
+}
+function gdSetHTML() {
+  const g = S.set.gd, n = Object.keys(g.per).length;
+  return '<div class="field"><span class="lbl">語音帶練</span>' + gdOptHTML(true) +
+    (n ? '<div><button class="btn sm quiet" type="button" data-act="gdPer0">數數速度調回預設（調過 ' + n + ' 個動作）</button></div>' : '') + '</div>';
+}
+function gdOptHTML(wu) {
+  const g = S.set.gd, seg = (k, name, os) => '<div class="seg wide" role="group" aria-label="' + name + '">' + os.map(o => '<button type="button" data-act="gdOpt" data-k="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (!!g[k] === !!o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
+  return seg('tap', '次數怎麼算', [[0, '語音數次數'], [1, '做完自己按']]) + (wu ? seg('full', '暖身和收操', [[0, '暖身收操短版'], [1, '完整版']]) + '<span class="small muted">短版只用在在家的課，上場前一律用完整版。</span>' : '');
+}
+
+/* o.only：只帶這幾段（增肌課的暖身、收操）；o.back：做完之後要做的事 */
+function openCoach(sid, ds, f, o) {
+  o = o || {}; gdSync();
+  const sess = getSession(sid), chk = own(S.chk, ds) ? S.chk[ds] : null; if (!sess) return;
+  if (chk && (chk.res === 'recover' || chk.res === 'rest')) { toast('練前檢查建議今天' + RES_N[chk.res]); return; }
+  const st = { sess, sid, ds, f, only: o.only || null, back: o.back || null, run: null, h: null, fresh: false, done: 0, skipN: [] };
+  GD = st;
+  st.leave = s => { if (s.last && s.key) gdTick(st, s); };
+  st.end = () => gdFinish(st);
+  st.ui = r => gdCoachUI(st, r);
+  st.row = s => (s.key ? '<button class="btn sm quiet" type="button" data-act="gdSkip">跳過這一項</button><button class="btn sm quiet" type="button" data-act="gdPain">會痛</button>' : '');
+  st.speed = r => { const s = r.steps[r.i], x = s.pk || (s.g ? '' : s.x); if (x) { S.set.gd.per[x] = r.per; save(); } };
+  st.warn = s => (s.ready && lastPain(S.day, s.x, ds) ? '上次這個動作會痛，今天放輕，不行就跳過。' : '');
+  st.d = openSheet({
+    title: sess.n, cls: 'full', body: '',
+    onClose: () => {
+      clearInterval(st.h); if (st.run) { st.run.done = true; st.run.tok++; } speakStop(); wakeOff(); if (GD === st) GD = null;
+      if (WO) wakeOn(); else render(true);
+      if (UPD.ready) updBar();
+      if (st.go) st.go();
+    }
+  });
+  gdIntro(st);
+}
+/* 還沒做的步驟。已經打勾和今天跳過的不排；全部做完了就整份重來；只剩跳過的，就補做跳過的 */
+function gdPlan(st) {
+  const rec = dayRec(st.ds, st.sid), mk = skip => guideSteps(st.sess, S.set.level, st.f, { only: st.only, skip }), ck = rec.ck, sk = rec.sk || {};
+  if (st.fresh) return { steps: mk({}), n: 0 };
+  let steps = mk(Object.assign({}, ck, sk)), n = Object.keys(ck).length + Object.keys(sk).length, redo = false;
+  if (!steps.length && Object.keys(sk).length) { steps = mk(ck); redo = steps.length > 0; }
+  if (!steps.length) { steps = mk({}); n = 0; redo = false; }
+  return { steps, n: st.only ? 0 : n, redo };
+}
+function gdIntro(st) {
+  gdSync();
+  const p = gdPlan(st), steps = p.steps, part = {}; let at = '';
+  clipLoad(stepSays(steps));
+  steps.forEach(s => { if (!s.key) return; if (!part[s.b]) part[s.b] = { sec: 0, items: [] }; const q = part[s.b]; q.sec += gdTotal([s]); if (q.items.indexOf(s.item) < 0) q.items.push(s.item); });
+  if (p.n && steps.length) at = steps[0].item;
+  const pains = Array.from(new Set(steps.filter(s => s.x && lastPain(S.day, s.x, st.ds)).map(s => s.item)));
+  const hasPart = steps.some(s => s.g), hasCount = steps.some(s => s.k === 'count' && !s.beep && !s.words && !s.g) || S.set.gd.tap;
+  setSheetBody(st.d, '<div class="stack gd">' +
+    (at ? '<div class="note-box"><div><b>' + (p.redo ? '補做跳過的項目' : '從「' + esc(at) + '」接著做') + '</b><span>前面做完的已經打勾。</span><div class="btn-row"><button class="btn sm ghost" type="button" data-act="gdFresh">從頭開始</button></div></div></div>' : '') +
+    (pains.length ? '<div class="note-box warn"><div><b>上次會痛：' + esc(pains.join('、')) + '</b><span>今天放輕、次數減半，還是會痛就按「會痛」跳過。</span></div></div>' : '') +
+    '<h3 class="h-sub">大約 ' + Math.max(1, Math.round(gdTotal(steps) / 60)) + ' 分鐘</h3><ul class="wo-list">' + Object.keys(part).map(k => '<li><b>' + esc(k) + '　' + Math.max(1, Math.round(part[k].sec / 60)) + ' 分</b><span>' + esc(part[k].items.join('、')) + '</span></li>').join('') + '</ul>' +
+    (hasCount || hasPart ? '<div class="field">' + (hasCount ? gdOptHTML(hasPart) : gdOptHTML(true)) + '</div>' : '') +
+    (isIOS() || navigator.audioSession ? '<label class="toggle" for="gd-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="gd-loud" data-chg="loud"' + (S.set.loud ? ' checked' : '') + '></label>' : '') +
+    '<button class="btn block" type="button" data-act="gdRun">開始</button>' +
+    '<p class="small muted">把手機放在看得到的地方。語音照固定的節奏數，不會知道你做了幾下，跟不上就按暫停或「數慢一點」。切到別的 App 或鎖上螢幕會自動暫停。</p></div>');
+}
+function gdRunStart(st) {
+  const p = gdPlan(st); if (!p.steps.length) return;
+  st.resumed = p.n > 0; st.act = 0; st.actAt = Date.now(); st.skipN = []; st.done = 0;
+  if (p.redo) { const rec = dayRec(st.ds, st.sid); delete rec.sk; setDayRec(st.ds, st.sid, rec); save(); }
+  gdPlay(st, p.steps); focusIn(st.d, '#gdPauseBtn');
+}
+/* 真的在練的時間：暫停的不算；畫面至少十幾秒會更新一次，隔更久就是手機睡著了 */
+function gdClock(st, r) { const t = Date.now(); if (st.actAt) st.act += Math.min(20000, t - st.actAt); st.actAt = r && r.paused ? 0 : t; }
+function gdTick(st, s) {
+  const rec = dayRec(st.ds, st.sid);
+  rec.ck[s.key] = 1; if (rec.sk) { delete rec.sk[s.key]; if (!Object.keys(rec.sk).length) delete rec.sk; }
+  if (rec.pn) { delete rec.pn[s.x]; if (!Object.keys(rec.pn).length) delete rec.pn; }
+  setDayRec(st.ds, st.sid, rec); st.done++; save();
+}
+function gdCoachUI(st, r) {
+  const s = r.steps[r.i]; gdClock(st, r);
+  const top = $('.gd-top', st.d), txt = s.key ? s.b + '　第 ' + s.no + ' / ' + s.of + ' 項' : '';
+  if (top) top.textContent = txt; else { const g = $('#gdStage', st.d); if (g) g.insertAdjacentHTML('beforebegin', '<p class="gd-top">' + esc(txt) + '</p>'); }
+}
+/* 跳過整個項目：不打勾，直接到下一項 */
+function gdSkipItem(st, pain) {
+  const r = st.run, s = r && r.steps[r.i]; if (!r || r.done || !s.key) return;
+  const rec = dayRec(st.ds, st.sid);
+  rec.sk = Object.assign({}, rec.sk, { [s.key]: 1 }); delete rec.ck[s.key];
+  if (pain) rec.pn = Object.assign({}, rec.pn, { [s.x]: 1 });
+  setDayRec(st.ds, st.sid, rec); save(); st.skipN.push(s.item);
+  let i = r.i; while (i < r.steps.length && r.steps[i].key === s.key) i++;
+  $('#gdAsk', st.d).innerHTML = ''; r.to(i);
+}
+function gdPainAsk(st) {
+  const r = st.run, s = r && r.steps[r.i]; if (!r || r.done || !s.key) return;
+  r.pause('');
+  $('#gdAsk', st.d).innerHTML = '<div class="note-box warn"><div><b>先停掉「' + esc(s.item) + '」</b><span>這個動作今天不做，其他照常，下次練到會提醒你。同一個地方痛超過一週，或越來越痛，請找醫師或物理治療師。</span>' +
+    '<div class="btn-row"><button class="btn sm" type="button" data-act="gdPainOk">停掉，做下一項</button><button class="btn sm ghost" type="button" data-act="gdPainOff">取消，繼續練</button></div></div></div>';
+  focusIn(st.d, '[data-act="gdPainOk"]');
+}
+function gdFinish(st) {
+  clearInterval(st.h); gdClock(st, { paused: true });
+  beep(1175, 180, 0.6); setTimeout(() => beep(1568, 500, 0.6), 220); buzz([200, 100, 200]); wakeOff();
+  if (st.back) { const f = st.back; st.go = f; closeSheet(st.d); return; }
+  const min = clamp(Math.round(st.act / 60000), 1, 600), logged = !!sessLog(st.ds, st.sid);
+  /* 中途接著做的，這次只練了後半段，用整堂的估計時間 */
+  st.min = st.resumed || min < 3 ? 0 : min;
+  setSheetBody(st.d, '<div class="stack gd"><h3 class="h-sub">' + (st.skipN.length ? '走到最後了' : '今天全部完成') + '</h3><p>做完 ' + st.done + ' 項' + (st.skipN.length ? '，跳過 ' + st.skipN.length + ' 項：' + esc(st.skipN.join('、')) + '。想補做，再按一次「開始帶練」' : '') + '。</p>' +
+    (logged ? '<button class="btn block" type="button" data-act="close">關閉</button>' : '<button class="btn block" type="button" data-act="gdLog">填強度，寫入紀錄</button>') + '</div>');
+  focusIn(st.d, '.btn.block');
+}
+Object.assign(GD_ACT, {
+  gdOpen: () => { const sh = SHOWN; if (sh) openCoach(sh.sid, sh.ds, sh.f); },
+  gdDo: el => { ACT.do(el); const sh = SHOWN; if (sh && sh.sid === el.getAttribute('data-sid')) openCoach(sh.sid, sh.ds, sh.f); },
+  gdRun: () => { if (GD && GD.sess) gdRunStart(GD); },
+  gdFresh: () => { if (GD && GD.sess) { GD.fresh = true; gdIntro(GD); } },
+  gdOpt: el => {
+    S.set.gd[el.getAttribute('data-k')] = el.getAttribute('data-v') === '1'; save(); gdSync();
+    if (GD && GD.sess && !GD.run) gdIntro(GD); else settingsChanged(el);
+  },
+  gdPer0: el => { S.set.gd.per = {}; save(); gdSync(); settingsChanged(el); toast('數數速度已調回預設'); },
+  gdSkip: () => { if (GD && GD.sess) gdSkipItem(GD, false); },
+  gdPain: () => { if (GD && GD.sess) gdPainAsk(GD); },
+  gdPainOk: () => { if (GD && GD.sess) { audioCtx(); gdSkipItem(GD, true); } },
+  gdPainOff: () => { const st = GD; if (!st || !st.run) return; $('#gdAsk', st.d).innerHTML = ''; audioCtx(); st.run.resume(); },
+  gdLog: () => { const st = GD; if (!st) return; st.go = () => openFinish(st.min); closeSheet(st.d); },
+  /* 增肌課：暖身和收操用同一套帶 */
+  gdWarm: () => { const w = WO; if (w) openCoach(HY_SID, w.ds, 1, { only: [0], back: () => { if (WO === w && w.phase === 'warm') WO_ACT.woWarmSkip(); } }); },
+  gdCool: () => { const w = WO; if (w) { const n = MENUS[HY_SID].blocks.length - 1; openCoach(HY_SID, w.ds, 1, { only: [n], back: () => toast('收操完成') }); } }
 });
 
 /* ============================================================
@@ -7448,9 +7866,10 @@ function woRender() {
 }
 function woWarmHTML() {
   const b = MENUS[HY_SID].blocks[0];
-  return '<div class="stack"><h3 class="h-sub">先暖身 5 分鐘</h3><ul class="wo-list">' + itemsOf(b, S.set.level).map(i => '<li><b>' + esc(EX[i.x].n) + '</b><span>' + esc(fmtRx(i.rx, S.set.level, 1)) + '</span></li>').join('') + '</ul>' +
+  return '<div class="stack"><h3 class="h-sub">先暖身 5 分鐘</h3><ul class="wo-list">' + itemsOf(b, S.set.level).map(i => '<li><b>' + esc(EX[i.x].n) + '</b><span>' + esc(rxText(MENUS[HY_SID], i, S.set.level, 1)) + '</span></li>').join('') + '</ul>' +
     '<p class="small muted">每個動作開始前，再用輕一點的重量做一組熱身，熱身組不用記。</p>' +
-    '<div class="btn-row"><button class="btn" type="button" data-act="woWarm">暖身完成，開始</button><button class="btn quiet" type="button" data-act="woWarmSkip">已經暖過身了</button></div></div>';
+    '<button class="btn block" type="button" data-act="gdWarm">語音帶暖身</button>' +
+    '<div class="btn-row"><button class="btn ghost" type="button" data-act="woWarm">自己暖身好了，開始</button><button class="btn quiet" type="button" data-act="woWarmSkip">已經暖過身了</button></div></div>';
 }
 /* 訓練模式的肌肉圖：目標肌群紅色，旁邊大字標組數和次數；只畫看得到主要肌群的那一面 */
 function woMapHTML(p) {
@@ -7640,6 +8059,7 @@ function woEndHTML() {
     '<ul class="wo-list">' + w.rec.ex.filter(e => e.sets.length || e.pain).map(e => '<li><b>' + esc(hyVar(e.x, w.eq, e.vr).n) + '</b><span>' + (e.sets.length ? esc(hySetsText(e.sets, w.eq)) : '') + (e.pain ? '　' + esc((e.pp || '') + (e.pl === 2 ? '明顯會痛' : '會痛')) + '，先停' : '') + '</span></li>').join('') + '</ul>';
   if (skipped.length && !lg) h += '<div class="note-box warn"><div><b>跳過了 ' + skipped.length + ' 個動作</b><span>想補就回去做，不補也沒關係，按下面的「完成訓練」就好。</span><ul class="wo-list">' +
     skipped.map(o => '<li class="wo-skip"><b>' + esc(woVar(o.i).n) + '</b><button class="btn sm" type="button" data-act="woBack" data-i="' + o.i + '">回去補做</button></li>').join('') + '</ul></div></div>';
+  h += '<button class="btn block ghost" type="button" data-act="gdCool">語音帶收操</button>';
   h += '<p class="small muted">下次打開訓練模式，每個動作會照今天的次數告訴你要加重還是多做 1 下。</p></div>';
   if (lg) return h + '<div class="note-box"><div><b>已寫入紀錄</b><span>' + esc(lg.min) + ' 分鐘' + (lg.rpe ? '，自覺強度 ' + esc(lg.rpe) : '') + '</span></div></div><button class="btn block" type="button" data-act="close">關閉</button>';
   const sec = w.sec0 + (Date.now() - w.t0) / 1000, min = clamp(Math.round(sec / 60), 0, 600);
@@ -8104,6 +8524,7 @@ let renderedDay = '';
 function render(keep) {
   const y = window.scrollY, view = $('#view'), key = keep ? focusKey(view) : null;
   if (!own(VIEWS, UI.tab)) UI.tab = 'today';
+  gdSync();
   try {
     view.innerHTML = VIEWS[UI.tab]();
     $('#topPos').textContent = posLabel(todayInfo().w);
@@ -8204,7 +8625,7 @@ function openPreview(sid, w, date) {
     '<span class="pill">' + LEVELS[lv].n + '</span></div>' + rowsHTML(sess, lv, f, { live: false, hy });
   const foot = isToday
     ? '<button class="btn" type="button" data-act="goToday">到「今日」開始練</button>'
-    : '<button class="btn" type="button" data-act="do" data-sid="' + sid + '">今天做這份</button>';
+    : '<button class="btn' + (sess.kind === 'off' ? ' ghost' : '') + '" type="button" data-act="do" data-sid="' + sid + '">今天做這份</button>' + (sess.kind === 'off' ? '<button class="btn" type="button" data-act="gdDo" data-sid="' + sid + '">語音帶我做</button>' : '');
   openSheet({ title: sess.n, body, foot });
 }
 
@@ -8214,10 +8635,10 @@ function rpeHTML(val) {
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => '<button type="button" data-act="rpe" data-v="' + n + '" aria-pressed="' + (+val === n) + '">' + n + '</button>').join('') + '</div>' +
     '<input type="hidden" id="f-rpe" value="' + esc(val || '') + '"></div>';
 }
-function openFinish() {
+function openFinish(real) {
   const sh = SHOWN, sess = sh ? getSession(sh.sid) : null; if (!sess) return;
   if (sessLog(sh.ds, sh.sid)) { render(true); return; }
-  const min = sessionMinutes(sess, S.set.level, sh.f);
+  const min = real || sessionMinutes(sess, S.set.level, sh.f);
   const d = openSheet({
     title: '完成訓練',
     body: '<div class="form"><p class="muted">' + esc(sess.n) + '</p>' +
@@ -8351,9 +8772,10 @@ function settingsBody() {
     '<div class="field"><label for="s-start">計畫從哪一週開始</label><input class="inp" id="s-start" type="date" value="' + st.start + '" data-chg="start"><span class="small muted">選任何一天，會自動對齊到那一週的週一。</span></div>' +
     '<div class="field"><span class="lbl">平常打的計分制</span><div class="seg wide" role="group" aria-label="計分制"><button type="button" data-act="setSys" data-v="21" aria-pressed="' + (st.sys === 21) + '">21 分制</button><button type="button" data-act="setSys" data-v="15" aria-pressed="' + (st.sys === 15) + '">15 分制</button></div></div>' +
     '<label class="toggle" for="s-sound"><span>計時提示音</span><input type="checkbox" id="s-sound" data-chg="sound"' + (st.sound ? ' checked' : '') + '></label>' +
-    '<label class="toggle" for="s-voice"><span>語音提示（步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
+    '<label class="toggle" for="s-voice"><span>語音提示（帶練、步法點位、增肌訓練模式）</span><input type="checkbox" id="s-voice" data-chg="voice"' + (st.voice ? ' checked' : '') + '></label>' +
     (isIOS() || navigator.audioSession ? '<label class="toggle" for="s-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="s-loud" data-chg="loud"' + (st.loud ? ' checked' : '') + '></label>' : '') +
     '<div class="field"><button class="btn sm ghost" type="button" data-act="tryAudio">試聽提示音和語音</button> <button class="btn sm ghost" type="button" data-act="gdTrial">試聽帶練（3 分鐘）</button> <button class="btn sm ghost" type="button" data-act="ckOpen">聲音檢查（20 秒）</button></div>' +
+    gdSetHTML() +
     '<div class="field"><span class="lbl">畫面顏色</span><div class="seg wide" role="group" aria-label="畫面顏色">' +
       [['auto', '跟著手機'], ['light', '淺色'], ['dark', '深色']].map(o => '<button type="button" data-act="setTheme" data-v="' + o[0] + '" aria-pressed="' + ((st.theme || 'auto') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' +
     '<div class="field"><span class="lbl">文字大小</span><div class="seg wide" role="group" aria-label="文字大小">' +
@@ -8388,7 +8810,7 @@ function creditsHTML() {
   return '<details class="field credits"><summary class="lbl">授權與來源</summary><ul class="small">' +
     '<li>3D 人體、肌肉圖與動作示範：BodyParts3D, © The Database Center for Life Science（DBCLS），' + a(CC_BY, 'CC BY 4.0') + ' 授權（' + a('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', '原始授權說明') + '）。本 App 加上骨架、姿勢、上色並算繪成圖片與影片，是改作的版本，與 DBCLS 無關。</li>' +
     '<li>數字字型：Barlow Condensed，SIL Open Font License 1.1。</li>' +
-    '<li>帶練語音：電腦合成的聲音，用 ' + a('https://github.com/mtkresearch/BreezyVoice', 'BreezyVoice') + '（聯發科技 MediaTek Research，Apache License 2.0）和它附的示範人聲產生，不是真人教練的錄音。</li>' +
+    '<li>帶練語音：電腦合成的聲音，用 ' + a('https://github.com/mtkresearch/BreezyVoice', 'BreezyVoice') + '（聯發科技 MediaTek Research，Apache License 2.0）產生，不是真人教練的錄音。聲音的範本是 ' + a('https://commonvoice.mozilla.org/zh-TW', 'Common Voice') + ' 台灣志工捐出的公開錄音（CC0）。</li>' +
     '<li>動作說明裡的「示範影片」連到 YouTube，影片屬於各頻道作者，本 App 沒有收錄或轉載。</li>' +
     '<li>訓練與安全建議的研究出處，列在「知識」的「安全訓練的依據」。</li>' +
     '<li>健康自評的題目由本 App 撰寫，不是醫療診斷，也不是任何正式量表。</li>' +
@@ -8860,7 +9282,7 @@ function updCheck(force) {
 }
 const updBusy = () => !!(WO || document.querySelector('dialog[open]'));       // 進行中的比分另外存著，重新載入不會不見
 function updBar() {
-  if (!UPD.ready || $('#updBar')) return;
+  if (!UPD.ready || $('#updBar') || gdBusy()) return;       // 帶練進行中不提示，結束再說
   const b = document.createElement('div');
   b.id = 'updBar'; b.className = 'upd-bar'; b.setAttribute('role', 'status');
   b.innerHTML = '<span>有新版本</span><button class="btn sm" type="button" data-act="reload">更新</button>';

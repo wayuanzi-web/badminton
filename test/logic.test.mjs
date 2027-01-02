@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const ctx = vm.createContext({ console, Math, Date, JSON, Set, Object, Array, String, Number, isNaN });
-for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'data-hyper.js', 'game.js', 'data-anat3d.js', 'data-motion.js', 'data-parts.js', 'data-mo3d.js', 'guide.js']) {
+for (const f of ['data-ex.js', 'data-anat.js', 'data-video.js', 'data-plan.js', 'data-learn.js', 'logic.js', 'data-hyper.js', 'game.js', 'data-anat3d.js', 'data-motion.js', 'data-parts.js', 'data-mo3d.js', 'guide.js', 'guide-plan.js']) {
   vm.runInContext(fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8'), ctx, { filename: f });
 }
 const L = vm.runInContext(`({ EX, SESS, MENUS, PHASES, LOADS, LEARN, TESTS, CATS, validateData, weekIndex, planPos, weekSchedule, fmtRx, toolSpec, sessionMinutes,
@@ -79,7 +79,8 @@ t('fmtRx + toolSpec', () => {
   const call = L.SESS.p1oY.blocks[1].items[3].rx;
   assert.equal(L.fmtRx(call, 1, 1), '20 點 × 3 組（每 2.5 秒一點）');
   assert.equal(L.fmtRx(call, 0, 1), '16 點 × 2 組（每 3.5 秒一點）');
-  assert.equal(L.sessionMinutes(L.MENUS.m_arm, 1, 1), 12);                         // 菜單照標示的時間，不取 5 的倍數
+  assert.equal(L.sessionMinutes(L.MENUS.m_warm, 1, 1), 15);                        // 場上的菜單照標示的時間，不取 5 的倍數
+  assert.ok(L.sessionMinutes(L.MENUS.m_arm, 1, 1) > 14, '在家的課把每一項加起來');
   assert.equal(L.toolSpec(call, 0, 1).t, 'call');
   assert.equal(L.toolSpec(L.SESS.p1oX.blocks[1].items[0].rx, 1, 1), null);
   assert.equal(L.sessionMinutes(L.SESS.p1cA, 1, 1), 90);
@@ -639,5 +640,57 @@ t('語音帶練：照順序走完、切走就停、暫停後從同一下接著�
   /* 話說到一半暫停：回來整句重說 */
   s = sim(); s.r.start(); s.run(0.3); s.r.pause(''); s.r.resume(); assert.equal(s.log.filter(l => l[1] === 'say').length, 2); assert.equal(s.r.stops, 0);
   assert.deepEqual([1, 10, 11, 20, 21, 30].map(A.gdNum), ['一', '十', '十一', '二十', '二十一', '三十']);
+});
+t('語音帶練：38 份課表、三種程度、四種負荷都排得出來，從頭跑到尾的時間和標示差不到一成', () => {
+  const A = vm.runInContext('({ GuideRun, guideSteps, guideMinutes, guideTexts, gdSents, voiceTexts, gdTotal, GP_SET, SESS, MENUS, EX, MO3D, itemsOf, rxText, cleanDays, cleanGd, lastPain, gpSay })', ctx);
+  const all = Object.assign({}, A.SESS, A.MENUS); assert.equal(Object.keys(all).length, 38);
+  const rec = new Set(A.voiceTexts()); let runs = 0;
+  assert.deepEqual([...A.voiceTexts()], [...A.voiceTexts()], '錄音清單每次都要一樣，不然分開錄會漏');
+  for (const [short, tap] of [[true, false], [false, false], [true, true]]) {
+    A.GP_SET.short = short; A.GP_SET.tap = tap;
+    for (const id of Object.keys(all)) for (let lv = 0; lv < 3; lv++) for (const f of [1, 1.1, 1.2, 0.6]) {
+      const sess = all[id], steps = A.guideSteps(sess, lv, f), tag = [id, lv, f, short, tap].join(' ');
+      const want = []; sess.blocks.forEach((b, bi) => A.itemsOf(b, lv).forEach(i => want.push(bi + '-' + b.items.indexOf(i))));
+      assert.deepEqual([...new Set(steps.filter(s => s.key).map(s => s.key))], want, tag + ' 每一項都有帶法，順序一樣');
+      want.forEach(k => assert.equal(steps.filter(s => s.key === k && s.last).length, 1, tag + ' ' + k));
+      steps.forEach(s => {
+        const o = [s.n, s.sub, s.say, s.cue, s.at && s.at.say].join('|'); assert.ok(!/undefined|NaN|null/.test(o), tag + ' ' + o);
+        assert.ok(s.k === 'say' || s.k === 'wait' || (s.k === 'time' && s.dur > 0) || (s.k === 'count' && s.reps > 0 && s.per > 0), tag + ' ' + JSON.stringify(s));
+        if (s.g) assert.ok(A.MO3D[s.g], s.g);
+        assert.ok(!/[0-9×–（）]/.test((s.say || '') + (s.at ? s.at.say : '')), tag + ' 有唸不出來的符號：' + s.say);
+      });
+      if (sess.kind === 'off') A.guideTexts(steps).forEach(t => assert.ok(rec.has(t), tag + ' 沒有排進錄音：' + t));
+      if (sess.kind !== 'off' || f === 1.1 || (tap && lv)) continue;
+      /* 加速的時鐘：話照字數說，自己按的項目在預估時間按下一個 */
+      let now = 0, cb = null; const done = [];
+      const r = A.GuideRun(steps, { now: () => now, say: (s, c) => { cb = [now + s.length * 0.25 + 0.3, c]; return true; }, hush() { cb = null; }, beep() {}, count() {}, ui() {}, done() {}, leave: s => { if (s.last) done.push(s.key); } });
+      r.start();
+      while (!r.done && now < 4 * 3600) { now = Math.round((now + 0.2) * 10) / 10; if (cb && cb[0] <= now) { const c = cb[1]; cb = null; c(); } const s = r.steps[r.i]; if (s.k === 'wait' && r.ph === 'go' && now - r.t0 >= s.est) r.next(); else r.tick(); }
+      const min = now / 60, lab = A.guideMinutes(sess, lv, f); runs++;
+      assert.ok(r.done, tag); assert.deepEqual(done, want, tag + ' 每一項都有打勾'); assert.ok(Math.abs(min - lab) <= Math.max(1, lab * 0.1), tag + ' 跑了 ' + min.toFixed(1) + '，標示 ' + lab);
+    }
+  }
+  assert.ok(runs > 200, runs); A.GP_SET.short = true; A.GP_SET.tap = false;
+  /* 換邊、換手、輪流、喊點位 */
+  const st = (id, x, lv = 1) => A.guideSteps(all[id], lv, 1, { rnd: () => 0.3 }).filter(s => s.x === x);
+  assert.equal(st('m_home_str', 'st_side_plank').filter(s => s.k === 'time' && !s.rest).length, 4, '側棒式 2 組，每組兩邊');
+  assert.equal(st('m_home_str', 'st_squat').filter(s => s.k === 'count').length, 3); assert.equal(st('p1oX', 'st_deadbug')[1].reps, 16, '死蟲式左右輪流');
+  const fw = st('m_foot', 'fw_random').find(s => s.words); assert.equal(fw.words.length, 20); assert.ok(fw.words.every((w, i) => !i || w !== fw.words[i - 1]));
+  /* 點位一開始就喊第一個；暫停回來再喊一次同一個 */
+  let now = 0; const said = []; const r = A.GuideRun([{ k: 'count', lead: 1, words: ['左前', '右後', '左邊'], reps: 3, per: 2 }, { k: 'wait', n: '發球' }, { k: 'say', say: '' }], { now: () => now, say: () => false, hush() {}, beep() {}, ui() {}, done() {}, count: (n, s) => said.push([now, s.words[n - 1]]) });
+  const go = s => { for (let e = now + s; now < e;) { now = Math.round((now + 0.1) * 10) / 10; r.tick(); } };
+  r.start(); go(0.1); assert.deepEqual(said, [[0.1, '左前']]); go(2); r.pause(''); now += 50; r.resume(); go(0.1); assert.deepEqual(said.map(x => x[1]), ['左前', '右後', '右後']); go(4); assert.equal(r.steps[r.i].k, 'wait'); go(600); assert.equal(r.i, 1, '自己按的項目不會自動跳'); r.next(); assert.ok(r.done);
+  /* 短版的份量文字跟著改，場上的課不變 */
+  const it = (s, x) => s.blocks.flatMap(b => b.items).find(i => i.x === x);
+  assert.equal(A.rxText(all.m_home_str, it(all.m_home_str, 'cl_lower'), 1, 1), '每個部位每邊 20 秒'); assert.equal(A.rxText(all.p1cA, it(all.p1cA, 'cl_lower'), 1, 1), '每個部位 30 秒');
+  A.GP_SET.short = false; assert.equal(A.rxText(all.m_home_str, it(all.m_home_str, 'cl_lower'), 1, 1), '每個部位 30 秒'); A.GP_SET.short = true;
+  /* 跳過和會痛的記錄：清理時留得住，舊格式不變 */
+  const J = x => JSON.parse(JSON.stringify(x));
+  assert.deepEqual(J(A.cleanDays({ '2026-12-30': { m_home_str: { ck: { '1-0': 1 }, sk: { '1-2': 1, x: 1 }, pn: { st_rdl: 1, nope: 1 } }, m_arm: { ck: { '0-0': 1 } } } })), { '2026-12-30': { m_home_str: { ck: { '1-0': 1 }, sk: { '1-2': 1 }, pn: { st_rdl: 1 } }, m_arm: { ck: { '0-0': 1 } } } });
+  const day = { '2026-12-20': { m_home_str: { ck: {}, pn: { st_rdl: 1 } } } }; assert.equal(A.lastPain(day, 'st_rdl', '2026-12-30'), '2026-12-20'); assert.equal(A.lastPain(day, 'st_squat', '2026-12-30'), ''); assert.equal(A.lastPain(day, 'st_rdl', '2026-12-20'), '');
+  day['2026-12-25'] = { m_home_str: { ck: { '1-2': 1 } } }; assert.equal(A.lastPain(day, 'st_rdl', '2026-12-30'), '', '後來順利做完就不再提醒');
+  assert.deepEqual(J(A.cleanGd({ tap: true, full: 'x', per: { st_squat: 5, nope: 3, st_rdl: 99 } })), { tap: true, full: false, per: { st_squat: 5 } }); assert.deepEqual(J(A.cleanGd(null)), { tap: false, full: false, per: {} });
+  /* 做過的不排，接著做時第一句不一樣 */
+  const rest = A.guideSteps(all.m_home_str, 1, 1, { skip: { '0-0': 1, '0-1': 1, '0-2': 1, '0-3': 1, '1-0': 1 } }); assert.equal(rest[0].x, 'st_lunge'); assert.ok(/^接著做，/.test(rest[0].say));
 });
 console.log('\n' + n + ' 組測試通過');

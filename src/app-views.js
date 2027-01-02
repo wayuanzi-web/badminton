@@ -17,7 +17,7 @@ function rowsHTML(sess, lv, f, opt) {
     const ff = b.fix === 2 ? Math.min(1, f) : b.fix ? 1 : f;       // fix 1：固定不變；fix 2（跳躍）：不加量，但減量週和輕量版要跟著減
     const rows = items.map((i, n) => {
       const key = bi + '-' + b.items.indexOf(i), ex = EX[i.x], bump = n % 2 === 0;
-      const hp = opt.hy && opt.hy[i.x], nm = hp ? hp.n : ex.n, rx = hp ? hp.sets + ' 組 × ' + hp.lo + '–' + hp.hi + ' 下' : fmtRx(i.rx, lv, ff, bump), spec = hp ? null : toolSpec(i.rx, lv, ff, bump), sj = spec ? esc(JSON.stringify(spec)) : '';
+      const hp = opt.hy && opt.hy[i.x], nm = hp ? hp.n : ex.n, rx = hp ? hp.sets + ' 組 × ' + hp.lo + '–' + hp.hi + ' 下' : rxText(sess, i, lv, ff, bump), spec = hp ? null : toolSpec(i.rx, lv, ff, bump), sj = spec ? esc(JSON.stringify(spec)) : '';
       const done = !!(opt.ck && opt.ck[key]);
       return '<li class="row' + (opt.live ? '' : ' plain') + (done ? ' is-done' : '') + '" data-key="' + key + '">' +
         (opt.live ? '<label class="ck-wrap"><input class="ck" type="checkbox" id="ck-' + key + '" data-ck="' + key + '"' + (done ? ' checked' : '') + ' aria-label="完成：' + esc(nm) + '"></label>' : '') +
@@ -165,6 +165,7 @@ function viewToday() {
     }
     /* 今天的課表要儘快看得到：只有跟「今天能不能練」有關的提醒放在前面，其他放到課表後面 */
     html += alertsHTML(ti) + hint + sys15HTML() + hyMissHTML(ti) + hyTodayHTML(ti) + vitHTML(ti) + readyHTML(ti);
+    if (ti.sess.kind === 'off' && !lg) html += gdCardHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2, hy: ti.sid === HY_SID ? hyRows(ti) : null });
     if (lg) {
       const nxd = nextPlanned(t);
@@ -288,7 +289,7 @@ function viewMenu() {
     html += '<div class="cards">' + list.map(id => {
       const m = MENUS[id];
       return '<button class="card" type="button" data-act="preview" data-sid="' + id + '"><b>' + esc(m.n) + '</b><p>' + esc(m.goal) + '</p>' +
-        '<span class="pills"><span class="pill">' + m.dur[lv] + ' 分鐘</span><span class="pill">' + pplLabel(m.ppl) + '</span>' +
+        '<span class="pills"><span class="pill">' + sessionMinutes(m, lv, 1) + ' 分鐘</span><span class="pill">' + pplLabel(m.ppl) + '</span>' +
         '<span class="pill ' + (m.where === 'court' ? 'court' : 'off') + '">' + (m.where === 'court' ? '球場' : m.where === 'home' ? '在家' : '任何空地') + '</span></span></button>';
     }).join('') + '</div>';
   } else if (UI.menuSeg === 'ex') {

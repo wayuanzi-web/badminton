@@ -9,19 +9,16 @@ permissions:
   contents: read
 concurrency: { group: voice, cancel-in-progress: true }
 env:
-  VER: bz1
+  VER: bz2
+  VOICE: f6        # 使用者選的「聲音 2」
   BV_COMMIT: d592c9d3e8927a0f53f68616387060dcd32a05ea
   HF_REVISION: e33b502e0ac21c16b0ee0d00df66ac3fa737393d
   PYTHONUTF8: '1'
-  SHARDS: '4'
+  SHARDS: '19'
 jobs:
-  record:
+  ref:
     runs-on: ubuntu-22.04
-    timeout-minutes: 170
-    strategy:
-      fail-fast: true
-      matrix:
-        shard: [0, 1, 2, 3]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with: { path: app, persist-credentials: false }
@@ -36,6 +33,34 @@ jobs:
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.3.1+cpu torchaudio==2.3.1+cpu "numpy==1.26.4" "setuptools<70"
           pip install -q --no-deps -r app/build/voice/requirements.txt
           pip install -q --no-deps --no-build-isolation openai-whisper==20231117
+      - name: 組出參考人聲
+        run: mkdir ref && python app/build/voice/ref.py app/build/pick/report.json "$VOICE" ref/ref.wav
+      - uses: actions/upload-artifact@v4
+        with: { name: ref, path: ref, retention-days: 5 }
+  record:
+    needs: ref
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: app, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: mtkresearch/BreezyVoice, ref: '${{ env.BV_COMMIT }}', path: bv, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.10' }
+      - name: 安裝
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg libsndfile1
+          pip install -q "setuptools<70" wheel
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.3.1+cpu torchaudio==2.3.1+cpu "numpy==1.26.4" "setuptools<70"
+          pip install -q --no-deps -r app/build/voice/requirements.txt
+          pip install -q --no-deps --no-build-isolation openai-whisper==20231117
+      - uses: actions/download-artifact@v4
+        with: { name: ref, path: ref }
       - name: 下載模型
         run: |
           python - <<'P'
@@ -47,6 +72,7 @@ jobs:
       - name: 錄音
         run: |
           node app/build/voice/texts.mjs "$VER" > texts.json
+          export REF_WAV="$PWD/ref/ref.wav"
           cd bv && python ../app/build/voice/gen.py ../texts.json ../out ${{ matrix.shard }} "$SHARDS" 2>&1 | tee ../out-${{ matrix.shard }}.log
           exit ${PIPESTATUS[0]}
         shell: bash

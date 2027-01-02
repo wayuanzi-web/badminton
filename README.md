@@ -18,6 +18,7 @@
 - **今日**：依計畫排出當天課表，逐項打勾，完成後寫入紀錄。工具有間歇計時、步法點位（語音喊點）、計分板（21 分制與 15 分制）。語音優先用裝置上的中文語音，沒有的話用瀏覽器提供的中文語音，都沒有就改用提示音。設定裡可以把文字調成大或特大。
 - **第一次打開**：回答 3 個問題（打多久了、一週能練幾天、最想進步什麼），自動排好程度和每週安排，直接給今天就能做的第一堂（入門是「第一堂 15 分」，在客廳就能做）。設定裡可以再用 3 個問題重排。
 - **計畫**：12 週，基礎期、強化期、實戰期各 4 週。程度分入門、中階、進階，每週哪幾天練可以自己排。每一天可以設成休息、場上、場外或重訓。新使用者預設入門程度。「加到行事曆」會把剩下的計畫日匯出成行事曆檔（.ics），手機行事曆當天早上 8 點提醒。
+- **語音帶練**：在家的課按「開始帶練」，從暖身帶到收操。報下一個動作和要點、數次數、算休息、提醒換邊，做完自動打勾；可以跳過、標「會痛」（下次會提醒）、中途關掉再接著做。次數由語音數或自己按、暖身長短、每個動作的速度都可以改。不會偵測動作做得對不對。
 - **增肌**：重訓日排「增肌全身」（高腳杯深蹲、羅馬尼亞硬舉、臥推、單手划船、彎舉、過頭三頭伸展），每個動作依器材（沒有器材、背包、固定啞鈴、可調啞鈴、健身房）換做法。訓練模式一組一組帶著做：語音提示組數、休息倒數和換動作，每組記重量、次數、餘力（RIR）；下次自動建議加重或多做 1 下，連續 3 次沒進步會提醒。紀錄分頁有每個肌群的每週有效組（主力 1 組、輔助 0.5 組、餘力 4 以上和熱身組不算）。前 4 次少一組、多留一下餘力；練前檢查建議輕量時少一組，建議恢復或休息時不開放。
 - **打球日**：只是去球團打球、沒人陪練的日子，上場日可以一鍵換成「今天只是去打球」：暖身、每局專心一件事、用計分板記比分、收操。休息日也有「臨時去打球」。計分板打完一局就能存成比賽紀錄。
 - **菜單**：18 套日常菜單、86 個動作說明、飲食建議。每個動作有原理說明、肌肉位置對照圖（用 BodyParts3D 3D 人體模型算繪的正面、背面，主要部位紅色、協同部位淡紅色）、3D 連續動作示範影片（比賽情境 5 項沒有固定動作，沒有示範），以及一部查證過的 YouTube 示範影片（多數是繁體中文，少數是英文或簡體中文）。
@@ -62,8 +63,9 @@
 | `src/learn.css` | 知識文章網頁版（`learn/`）的版面；建置時從 `src/data-learn.js` 產生每個主題一頁、目錄頁和 `sitemap.xml`，給搜尋引擎收錄、也方便傳連結給球友 |
 | `src/legal.html` | 隱私政策、使用條款、免責聲明（建置成 `legal.html`） |
 | `.github/workflows/test.yml` | 每次推送自動重新建置並跑測試 |
+| `src/guide.js` `src/guide-plan.js` `src/app-coach.js` | 語音帶練：流程引擎、把課表排成步驟（一下幾秒、休息、換邊的規則都在這裡）、畫面 |
 | `src/data-voice.js` `voice/` | 帶練語音的清單和錄音檔；改了帶練的句子就要重錄 |
-| `build/voice/` `.github/workflows/voice.yml` | 錄語音：推到 `voice-` 開頭的分支會在 GitHub 上錄缺的句子並放回分支，再跑 `node build/voice/make.mjs bz1` 更新清單 |
+| `build/voice/` `.github/workflows/voice.yml` | 錄語音：推到 `voice-` 開頭的分支會在 GitHub 上錄缺的句子並放回分支，再跑 `node build/voice/make.mjs bz2` 更新清單 |
 | `src/app-*.js` `src/styles.css` `src/body.html` | 畫面、工具、操作處理、樣式 |
 | `build.mjs` | 建置腳本 |
 | `build/` | 內嵌的數字字型（Barlow Condensed 子集，授權見 `build/fonts/OFL.txt`）、圖示與預覽圖的產生腳本 |
@@ -126,6 +128,6 @@ NODE_PATH=... node test/pwa.cjs [網址]        # 可安裝性、離線、訊號
 
 - 3D 人體、肌肉圖與動作示範：BodyParts3D, © The Database Center for Life Science（DBCLS），[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本專案加上骨架、姿勢、上色並算繪成圖片與影片，是改作的版本。
 - 數字字型：Barlow Condensed，SIL Open Font License 1.1（`build/fonts/OFL.txt`）。
-- 帶練語音（`voice/`）：電腦合成的聲音，用 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice)（MediaTek Research，Apache License 2.0，部分源自 CosyVoice）和它附的示範人聲產生，不是真人錄音。
+- 帶練語音（`voice/`）：電腦合成的聲音，用 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice)（MediaTek Research，Apache License 2.0，部分源自 CosyVoice）產生，不是真人錄音。聲音的範本是 [Common Voice](https://commonvoice.mozilla.org/zh-TW) 台灣志工捐出的錄音（CC0），由 `build/voice/ref.py` 從公開資料集組出來，不放在 repo 裡。
 - YouTube 示範影片只放連結，影片屬於各頻道作者。
 - App 內的「設定 → 授權與來源」列出同樣的內容。

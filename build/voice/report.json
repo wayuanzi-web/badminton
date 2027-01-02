@@ -1,121 +1,6743 @@
 [
   {
-    "text": "深蹲，第二組。準備，開始。",
-    "heard": "深蹲第二組 準備開始",
+    "text": "貓牛式，四足跪姿，背往上拱，再往下凹，配合呼吸。",
+    "heard": "貓牛式四足跪姿被往上拱,再往下拗,配合呼吸。",
     "score": 1,
+    "lively": 2.39,
+    "pitch": 239,
+    "pace": 4,
     "take": 0,
-    "took": 161,
+    "took": 182,
     "files": {
-      "1nxkqj1": 3.62
+      "1saa5ca": 5.79
     }
   },
   {
-    "text": "換邊。",
-    "heard": "換邊。",
+    "text": "仰躺扭轉，仰躺，膝蓋倒向一側，肩膀貼地。",
+    "heard": "陽躺扭轉 陽躺 膝蓋倒向一側 肩膀貼地",
     "score": 1,
+    "lively": 2.64,
+    "pitch": 236,
+    "pace": 3.5,
     "take": 0,
-    "took": 57,
+    "took": 163,
     "files": {
-      "164mdzq": 0.69
+      "kpj8gz": 5.8
     }
   },
   {
-    "text": "下一個，原地彈跳，二十下，跟著嗶聲。觸地時間短。準備，開始。",
-    "heard": "下一個原地彈跳,二十下跟著逼聲,觸底時間短,準備開始。",
+    "text": "前腳腳尖朝擊球方向略外開，膝蓋不內夾。",
+    "heard": "前腳腳尖朝極球方向略外開,膝蓋補內甲。",
     "score": 1,
-    "take": 0,
-    "took": 304,
+    "lively": 2.08,
+    "pitch": 233,
+    "pace": 4.4,
+    "take": 1,
+    "took": 284,
     "files": {
-      "1vbpir6": 7.4
+      "molv6y": 4.61
     }
   },
   {
-    "text": "試聽帶練，大約三分鐘。先暖身。",
-    "heard": "視聽帶練大約三分鐘,先暖身。",
+    "text": "動十五秒，休息四十五秒，總共五回。",
+    "heard": "動15秒,休息45秒,總共5回。",
     "score": 1,
+    "lively": 2.78,
+    "pitch": 229,
+    "pace": 4.4,
     "take": 0,
-    "took": 189,
+    "took": 106,
     "files": {
-      "1tvgpbv": 4.2
+      "1o99wn7": 3.44
+    }
+  },
+  {
+    "text": "腰部繞圈，雙手叉腰，腰慢慢繞圈。",
+    "heard": "腰部繞拳,雙手插腰,腰慢慢繞拳。",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 252,
+    "pace": 3.8,
+    "take": 0,
+    "took": 123,
+    "files": {
+      "60hegw": 4.04
+    }
+  },
+  {
+    "text": "正手、反手各連續三十下，做三回。",
+    "heard": "正手,反手各連續三十下,做三回。",
+    "score": 1,
+    "lively": 2.78,
+    "pitch": 262,
+    "pace": 4.1,
+    "take": 0,
+    "took": 108,
+    "files": {
+      "tmwt8d": 3.63
+    }
+  },
+  {
+    "text": "動二十秒，休息四十秒，總共十回。",
+    "heard": "動20秒,休息40秒,總共10回。",
+    "score": 1,
+    "lively": 2.36,
+    "pitch": 232,
+    "pace": 4,
+    "take": 0,
+    "took": 130,
+    "files": {
+      "brfh3o": 3.45
+    }
+  },
+  {
+    "text": "加重量，每組十二下，總共三組。",
+    "heard": "加重量每組12下總共3組。",
+    "score": 1,
+    "lively": 2.84,
+    "pitch": 254,
+    "pace": 4.6,
+    "take": 0,
+    "took": 194,
+    "files": {
+      "6y3ci3": 2.98
+    }
+  },
+  {
+    "text": "休息時走動調整呼吸，不要坐下。",
+    "heard": "休息時走動調整呼吸不要坐下。",
+    "score": 1,
+    "lively": 2.54,
+    "pitch": 228,
+    "pace": 3.8,
+    "take": 0,
+    "took": 121,
+    "files": {
+      "ns6inq": 3.72
+    }
+  },
+  {
+    "text": "正反交替連續一百下，做兩回。",
+    "heard": "正反交替連續100下,做兩回。",
+    "score": 1,
+    "lively": 3.32,
+    "pitch": 239,
+    "pace": 4.2,
+    "take": 0,
+    "took": 141,
+    "files": {
+      "1dpye8f": 3.32
+    }
+  },
+  {
+    "text": "第一組，正手，做完按下一個。",
+    "heard": "第一組正手 做完按下一個。",
+    "score": 1,
+    "lively": 3.51,
+    "pitch": 264,
+    "pace": 4.8,
+    "take": 1,
+    "took": 208,
+    "files": {
+      "1vk3u90": 3
+    }
+  },
+  {
+    "text": "每個動作十二下，總共四組。",
+    "heard": "每個動作十二下總共四組。",
+    "score": 1,
+    "lively": 2.8,
+    "pitch": 259,
+    "pace": 3.9,
+    "take": 1,
+    "took": 192,
+    "files": {
+      "66da5l": 3.31
+    }
+  },
+  {
+    "text": "上身直立，膝蓋對準腳尖。",
+    "heard": "上身直立,膝蓋對準腳尖。",
+    "score": 1,
+    "lively": 3.29,
+    "pitch": 239,
+    "pace": 3.8,
+    "take": 0,
+    "took": 97,
+    "files": {
+      "1e2x803": 3.16
+    }
+  },
+  {
+    "text": "暖身完成，下一個是跳繩。",
+    "heard": "暖身完成 下一個是跳繩",
+    "score": 1,
+    "lively": 3.37,
+    "pitch": 247,
+    "pace": 4,
+    "take": 0,
+    "took": 113,
+    "files": {
+      "b4asrf": 2.67
+    }
+  },
+  {
+    "text": "每邊三十秒，總共兩組。",
+    "heard": "每遍30秒總共兩組。",
+    "score": 1,
+    "lively": 3.43,
+    "pitch": 233,
+    "pace": 4.2,
+    "take": 0,
+    "took": 81,
+    "files": {
+      "1rmq4iz": 2.35
+    }
+  },
+  {
+    "text": "每組三十下，總共三組。",
+    "heard": "每組30下,總共3組。",
+    "score": 1,
+    "lively": 2.37,
+    "pitch": 255,
+    "pace": 4.4,
+    "take": 0,
+    "took": 152,
+    "files": {
+      "26ucmi": 2.28
+    }
+  },
+  {
+    "text": "輕鬆有氧，做十五分鐘。",
+    "heard": "輕鬆有養 做15分鐘。",
+    "score": 1,
+    "lively": 2.7,
+    "pitch": 240,
+    "pace": 4.3,
+    "take": 1,
+    "took": 176,
+    "files": {
+      "1ciqwj": 2.88
+    }
+  },
+  {
+    "text": "每邊六下，總共三組。",
+    "heard": "每邊六下總共三組。",
+    "score": 1,
+    "lively": 2.82,
+    "pitch": 271,
+    "pace": 4.7,
+    "take": 1,
+    "took": 153,
+    "files": {
+      "1gagi4b": 1.89
+    }
+  },
+  {
+    "text": "每組兩輪，總共五組。",
+    "heard": "每組兩輪總共五組。",
+    "score": 1,
+    "lively": 2.82,
+    "pitch": 224,
+    "pace": 3.6,
+    "take": 0,
+    "took": 165,
+    "files": {
+      "1n35s7t": 2.56
+    }
+  },
+  {
+    "text": "每組五十秒，做一組。",
+    "heard": "每組50秒做一組。",
+    "score": 1,
+    "lively": 2.29,
+    "pitch": 241,
+    "pace": 4.6,
+    "take": 0,
+    "took": 132,
+    "files": {
+      "j3py13": 1.92
+    }
+  },
+  {
+    "text": "不塌腰、不翹屁股。",
+    "heard": "不踏腰,不敲屁股。",
+    "score": 1,
+    "lively": 2.93,
+    "pitch": 276,
+    "pace": 4.2,
+    "take": 1,
+    "took": 169,
+    "files": {
+      "n4m0rb": 2.7
+    }
+  },
+  {
+    "text": "腕伸，準備，開始。",
+    "heard": "晚身 準備 開始",
+    "score": 1,
+    "lively": 3,
+    "pitch": 258,
+    "pace": 3.6,
+    "take": 0,
+    "took": 76,
+    "files": {
+      "1oqrszt": 2.34
+    }
+  },
+  {
+    "text": "不要一打完就坐下。",
+    "heard": "不要一打完就坐下。",
+    "score": 1,
+    "lively": 3.4,
+    "pitch": 220,
+    "pace": 5.2,
+    "take": 0,
+    "took": 63,
+    "files": {
+      "gzfiwi": 1.8
+    }
+  },
+  {
+    "text": "落地膝蓋不內夾。",
+    "heard": "落地膝蓋不內夾。",
+    "score": 1,
+    "lively": 3.36,
+    "pitch": 249,
+    "pace": 4,
+    "take": 2,
+    "took": 221,
+    "files": {
+      "d9mtzg": 1.93
+    }
+  },
+  {
+    "text": "重心放在前腳。",
+    "heard": "重心放在前腳。",
+    "score": 1,
+    "lively": 3.03,
+    "pitch": 261,
+    "pace": 4.1,
+    "take": 0,
+    "took": 68,
+    "files": {
+      "1ehf39j": 1.92
+    }
+  },
+  {
+    "text": "眼睛不看手。",
+    "heard": "眼睛不看手。",
+    "score": 1,
+    "lively": 2.26,
+    "pitch": 253,
+    "pace": 3.5,
+    "take": 0,
+    "took": 135,
+    "files": {
+      "ia4tnh": 1.95
+    }
+  },
+  {
+    "text": "小碎步。",
+    "heard": "小碎布",
+    "score": 1,
+    "lively": 1.87,
+    "pitch": 274,
+    "pace": 3.1,
+    "take": 4,
+    "took": 375,
+    "files": {
+      "zps2af": 1.18
+    }
+  },
+  {
+    "text": "臀部，仰躺，腳踝放在另一腳大腿上，抱向胸口。",
+    "heard": "臀部, 仰躺,腳踝放在另一腳大腿上抱向胸口。",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 253,
+    "pace": 4.2,
+    "take": 1,
+    "took": 324,
+    "files": {
+      "gbvva3": 5.16
+    }
+  },
+  {
+    "text": "肩膀後側，手臂橫過胸前，另一手往身體壓。",
+    "heard": "肩膀後側,手臂橫過胸前另一手往身體壓。",
+    "score": 1,
+    "lively": 3.43,
+    "pitch": 264,
+    "pace": 4.3,
+    "take": 1,
+    "took": 241,
+    "files": {
+      "152mov2": 4.46
+    }
+  },
+  {
+    "text": "大腿前側，站穩，一手把腳跟拉向臀部。",
+    "heard": "大腿前側,站穩,一手拔腳跟拉向臀部。",
+    "score": 1,
+    "lively": 2.16,
+    "pitch": 229,
+    "pace": 3.8,
+    "take": 1,
+    "took": 239,
+    "files": {
+      "yz2p01": 4.46
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共十一回。",
+    "heard": "動30秒,休息30秒,總共11回。",
+    "score": 1,
+    "lively": 2.89,
+    "pitch": 232,
+    "pace": 4.4,
+    "take": 1,
+    "took": 204,
+    "files": {
+      "1vz7t2r": 3.58
+    }
+  },
+  {
+    "text": "第一組，手臂擺成Y，準備，開始。",
+    "heard": "第一組手臂擺成Mine,準備開始!",
+    "score": 1,
+    "lively": 2.99,
+    "pitch": 276,
+    "pace": 3.5,
+    "take": 4,
+    "took": 531,
+    "files": {
+      "wlgjgu": 4.11
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共兩回。",
+    "heard": "動30秒,休息30秒,總共兩回。",
+    "score": 1,
+    "lively": 2.85,
+    "pitch": 231,
+    "pace": 3.9,
+    "take": 0,
+    "took": 107,
+    "files": {
+      "1np51ld": 4.17
+    }
+  },
+  {
+    "text": "動四十秒，休息二十秒，總共九回。",
+    "heard": "動四十秒,休息二十秒,總共九回。",
+    "score": 1,
+    "lively": 3.58,
+    "pitch": 231,
+    "pace": 4.4,
+    "take": 0,
+    "took": 96,
+    "files": {
+      "16aqohw": 3.46
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做十二分鐘。",
+    "heard": "下一個是輕鬆有氧做12分鐘。",
+    "score": 1,
+    "lively": 2.42,
+    "pitch": 239,
+    "pace": 4.3,
+    "take": 1,
+    "took": 203,
+    "files": {
+      "xinl0k": 3.84
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，總共八回。",
+    "heard": "動十秒,休息二十秒,總共八回。",
+    "score": 1,
+    "lively": 2.92,
+    "pitch": 250,
+    "pace": 3.9,
+    "take": 0,
+    "took": 192,
+    "files": {
+      "ty6783": 3.56
+    }
+  },
+  {
+    "text": "左右輪流，每組十下，做一組。",
+    "heard": "左右輪流,每組十下,做一組。",
+    "score": 1,
+    "lively": 2.76,
+    "pitch": 230,
+    "pace": 3.9,
+    "take": 0,
+    "took": 192,
+    "files": {
+      "1ubivny": 3.51
+    }
+  },
+  {
+    "text": "單腳，每邊十下，總共兩組。",
+    "heard": "單腳,每邊十下,總共兩組。",
+    "score": 1,
+    "lively": 2.74,
+    "pitch": 260,
+    "pace": 3.8,
+    "take": 0,
+    "took": 212,
+    "files": {
+      "1n9vtfc": 3.32
+    }
+  },
+  {
+    "text": "跪姿，每組八下，總共三組。",
+    "heard": "櫃子每組八下,總共三組。",
+    "score": 1,
+    "lively": 2.43,
+    "pitch": 252,
+    "pace": 4.1,
+    "take": 4,
+    "took": 451,
+    "files": {
+      "18gqjf8": 2.72
+    }
+  },
+  {
+    "text": "每組四十五秒，總共兩組。",
+    "heard": "每組45秒總共兩組。",
+    "score": 1,
+    "lively": 2.6,
+    "pitch": 232,
+    "pace": 4.3,
+    "take": 0,
+    "took": 168,
+    "files": {
+      "pu6p97": 2.54
+    }
+  },
+  {
+    "text": "旋前旋後，做完按下一個。",
+    "heard": "旋前旋後 做完 按下一個",
+    "score": 1,
+    "lively": 2.23,
+    "pitch": 247,
+    "pace": 3.9,
+    "take": 2,
+    "took": 260,
+    "files": {
+      "19z006t": 3.52
+    }
+  },
+  {
+    "text": "每組十五下，總共兩組。",
+    "heard": "每組十五下,總共兩組。",
+    "score": 1,
+    "lively": 2.19,
+    "pitch": 243,
+    "pace": 4.1,
+    "take": 1,
+    "took": 150,
+    "files": {
+      "1jheur": 2.84
+    }
+  },
+  {
+    "text": "每組三十下，總共四組。",
+    "heard": "每組30下,總共4組。",
+    "score": 1,
+    "lively": 2.32,
+    "pitch": 252,
+    "pace": 4,
+    "take": 1,
+    "took": 144,
+    "files": {
+      "ataonw": 2.49
+    }
+  },
+  {
+    "text": "第一組，做完按下一個。",
+    "heard": "第一組 做完按下一個",
+    "score": 1,
+    "lively": 2.62,
+    "pitch": 271,
+    "pace": 4.9,
+    "take": 0,
+    "took": 154,
+    "files": {
+      "xdqcd0": 2.55
+    }
+  },
+  {
+    "text": "每邊六下，總共兩組。",
+    "heard": "每邊六下總共兩組。",
+    "score": 1,
+    "lively": 3.08,
+    "pitch": 235,
+    "pace": 4.2,
+    "take": 0,
+    "took": 69,
+    "files": {
+      "1m8lt0b": 2.14
+    }
+  },
+  {
+    "text": "每組四下，總共兩組。",
+    "heard": "梅族四下,總共兩組。",
+    "score": 1,
+    "lively": 2.61,
+    "pitch": 231,
+    "pace": 3.7,
+    "take": 0,
+    "took": 170,
+    "files": {
+      "l5fn13": 2.63
+    }
+  },
+  {
+    "text": "下一個是網前上網步。",
+    "heard": "下一個是往前上往步。",
+    "score": 1,
+    "lively": 3.12,
+    "pitch": 236,
+    "pace": 4.1,
+    "take": 0,
+    "took": 93,
+    "files": {
+      "s4qhuq": 3.49
+    }
+  },
+  {
+    "text": "背打直、胸口朝前。",
+    "heard": "被打直,胸口朝前。",
+    "score": 1,
+    "lively": 3.32,
+    "pitch": 217,
+    "pace": 3.8,
+    "take": 0,
+    "took": 85,
+    "files": {
+      "l5tl0m": 2.07
+    }
+  },
+  {
+    "text": "下一個是單腳跳停。",
+    "heard": "下一個是單腳跳停。",
+    "score": 1,
+    "lively": 3.16,
+    "pitch": 246,
+    "pace": 3.6,
+    "take": 0,
+    "took": 101,
+    "files": {
+      "1hr0ine": 2.47
+    }
+  },
+  {
+    "text": "接著做，上肢伸展。",
+    "heard": "接著做上肢伸展。",
+    "score": 1,
+    "lively": 2.01,
+    "pitch": 268,
+    "pace": 3.9,
+    "take": 0,
+    "took": 135,
+    "files": {
+      "zui8si": 2.01
+    }
+  },
+  {
+    "text": "緩和，做三分鐘。",
+    "heard": "緩和 做三分鐘",
+    "score": 1,
+    "lively": 3.52,
+    "pitch": 292,
+    "pace": 3.6,
+    "take": 0,
+    "took": 66,
+    "files": {
+      "ib475r": 2.2
     }
   },
   {
     "text": "準備第二組。",
     "heard": "準備第二組。",
     "score": 1,
-    "take": 0,
-    "took": 86,
+    "lively": 3.22,
+    "pitch": 271,
+    "pace": 4.4,
+    "take": 1,
+    "took": 116,
     "files": {
-      "als8tu": 1.46
+      "als8tu": 1.32
     }
   },
   {
-    "text": "休息三十秒。全腳掌踩地，腳跟不離地。",
-    "heard": "休息30秒,全腳掌踩地,腳跟步離地。",
+    "text": "準備第十回。",
+    "heard": "準備第十回。",
     "score": 1,
+    "lively": 2.99,
+    "pitch": 242,
+    "pace": 4,
     "take": 0,
-    "took": 260,
+    "took": 114,
     "files": {
-      "1hmdgem": 6.36
+      "16g794j": 1.43
+    }
+  },
+  {
+    "text": "換邊。",
+    "heard": "換邊。",
+    "score": 1,
+    "lively": 1.96,
+    "pitch": 239,
+    "pace": 3.2,
+    "take": 1,
+    "took": 297,
+    "files": {
+      "164mdzq": 1.21
+    }
+  },
+  {
+    "text": "動十五秒，休息十五秒，每組十三回，總共兩組。",
+    "heard": "動十五秒,休息十五秒,每組十三回,總共兩組。",
+    "score": 1,
+    "lively": 2.66,
+    "pitch": 235,
+    "pace": 3.9,
+    "take": 0,
+    "took": 152,
+    "files": {
+      "1wam50u": 5.21
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，每組十回，總共兩組。",
+    "heard": "動十秒,休息二十秒,每組十回,總共兩組。",
+    "score": 1,
+    "lively": 2.9,
+    "pitch": 221,
+    "pace": 3.7,
+    "take": 4,
+    "took": 660,
+    "files": {
+      "1l3kw3r": 5.11
+    }
+  },
+  {
+    "text": "前膝對準腳尖、不內夾，可以超過腳尖。",
+    "heard": "前吸對準腳尖,不內夾,可以超過腳尖。",
+    "score": 1,
+    "lively": 2.65,
+    "pitch": 235,
+    "pace": 4,
+    "take": 0,
+    "took": 143,
+    "files": {
+      "x5dlni": 4.18
+    }
+  },
+  {
+    "text": "左右輪流，每組十六下，總共四組。",
+    "heard": "左右輪流每組16下,總共4組。",
+    "score": 1,
+    "lively": 2.43,
+    "pitch": 240,
+    "pace": 3.8,
+    "take": 0,
+    "took": 134,
+    "files": {
+      "1oi46uc": 5.02
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共九回。",
+    "heard": "動30秒,休息30秒,總共9回。",
+    "score": 1,
+    "lively": 2.63,
+    "pitch": 249,
+    "pace": 3.7,
+    "take": 0,
+    "took": 130,
+    "files": {
+      "1xyzwp9": 3.77
+    }
+  },
+  {
+    "text": "動十二秒，休息十八秒，總共十回。",
+    "heard": "動十二秒, 休息十八秒, 總共十回。",
+    "score": 1,
+    "lively": 2.47,
+    "pitch": 244,
+    "pace": 3.4,
+    "take": 0,
+    "took": 177,
+    "files": {
+      "cwurwq": 5.69
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做二十分鐘。",
+    "heard": "下一個是輕鬆有氧做20分鐘。",
+    "score": 1,
+    "lively": 3.36,
+    "pitch": 237,
+    "pace": 4,
+    "take": 0,
+    "took": 130,
+    "files": {
+      "1lrkgxy": 3.46
+    }
+  },
+  {
+    "text": "左右輪流，每組十趟，總共兩組。",
+    "heard": "左右輪流 每組十趟總共兩組。",
+    "score": 1,
+    "lively": 3.04,
+    "pitch": 233,
+    "pace": 4.5,
+    "take": 0,
+    "took": 119,
+    "files": {
+      "buaiv5": 2.88
+    }
+  },
+  {
+    "text": "暖身完成，下一個是對牆平抽。",
+    "heard": "暖身完成下一個是對強平抽",
+    "score": 1,
+    "lively": 3.17,
+    "pitch": 243,
+    "pace": 4.1,
+    "take": 0,
+    "took": 114,
+    "files": {
+      "y2ty1a": 4.17
+    }
+  },
+  {
+    "text": "每組二十四個點，總共兩組。",
+    "heard": "每組24個點,總共兩組。",
+    "score": 1,
+    "lively": 2.61,
+    "pitch": 232,
+    "pace": 4.2,
+    "take": 0,
+    "took": 173,
+    "files": {
+      "1in5otc": 2.84
+    }
+  },
+  {
+    "text": "正手、反手各十下，做一組。",
+    "heard": "正手、反手、各時下作一組。",
+    "score": 1,
+    "lively": 3.05,
+    "pitch": 239,
+    "pace": 4.1,
+    "take": 0,
+    "took": 92,
+    "files": {
+      "16pepmq": 3.3
+    }
+  },
+  {
+    "text": "每組十六個點，總共三組。",
+    "heard": "每組16個點,總共3組。",
+    "score": 1,
+    "lively": 2.47,
+    "pitch": 239,
+    "pace": 3.9,
+    "take": 0,
+    "took": 171,
+    "files": {
+      "1psshr6": 3.09
+    }
+  },
+  {
+    "text": "用臀部出力，不要拱腰。",
+    "heard": "用臀部出力 不要拱腰。",
+    "score": 1,
+    "lively": 2.58,
+    "pitch": 252,
+    "pace": 4.6,
+    "take": 1,
+    "took": 149,
+    "files": {
+      "d12keb": 2.6
+    }
+  },
+  {
+    "text": "每邊十五下，總共四組。",
+    "heard": "每邊15下,總共4組。",
+    "score": 1,
+    "lively": 2.7,
+    "pitch": 240,
+    "pace": 3.8,
+    "take": 0,
+    "took": 183,
+    "files": {
+      "1n2gi67": 2.63
+    }
+  },
+  {
+    "text": "每組二十個點，做一組。",
+    "heard": "每組20個點,做一組。",
+    "score": 1,
+    "lively": 2.91,
+    "pitch": 259,
+    "pace": 4.5,
+    "take": 0,
+    "took": 137,
+    "files": {
+      "1i91ds8": 2.24
+    }
+  },
+  {
+    "text": "每邊五下，總共兩組。",
+    "heard": "每邊五下總共兩組。",
+    "score": 1,
+    "lively": 2.65,
+    "pitch": 236,
+    "pace": 4.2,
+    "take": 0,
+    "took": 163,
+    "files": {
+      "90lf5i": 2.12
+    }
+  },
+  {
+    "text": "下一個是米字步分解。",
+    "heard": "下一個是米字不分解。",
+    "score": 1,
+    "lively": 2.95,
+    "pitch": 239,
+    "pace": 4.8,
+    "take": 1,
+    "took": 157,
+    "files": {
+      "ncvpcs": 2.37
+    }
+  },
+  {
+    "text": "每邊十下，總共三組。",
+    "heard": "每邊時下總共三組。",
+    "score": 1,
+    "lively": 3.01,
+    "pitch": 253,
+    "pace": 4.5,
+    "take": 1,
+    "took": 133,
+    "files": {
+      "1noh53z": 1.98
+    }
+  },
+  {
+    "text": "換邊，做完按下一個。",
+    "heard": "換邊做完按下一個。",
+    "score": 1,
+    "lively": 2.72,
+    "pitch": 273,
+    "pace": 4.2,
+    "take": 0,
+    "took": 151,
+    "files": {
+      "oycgqb": 2.26
+    }
+  },
+  {
+    "text": "下一個是兩點來回。",
+    "heard": "下一個是兩點來回。",
+    "score": 1,
+    "lively": 3.17,
+    "pitch": 217,
+    "pace": 4.1,
+    "take": 0,
+    "took": 95,
+    "files": {
+      "tx739z": 2.14
+    }
+  },
+  {
+    "text": "每組四下，做一組。",
+    "heard": "每組四下做一組。",
+    "score": 1,
+    "lively": 2.08,
+    "pitch": 267,
+    "pace": 3.9,
+    "take": 3,
+    "took": 304,
+    "files": {
+      "1nywjaw": 2.09
+    }
+  },
+  {
+    "text": "下一個是提踵。",
+    "heard": "下一個是提種。",
+    "score": 1,
+    "lively": 2.3,
+    "pitch": 238,
+    "pace": 4.9,
+    "take": 1,
+    "took": 132,
+    "files": {
+      "1fuk2v": 1.44
+    }
+  },
+  {
+    "text": "不要用彈的。",
+    "heard": "不要用彈的。",
+    "score": 1,
+    "lively": 2.35,
+    "pitch": 281,
+    "pace": 4.4,
+    "take": 2,
+    "took": 165,
+    "files": {
+      "1fb33it": 1.33
+    }
+  },
+  {
+    "text": "正常呼吸。",
+    "heard": "正常呼吸",
+    "score": 1,
+    "lively": 2.59,
+    "pitch": 242,
+    "pace": 4.2,
+    "take": 0,
+    "took": 100,
+    "files": {
+      "1yu6j48": 1.14
+    }
+  },
+  {
+    "text": "左邊",
+    "heard": "左邊",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 271,
+    "pace": 3.4,
+    "take": 5,
+    "took": 255,
+    "files": {
+      "1n6tgtl": 0.81
+    }
+  },
+  {
+    "text": "髖部繞圈，抬起膝蓋，從前面往外打開再放下。",
+    "heard": "寬布繞圈抬起膝蓋,從前面往外打開再放下。",
+    "score": 1,
+    "lively": 2.5,
+    "pitch": 246,
+    "pace": 4,
+    "take": 0,
+    "took": 153,
+    "files": {
+      "zgccjd": 4.97
+    }
+  },
+  {
+    "text": "上背，仰躺，滾筒放上背，抬起臀部前後滾。",
+    "heard": "上背、陽躺、滾筒放上背、胎氣臀部前後滾。",
+    "score": 1,
+    "lively": 2.76,
+    "pitch": 246,
+    "pace": 3.5,
+    "take": 0,
+    "took": 192,
+    "files": {
+      "13fko19": 5.62
+    }
+  },
+  {
+    "text": "腳踝，左邊慢慢繞圈，幅度由小到大。",
+    "heard": "腳踝左邊慢慢繞圈,幅度有小到大。",
+    "score": 1,
+    "lively": 2.59,
+    "pitch": 231,
+    "pace": 4.4,
+    "take": 3,
+    "took": 457,
+    "files": {
+      "yi6ay1": 3.46
+    }
+  },
+  {
+    "text": "動十二秒，休息十八秒，總共十一回。",
+    "heard": "動十二秒,休息十八秒,總共十一回。",
+    "score": 1,
+    "lively": 3.25,
+    "pitch": 278,
+    "pace": 4.2,
+    "take": 0,
+    "took": 137,
+    "files": {
+      "12a0fx2": 3.58
+    }
+  },
+  {
+    "text": "動一分鐘，休息三十秒，總共三回。",
+    "heard": "動一分鐘,休息30秒,總共三回。",
+    "score": 1,
+    "lively": 2.51,
+    "pitch": 257,
+    "pace": 4.2,
+    "take": 0,
+    "took": 130,
+    "files": {
+      "486wmz": 3.39
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共三回。",
+    "heard": "動30秒,休息30秒,總共三回。",
+    "score": 1,
+    "lively": 2.87,
+    "pitch": 252,
+    "pace": 3.9,
+    "take": 0,
+    "took": 137,
+    "files": {
+      "1ejb35d": 3.72
+    }
+  },
+  {
+    "text": "動十五秒，休息十五秒，總共七回。",
+    "heard": "動時5秒,休息15秒,總共7回。",
+    "score": 1,
+    "lively": 2.67,
+    "pitch": 265,
+    "pace": 3.9,
+    "take": 0,
+    "took": 129,
+    "files": {
+      "1731myn": 4.32
+    }
+  },
+  {
+    "text": "正手、反手各二十下，總共三組。",
+    "heard": "正手反手,各二十下,總共三組。",
+    "score": 1,
+    "lively": 3.21,
+    "pitch": 240,
+    "pace": 3.8,
+    "take": 2,
+    "took": 336,
+    "files": {
+      "12r3h21": 3.58
+    }
+  },
+  {
+    "text": "單腳，每邊十二下，總共三組。",
+    "heard": "單腳 每邊十二下總共三組。",
+    "score": 1,
+    "lively": 2.59,
+    "pitch": 267,
+    "pace": 3.8,
+    "take": 0,
+    "took": 217,
+    "files": {
+      "i6v9q8": 4.16
+    }
+  },
+  {
+    "text": "下一個是意象練習，做三分鐘。",
+    "heard": "下一個是依項練習做三分鐘。",
+    "score": 1,
+    "lively": 2.92,
+    "pitch": 262,
+    "pace": 4.6,
+    "take": 0,
+    "took": 213,
+    "files": {
+      "1l4lzbl": 4.31
+    }
+  },
+  {
+    "text": "第二組，正手，準備，開始。",
+    "heard": "第二組 正手 準備 開始",
+    "score": 1,
+    "lively": 2.91,
+    "pitch": 279,
+    "pace": 3.7,
+    "take": 3,
+    "took": 401,
+    "files": {
+      "1ks7wvs": 3.02
+    }
+  },
+  {
+    "text": "手臂擺成W，做完按下一個。",
+    "heard": "手臂擺成W 。做完按下一個。",
+    "score": 1,
+    "lively": 3.21,
+    "pitch": 227,
+    "pace": 3.3,
+    "take": 0,
+    "took": 148,
+    "files": {
+      "451hx0": 3.49
+    }
+  },
+  {
+    "text": "先求步伐正確，再求速度。",
+    "heard": "先求不發正確,再求速度。",
+    "score": 1,
+    "lively": 3.73,
+    "pitch": 224,
+    "pace": 3.7,
+    "take": 1,
+    "took": 198,
+    "files": {
+      "13o77in": 3.24
+    }
+  },
+  {
+    "text": "每邊二十秒，總共兩組。",
+    "heard": "每邊20秒總共兩組。",
+    "score": 1,
+    "lively": 2.92,
+    "pitch": 219,
+    "pace": 4.5,
+    "take": 0,
+    "took": 162,
+    "files": {
+      "b7n9wk": 2.21
+    }
+  },
+  {
+    "text": "每組一分鐘，總共兩組。",
+    "heard": "每組一分鐘,總共兩組。",
+    "score": 1,
+    "lively": 2.45,
+    "pitch": 249,
+    "pace": 4.1,
+    "take": 3,
+    "took": 332,
+    "files": {
+      "poj50v": 2.47
+    }
+  },
+  {
+    "text": "髖部往後坐來吸收衝擊。",
+    "heard": "寬佈往後坐來吸收衝擊。",
+    "score": 1,
+    "lively": 3.12,
+    "pitch": 247,
+    "pace": 4.1,
+    "take": 0,
+    "took": 86,
+    "files": {
+      "7k89yy": 2.65
+    }
+  },
+  {
+    "text": "阻力要輕、次數要多。",
+    "heard": "阻力要輕,次數要多。",
+    "score": 1,
+    "lively": 1.71,
+    "pitch": 261,
+    "pace": 3.8,
+    "take": 4,
+    "took": 402,
+    "files": {
+      "18dfrf0": 2.3
+    }
+  },
+  {
+    "text": "每組十趟，總共兩組。",
+    "heard": "每組10趟,總共2組。",
+    "score": 0.875,
+    "lively": 5.38,
+    "pitch": 199,
+    "pace": 3.9,
+    "take": 2,
+    "took": 456,
+    "files": {
+      "lv87et": 4.01
+    }
+  },
+  {
+    "text": "每邊十下，總共四組。",
+    "heard": "每邊十下,總共四組。",
+    "score": 1,
+    "lively": 2.92,
+    "pitch": 224,
+    "pace": 3.9,
+    "take": 0,
+    "took": 174,
+    "files": {
+      "1l8vfet": 2.54
+    }
+  },
+  {
+    "text": "反手，做完按下一個。",
+    "heard": "反手做完按下一個。",
+    "score": 1,
+    "lively": 2.29,
+    "pitch": 237,
+    "pace": 4.7,
+    "take": 0,
+    "took": 164,
+    "files": {
+      "18je6em": 2.49
+    }
+  },
+  {
+    "text": "每邊十下，做一組。",
+    "heard": "每邊時下作一組。",
+    "score": 1,
+    "lively": 2.71,
+    "pitch": 222,
+    "pace": 4.2,
+    "take": 0,
+    "took": 140,
+    "files": {
+      "1kc6cf4": 1.85
+    }
+  },
+  {
+    "text": "有拉扯感但不痛。",
+    "heard": "有拉扯感但不痛。",
+    "score": 1,
+    "lively": 2.29,
+    "pitch": 232,
+    "pace": 4.2,
+    "take": 1,
+    "took": 147,
+    "files": {
+      "leqfjp": 1.86
+    }
+  },
+  {
+    "text": "下一個是棒式。",
+    "heard": "下一個是棒式。",
+    "score": 1,
+    "lively": 2.35,
+    "pitch": 256,
+    "pace": 4.4,
+    "take": 0,
+    "took": 148,
+    "files": {
+      "1i4pnyz": 2.77
+    }
+  },
+  {
+    "text": "準備第三組。",
+    "heard": "準備第三組",
+    "score": 1,
+    "lively": 2.69,
+    "pitch": 267,
+    "pace": 4.5,
+    "take": 1,
+    "took": 106,
+    "files": {
+      "yxed7l": 1.33
+    }
+  },
+  {
+    "text": "慢推慢收。",
+    "heard": "慢推慢手",
+    "score": 1,
+    "lively": 2.48,
+    "pitch": 264,
+    "pace": 3.5,
+    "take": 1,
+    "took": 138,
+    "files": {
+      "1t7bncr": 1.37
+    }
+  },
+  {
+    "text": "左後",
+    "heard": "左後。",
+    "score": 1,
+    "lively": 3.12,
+    "pitch": 214,
+    "pace": 4.3,
+    "take": 1,
+    "took": 93,
+    "files": {
+      "1nf2bnz": 0.65
+    }
+  },
+  {
+    "text": "動十二秒，休息十八秒，每組十二回，總共兩組。",
+    "heard": "動十二秒,休息十八秒,每組十二回,總共兩組。",
+    "score": 1,
+    "lively": 2.31,
+    "pitch": 242,
+    "pace": 4.2,
+    "take": 0,
+    "took": 90,
+    "files": {
+      "1gze0oc": 5.11
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，每組八回，總共兩組。",
+    "heard": "動十秒,休息二十秒,每組八回,總共兩組。",
+    "score": 1,
+    "lively": 2.46,
+    "pitch": 232,
+    "pace": 3.8,
+    "take": 0,
+    "took": 93,
+    "files": {
+      "1khi9at": 4.79
+    }
+  },
+  {
+    "text": "動作要像真的打到球，不是只有跑到位。",
+    "heard": "動作要向真的打到球,不是只有跑到位。",
+    "score": 1,
+    "lively": 2.79,
+    "pitch": 244,
+    "pace": 4.5,
+    "take": 0,
+    "took": 70,
+    "files": {
+      "1f2f1ak": 4.06
+    }
+  },
+  {
+    "text": "動四十五秒，休息十五秒，總共八回。",
+    "heard": "動四十五秒,休息十五秒,總共八回。",
+    "score": 1,
+    "lively": 2.68,
+    "pitch": 233,
+    "pace": 3.8,
+    "take": 0,
+    "took": 94,
+    "files": {
+      "ngocx0": 5.32
+    }
+  },
+  {
+    "text": "左右輪流，每組十六下，總共三組。",
+    "heard": "左右輪流每組16下,總共3組。",
+    "score": 1,
+    "lively": 2.81,
+    "pitch": 235,
+    "pace": 4,
+    "take": 0,
+    "took": 99,
+    "files": {
+      "17b04k2": 5.97
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共七回。",
+    "heard": "動30秒,休息30秒,總共7回。",
+    "score": 1,
+    "lively": 2.47,
+    "pitch": 261,
+    "pace": 3.9,
+    "take": 0,
+    "took": 78,
+    "files": {
+      "1vgqi4z": 4.25
+    }
+  },
+  {
+    "text": "動四十秒，休息二十秒，總共五回。",
+    "heard": "動四十秒,休息二十秒,總共五回。",
+    "score": 1,
+    "lively": 3.26,
+    "pitch": 250,
+    "pace": 3.9,
+    "take": 1,
+    "took": 147,
+    "files": {
+      "1gejgpv": 3.67
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做十七分鐘。",
+    "heard": "下一個是輕鬆有氧做17分鐘。",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 247,
+    "pace": 4.1,
+    "take": 0,
+    "took": 70,
+    "files": {
+      "xenq5n": 3.74
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，總共十回。",
+    "heard": "動時秒,休息20秒,總共10回。",
+    "score": 1,
+    "lively": 2.91,
+    "pitch": 227,
+    "pace": 3.8,
+    "take": 0,
+    "took": 152,
+    "files": {
+      "16vi4wh": 3.42
+    }
+  },
+  {
+    "text": "單腳，每邊十五下，總共四組。",
+    "heard": "單腳 每邊15下總共4組。",
+    "score": 1,
+    "lively": 3.36,
+    "pitch": 258,
+    "pace": 4.1,
+    "take": 1,
+    "took": 144,
+    "files": {
+      "cx5il2": 3.44
+    }
+  },
+  {
+    "text": "每組二十四個點，總共三組。",
+    "heard": "每組24個點,總共3組。",
+    "score": 1,
+    "lively": 2.85,
+    "pitch": 265,
+    "pace": 4,
+    "take": 1,
+    "took": 119,
+    "files": {
+      "1jcm3sw": 3.3
+    }
+  },
+  {
+    "text": "單腳，每邊十五下，做一組。",
+    "heard": "單腳,每邊十五下作一組。",
+    "score": 1,
+    "lively": 2.47,
+    "pitch": 261,
+    "pace": 4.3,
+    "take": 1,
+    "took": 117,
+    "files": {
+      "1v0gm0t": 2.86
+    }
+  },
+  {
+    "text": "每組十六個點，總共兩組。",
+    "heard": "每組16個點總共兩組。",
+    "score": 1,
+    "lively": 3.32,
+    "pitch": 231,
+    "pace": 4.6,
+    "take": 0,
+    "took": 48,
+    "files": {
+      "1cjcnb6": 2.37
+    }
+  },
+  {
+    "text": "下一個是多方向弓箭步。",
+    "heard": "下一個是多方向弓箭步。",
+    "score": 1,
+    "lively": 2.72,
+    "pitch": 252,
+    "pace": 4.7,
+    "take": 0,
+    "took": 101,
+    "files": {
+      "176rabr": 2.34
+    }
+  },
+  {
+    "text": "每邊四十秒，總共三組。",
+    "heard": "每邊40秒總共3組。",
+    "score": 1,
+    "lively": 2.98,
+    "pitch": 252,
+    "pace": 3.7,
+    "take": 1,
+    "took": 118,
+    "files": {
+      "8xt1s1": 2.63
+    }
+  },
+  {
+    "text": "每組三十下，總共兩組。",
+    "heard": "每組30下總共兩組。",
+    "score": 1,
+    "lively": 2.76,
+    "pitch": 234,
+    "pace": 4.3,
+    "take": 0,
+    "took": 100,
+    "files": {
+      "hfwvd6": 2.28
+    }
+  },
+  {
+    "text": "第二組，準備，開始。",
+    "heard": "第二組 準備開始",
+    "score": 1,
+    "lively": 3.77,
+    "pitch": 263,
+    "pace": 4.1,
+    "take": 0,
+    "took": 49,
+    "files": {
+      "1r8ldzs": 2.35
+    }
+  },
+  {
+    "text": "每組十次，總共兩組。",
+    "heard": "每組十次,總共兩組。",
+    "score": 1,
+    "lively": 2.45,
+    "pitch": 220,
+    "pace": 3.7,
+    "take": 0,
+    "took": 98,
+    "files": {
+      "pdpuwf": 2.37
+    }
+  },
+  {
+    "text": "肚子收緊、骨盆朝前。",
+    "heard": "肚子收緊,骨盆抄前。",
+    "score": 1,
+    "lively": 3.31,
+    "pitch": 227,
+    "pace": 3.8,
+    "take": 0,
+    "took": 62,
+    "files": {
+      "19n7788": 2.6
+    }
+  },
+  {
+    "text": "每邊四下，總共兩組。",
+    "heard": "每邊四下總共兩組。",
+    "score": 1,
+    "lively": 3.3,
+    "pitch": 229,
+    "pace": 3.9,
+    "take": 0,
+    "took": 49,
+    "files": {
+      "1w7g12p": 2.26
+    }
+  },
+  {
+    "text": "每邊五下，做一組。",
+    "heard": "每邊五下做一組。",
+    "score": 1,
+    "lively": 2.98,
+    "pitch": 286,
+    "pace": 4.6,
+    "take": 0,
+    "took": 92,
+    "files": {
+      "820rvv": 1.75
+    }
+  },
+  {
+    "text": "先夾肩胛再彎手肘。",
+    "heard": "先假肩甲再彎手肘。",
+    "score": 1,
+    "lively": 2.42,
+    "pitch": 268,
+    "pace": 3.9,
+    "take": 1,
+    "took": 108,
+    "files": {
+      "1gfg5nf": 2.56
+    }
+  },
+  {
+    "text": "下一個是側棒式。",
+    "heard": "下一個是測棒式。",
+    "score": 1,
+    "lively": 2.98,
+    "pitch": 238,
+    "pace": 4.4,
+    "take": 1,
+    "took": 94,
+    "files": {
+      "okqg13": 1.84
     }
   },
   {
     "text": "試聽，聽得到嗎",
     "heard": "是聽,聽得到嗎?",
     "score": 1,
+    "lively": 2.56,
+    "pitch": 258,
+    "pace": 4,
+    "take": 0,
+    "took": 105,
+    "files": {
+      "fn8ey2": 1.84
+    }
+  },
+  {
+    "text": "準備，開始。",
+    "heard": "準備 開始",
+    "score": 1,
+    "lively": 3.21,
+    "pitch": 232,
+    "pace": 3.3,
+    "take": 0,
+    "took": 45,
+    "files": {
+      "ryd3yo": 1.62
+    }
+  },
+  {
+    "text": "收腹夾臀。",
+    "heard": "收復家屯",
+    "score": 1,
+    "lively": 3.14,
+    "pitch": 229,
+    "pace": 3.4,
+    "take": 0,
+    "took": 47,
+    "files": {
+      "6qq9uc": 1.37
+    }
+  },
+  {
+    "text": "左前",
+    "heard": "左肩",
+    "score": 0.5,
+    "lively": 1.75,
+    "pitch": 212,
+    "pace": 5.1,
+    "take": 2,
+    "took": 193,
+    "files": {
+      "15dlirg": 0.58
+    }
+  },
+  {
+    "text": "發力順序由下往上：蹬地、轉髖、轉肩、手肘、前臂、手指。",
+    "heard": "法禮順序由下往上瞪地,轉寬轉間,手肘前臂,手指。",
+    "score": 1,
+    "lively": 3.55,
+    "pitch": 249,
+    "pace": 3.7,
+    "take": 2,
+    "took": 576,
+    "files": {
+      "1khgjqh": 5.93
+    }
+  },
+  {
+    "text": "動十二秒，休息十八秒，每組十回，總共兩組。",
+    "heard": "動12秒,休息18秒,每組10回,總共2組。",
+    "score": 0.941,
+    "lively": 2.75,
+    "pitch": 242,
+    "pace": 4.1,
+    "take": 1,
+    "took": 762,
+    "files": {
+      "1vzb1ki": 4.51
+    }
+  },
+  {
+    "text": "膝蓋繞圈，雙手扶膝，膝蓋一起慢慢繞圈。",
+    "heard": "膝蓋繞圈,雙手伏膝,膝蓋一起慢慢繞圈。",
+    "score": 1,
+    "lively": 3.32,
+    "pitch": 224,
+    "pace": 3.7,
+    "take": 0,
+    "took": 175,
+    "files": {
+      "1766f63": 4.97
+    }
+  },
+  {
+    "text": "後踢臀，小跑步，腳跟往後踢向臀部。",
+    "heard": "後踢臀小跑步,腳跟往後踢向臀部。",
+    "score": 1,
+    "lively": 2.21,
+    "pitch": 231,
+    "pace": 4.2,
+    "take": 0,
+    "took": 108,
+    "files": {
+      "f0qx5x": 3.53
+    }
+  },
+  {
+    "text": "動十五秒，休息十五秒，總共十三回。",
+    "heard": "動時5秒,休息15秒,總共13回。",
+    "score": 1,
+    "lively": 2.36,
+    "pitch": 259,
+    "pace": 4.1,
+    "take": 2,
+    "took": 391,
+    "files": {
+      "c0rfgo": 3.84
+    }
+  },
+  {
+    "text": "動一分鐘，休息三十秒，總共五回。",
+    "heard": "動一分鐘,休息30秒,總共5回。",
+    "score": 1,
+    "lively": 2.95,
+    "pitch": 252,
+    "pace": 3.9,
+    "take": 0,
+    "took": 120,
+    "files": {
+      "hb8iaw": 3.88
+    }
+  },
+  {
+    "text": "左右輪流，每組二十下，總共兩組。",
+    "heard": "左右輪流 每組20下 總共兩組。",
+    "score": 1,
+    "lively": 2.5,
+    "pitch": 242,
+    "pace": 3.6,
+    "take": 1,
+    "took": 241,
+    "files": {
+      "1x6qqj9": 4.29
+    }
+  },
+  {
+    "text": "大腿外側，側躺，滾筒放大腿外側。",
+    "heard": "大腿外側、側躺、滾痛放大腿外側。",
+    "score": 1,
+    "lively": 2.85,
+    "pitch": 244,
+    "pace": 3.6,
+    "take": 0,
+    "took": 123,
+    "files": {
+      "11cv8en": 4.2
+    }
+  },
+  {
+    "text": "正手、反手各二十下，總共四組。",
+    "heard": "正手反手割二十下,總共四組。",
+    "score": 1,
+    "lively": 3.02,
+    "pitch": 239,
+    "pace": 4.1,
+    "take": 0,
+    "took": 105,
+    "files": {
+      "1odellf": 3.46
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做十分鐘。",
+    "heard": "下一個是輕鬆有氧做十分鐘。",
+    "score": 1,
+    "lively": 2.79,
+    "pitch": 253,
+    "pace": 4,
+    "take": 1,
+    "took": 226,
+    "files": {
+      "lticg": 3.35
+    }
+  },
+  {
+    "text": "暖身完成，下一個是下肢伸展。",
+    "heard": "暖身完成下一個是下肢伸展",
+    "score": 1,
+    "lively": 3.87,
+    "pitch": 259,
+    "pace": 4.2,
+    "take": 0,
+    "took": 122,
+    "files": {
+      "kxdvqt": 4.22
+    }
+  },
+  {
+    "text": "每個動作十二下，總共兩組。",
+    "heard": "每個動作十二下,總共兩組。",
+    "score": 1,
+    "lively": 2.9,
+    "pitch": 250,
+    "pace": 4,
+    "take": 0,
+    "took": 218,
+    "files": {
+      "yx2q3n": 3.14
+    }
+  },
+  {
+    "text": "邊動邊伸展，不要停住拉。",
+    "heard": "邊動邊伸展,不要停住拉。",
+    "score": 1,
+    "lively": 2.3,
+    "pitch": 249,
+    "pace": 4.3,
+    "take": 0,
+    "took": 187,
+    "files": {
+      "8brnxv": 2.91
+    }
+  },
+  {
+    "text": "拍頭高於手腕、舉在身前。",
+    "heard": "拍頭高於手腕舉在身前。",
+    "score": 1,
+    "lively": 2.82,
+    "pitch": 245,
+    "pace": 3.9,
+    "take": 0,
+    "took": 171,
+    "files": {
+      "1n4cmvr": 2.78
+    }
+  },
+  {
+    "text": "每組十二下，總共三組。",
+    "heard": "每組12下,總共3組。",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 252,
+    "pace": 4,
+    "take": 0,
+    "took": 174,
+    "files": {
+      "1msxkrf": 2.65
+    }
+  },
+  {
+    "text": "第三組，做完按下一個。",
+    "heard": "第三組 做完按下一個。",
+    "score": 1,
+    "lively": 3.36,
+    "pitch": 278,
+    "pace": 4.4,
+    "take": 2,
+    "took": 337,
+    "files": {
+      "qih7t": 3.6
+    }
+  },
+  {
+    "text": "下一個是弓箭步交換跳。",
+    "heard": "下一個是弓箭布交換條。",
+    "score": 1,
+    "lively": 2.24,
+    "pitch": 262,
+    "pace": 4.2,
+    "take": 0,
+    "took": 190,
+    "files": {
+      "1l0gaoz": 2.6
+    }
+  },
+  {
+    "text": "每邊八下，總共三組。",
+    "heard": "每邊八下總共三組。",
+    "score": 1,
+    "lively": 2.51,
+    "pitch": 281,
+    "pace": 4.2,
+    "take": 1,
+    "took": 158,
+    "files": {
+      "23l14x": 2.42
+    }
+  },
+  {
+    "text": "寧可慢一點、久一點。",
+    "heard": "寧可慢一點、久一點。",
+    "score": 1,
+    "lively": 2.55,
+    "pitch": 247,
+    "pace": 4.7,
+    "take": 0,
+    "took": 139,
+    "files": {
+      "ua60yt": 2.04
+    }
+  },
+  {
+    "text": "每組八下，總共三組。",
+    "heard": "每組八下,總共三組。",
+    "score": 1,
+    "lively": 2.78,
+    "pitch": 241,
+    "pace": 4.2,
+    "take": 0,
+    "took": 155,
+    "files": {
+      "sg0oqv": 2.28
+    }
+  },
+  {
+    "text": "下一個是腳步啟動。",
+    "heard": "下一個是腳步啟動。",
+    "score": 1,
+    "lively": 3.16,
+    "pitch": 255,
+    "pace": 4.2,
+    "take": 0,
+    "took": 98,
+    "files": {
+      "11sdy3e": 3.23
+    }
+  },
+  {
+    "text": "下一個是手指發力。",
+    "heard": "下一個是手指發力。",
+    "score": 1,
+    "lively": 3.07,
+    "pitch": 250,
+    "pace": 4.8,
+    "take": 0,
+    "took": 68,
+    "files": {
+      "vzvyn7": 1.87
+    }
+  },
+  {
+    "text": "下一個是對牆快擋。",
+    "heard": "下一個是對強快檔。",
+    "score": 1,
+    "lively": 3.66,
+    "pitch": 262,
+    "pace": 4.9,
+    "take": 3,
+    "took": 347,
+    "files": {
+      "r7dqep": 1.84
+    }
+  },
+  {
+    "text": "下一個是空揮拍。",
+    "heard": "下一個是空灰拍。",
+    "score": 1,
+    "lively": 3.08,
+    "pitch": 288,
+    "pace": 4.6,
+    "take": 1,
+    "took": 153,
+    "files": {
+      "jq6d1r": 1.75
+    }
+  },
+  {
+    "text": "下一個是跳繩。",
+    "heard": "下一個是跳繩。",
+    "score": 1,
+    "lively": 2.79,
+    "pitch": 265,
+    "pace": 4.5,
+    "take": 0,
+    "took": 148,
+    "files": {
+      "1adbpxi": 1.53
+    }
+  },
+  {
+    "text": "準備第三回。",
+    "heard": "準備第三回。",
+    "score": 1,
+    "lively": 2.94,
+    "pitch": 252,
+    "pace": 3.8,
+    "take": 1,
+    "took": 114,
+    "files": {
+      "qfol23": 1.5
+    }
+  },
+  {
+    "text": "單腳平衡。",
+    "heard": "單腳平衡",
+    "score": 1,
+    "lively": 2.55,
+    "pitch": 241,
+    "pace": 4.2,
+    "take": 1,
+    "took": 126,
+    "files": {
+      "xwcs3c": 1.14
+    }
+  },
+  {
+    "text": "上網：最後一步由持拍腳跨出，腳跟先著地、膝蓋對準腳尖。",
+    "heard": "上網 最後一步由持拍腳跨出 腳跟先著地 膝蓋對準腳尖",
+    "score": 1,
+    "lively": 3.06,
+    "pitch": 244,
+    "pace": 4,
+    "take": 0,
+    "took": 130,
+    "files": {
+      "6a1muq": 6.91
+    }
+  },
+  {
+    "text": "側併步，壓低重心往側邊併步，兩腳不要交叉。",
+    "heard": "側並部 壓低重心往側邊並部 兩腳不要交叉",
+    "score": 1,
+    "lively": 2.57,
+    "pitch": 236,
+    "pace": 4.1,
+    "take": 2,
+    "took": 284,
+    "files": {
+      "nhghfr": 4.95
+    }
+  },
+  {
+    "text": "今天的訓練全部完成，辛苦了，記得喝水。",
+    "heard": "今天的訓練全部完成辛苦了,記得喝水。",
+    "score": 1,
+    "lively": 2.95,
+    "pitch": 253,
+    "pace": 4.5,
+    "take": 0,
+    "took": 84,
+    "files": {
+      "1e4divo": 4.46
+    }
+  },
+  {
+    "text": "手臂繞大圈，手臂伸直，慢慢繞大圈。",
+    "heard": "手臂繞大圈,手臂伸直,慢慢繞大圈。",
+    "score": 1,
+    "lively": 2.5,
+    "pitch": 250,
+    "pace": 3.8,
+    "take": 0,
+    "took": 86,
+    "files": {
+      "5a84tj": 4.53
+    }
+  },
+  {
+    "text": "動十五秒，休息十五秒，總共十二回。",
+    "heard": "動15秒,休息15秒,總共12回。",
+    "score": 1,
+    "lively": 2.84,
+    "pitch": 249,
+    "pace": 4.1,
+    "take": 0,
+    "took": 77,
+    "files": {
+      "clb6r": 3.6
+    }
+  },
+  {
+    "text": "動一分鐘，休息三十秒，總共兩回。",
+    "heard": "動一分鐘,休息30秒,總共兩回。",
+    "score": 1,
+    "lively": 2.96,
+    "pitch": 273,
+    "pace": 3.9,
+    "take": 0,
+    "took": 80,
+    "files": {
+      "1dlnye3": 3.97
+    }
+  },
+  {
+    "text": "左右輪流，每組二十下，總共四組。",
+    "heard": "左右輪流 每組20下總共4組。",
+    "score": 1,
+    "lively": 2.21,
+    "pitch": 242,
+    "pace": 4.2,
+    "take": 2,
+    "took": 217,
+    "files": {
+      "obmkhb": 3.3
+    }
+  },
+  {
+    "text": "大腿前側，趴著，滾筒放大腿前側。",
+    "heard": "大腿前側,趴著,滾筒放大腿前側。",
+    "score": 1,
+    "lively": 3.14,
+    "pitch": 231,
+    "pace": 3.8,
+    "take": 0,
+    "took": 95,
+    "files": {
+      "1g51mik": 4.46
+    }
+  },
+  {
+    "text": "胸口，前臂靠牆，身體往前轉開。",
+    "heard": "胸口前臂靠牆,身體往前轉開。",
+    "score": 1,
+    "lively": 3.79,
+    "pitch": 224,
+    "pace": 3.3,
+    "take": 1,
+    "took": 183,
+    "files": {
+      "1cn4uyb": 4.28
+    }
+  },
+  {
+    "text": "單腳，每邊十二下，總共兩組。",
+    "heard": "單腳每邊12下總共兩組。",
+    "score": 1,
+    "lively": 2.98,
+    "pitch": 235,
+    "pace": 4.4,
+    "take": 1,
+    "took": 121,
+    "files": {
+      "1gifl40": 2.67
+    }
+  },
+  {
+    "text": "接著做，提升體溫，做兩分鐘。",
+    "heard": "接著做提升體溫做兩分鐘。",
+    "score": 1,
+    "lively": 2.4,
+    "pitch": 269,
+    "pace": 4.4,
+    "take": 1,
+    "took": 125,
+    "files": {
+      "qbjl60": 2.74
+    }
+  },
+  {
+    "text": "每一球的站位和節奏都一樣。",
+    "heard": "每一球的站位和節奏都一樣。",
+    "score": 1,
+    "lively": 2.59,
+    "pitch": 247,
+    "pace": 5.2,
+    "take": 1,
+    "took": 129,
+    "files": {
+      "jqh5nc": 2.5
+    }
+  },
+  {
+    "text": "強度以還能完整講話為準。",
+    "heard": "強度以,還能完整講話為準。",
+    "score": 1,
+    "lively": 2.76,
+    "pitch": 235,
+    "pace": 4.2,
+    "take": 0,
+    "took": 122,
+    "files": {
+      "c02lya": 3.09
+    }
+  },
+  {
+    "text": "每組二十個點，總共兩組。",
+    "heard": "每組20個點,總共兩組。",
+    "score": 1,
+    "lively": 3.05,
+    "pitch": 208,
+    "pace": 4.4,
+    "take": 0,
+    "took": 64,
+    "files": {
+      "1m77ntz": 2.56
+    }
+  },
+  {
+    "text": "每邊十五下，總共兩組。",
+    "heard": "每邊十五下,總共兩組。",
+    "score": 1,
+    "lively": 2.72,
+    "pitch": 229,
+    "pace": 3.8,
+    "take": 0,
+    "took": 123,
+    "files": {
+      "1jxxg5h": 2.65
+    }
+  },
+  {
+    "text": "第二組，做完按下一個。",
+    "heard": "第二組 做完按下一個",
+    "score": 1,
+    "lively": 3.38,
+    "pitch": 278,
+    "pace": 5.1,
+    "take": 1,
+    "took": 108,
+    "files": {
+      "fzyd20": 2.36
+    }
+  },
+  {
+    "text": "每組二十下，總共兩組。",
+    "heard": "每組20下總共兩組。",
+    "score": 1,
+    "lively": 2.97,
+    "pitch": 232,
+    "pace": 4.9,
+    "take": 1,
+    "took": 107,
+    "files": {
+      "10k715d": 2.23
+    }
+  },
+  {
+    "text": "第三組，準備，開始。",
+    "heard": "第三組 準備開始",
+    "score": 1,
+    "lively": 3.06,
+    "pitch": 253,
+    "pace": 3.7,
+    "take": 0,
+    "took": 53,
+    "files": {
+      "1e4x66z": 2.28
+    }
+  },
+  {
+    "text": "每組六下，總共兩組。",
+    "heard": "每組六下 總共兩組。",
+    "score": 1,
+    "lively": 2.71,
+    "pitch": 246,
+    "pace": 4.1,
+    "take": 1,
+    "took": 104,
+    "files": {
+      "1dlnnxx": 2.37
+    }
+  },
+  {
+    "text": "下一個是動態伸展。",
+    "heard": "下一個是動態伸展。",
+    "score": 1,
+    "lively": 2.45,
+    "pitch": 270,
+    "pace": 4.8,
+    "take": 0,
+    "took": 120,
+    "files": {
+      "18r06dn": 3.63
+    }
+  },
+  {
+    "text": "先轉體側身再揮拍。",
+    "heard": "先轉體側身,再回排。",
+    "score": 1,
+    "lively": 2.89,
+    "pitch": 220,
+    "pace": 3.5,
+    "take": 1,
+    "took": 117,
+    "files": {
+      "qb53gj": 3
+    }
+  },
+  {
+    "text": "側併步、重心壓低。",
+    "heard": "側併部重心壓低",
+    "score": 1,
+    "lively": 2.34,
+    "pitch": 233,
+    "pace": 3.8,
+    "take": 1,
+    "took": 129,
+    "files": {
+      "lffsut": 2.08
+    }
+  },
+  {
+    "text": "好，休息一分鐘。",
+    "heard": "好 休息一分鐘。",
+    "score": 1,
+    "lively": 2.36,
+    "pitch": 259,
+    "pace": 3.8,
+    "take": 0,
+    "took": 130,
+    "files": {
+      "2fxct8": 2.86
+    }
+  },
+  {
+    "text": "做完按下一個。",
+    "heard": "做完按下一個。",
+    "score": 1,
+    "lively": 2.84,
+    "pitch": 239,
+    "pace": 4,
+    "take": 2,
+    "took": 144,
+    "files": {
+      "18hg3g0": 1.75
+    }
+  },
+  {
+    "text": "準備第二回。",
+    "heard": "準備第二回。",
+    "score": 1,
+    "lively": 2.54,
+    "pitch": 245,
+    "pace": 3.9,
+    "take": 1,
+    "took": 105,
+    "files": {
+      "1m4s1kw": 1.49
+    }
+  },
+  {
+    "text": "上身直立。",
+    "heard": "上身直立",
+    "score": 1,
+    "lively": 3.03,
+    "pitch": 267,
+    "pace": 4.1,
+    "take": 0,
+    "took": 39,
+    "files": {
+      "vmlf0r": 1.18
+    }
+  },
+  {
+    "text": "腿左右擺，面向牆站穩，一腳在身體前面左右擺。",
+    "heard": "腿左右擺,面向強站穩,一腳在身體前面左右擺。",
+    "score": 1,
+    "lively": 2.69,
+    "pitch": 239,
+    "pace": 4.4,
+    "take": 1,
+    "took": 295,
+    "files": {
+      "xkhadm": 4.95
+    }
+  },
+  {
+    "text": "入門從三到四秒一點開始，熟練後縮短間隔。",
+    "heard": "入門從3到4秒一點開始,熟練後縮短間隔。",
+    "score": 1,
+    "lively": 2.88,
+    "pitch": 232,
+    "pace": 4.3,
+    "take": 0,
+    "took": 140,
+    "files": {
+      "1nhvaud": 4.62
+    }
+  },
+  {
+    "text": "下放要慢，這一段最能強化阿基里斯腱。",
+    "heard": "下放藥慢這一段最能強化阿基里斯健。",
+    "score": 1,
+    "lively": 2.55,
+    "pitch": 253,
+    "pace": 4.7,
+    "take": 0,
+    "took": 124,
+    "files": {
+      "13ji8mm": 3.6
+    }
+  },
+  {
+    "text": "動十五秒，休息四十五秒，總共七回。",
+    "heard": "動十五秒,休息四十五秒,總共七回。",
+    "score": 1,
+    "lively": 2.92,
+    "pitch": 250,
+    "pace": 3.9,
+    "take": 0,
+    "took": 124,
+    "files": {
+      "1tifa9a": 4.42
+    }
+  },
+  {
+    "text": "左右輪流，每組十六下，總共兩組。",
+    "heard": "左右輪流,每組十六下總共兩組。",
+    "score": 1,
+    "lively": 2.48,
+    "pitch": 253,
+    "pace": 4.1,
+    "take": 0,
+    "took": 142,
+    "files": {
+      "1wkaib6": 3.39
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共五回。",
+    "heard": "動30秒,休息30秒,總共5回。",
+    "score": 1,
+    "lively": 3.52,
+    "pitch": 230,
+    "pace": 4.3,
+    "take": 1,
+    "took": 234,
+    "files": {
+      "w29p9a": 3.6
+    }
+  },
+  {
+    "text": "動四十秒，休息二十秒，總共八回。",
+    "heard": "動四十秒,休息二十秒,總共八回。",
+    "score": 1,
+    "lively": 2.59,
+    "pitch": 242,
+    "pace": 4.1,
+    "take": 0,
+    "took": 100,
+    "files": {
+      "kt3sd2": 3.63
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做十一分鐘。",
+    "heard": "下一個是輕鬆有氧做11分鐘。",
+    "score": 1,
+    "lively": 3.45,
+    "pitch": 235,
+    "pace": 4.8,
+    "take": 0,
+    "took": 102,
+    "files": {
+      "mn0xko": 2.9
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，總共四回。",
+    "heard": "動十秒,休息二十秒,總共四回。",
+    "score": 1,
+    "lively": 3.35,
+    "pitch": 239,
+    "pace": 3.5,
+    "take": 0,
+    "took": 115,
+    "files": {
+      "6yob37": 4.11
+    }
+  },
+  {
+    "text": "左右輪流，每組六下，做一組。",
+    "heard": "左右輪流,每組六下,做一組。",
+    "score": 1,
+    "lively": 2.37,
+    "pitch": 236,
+    "pace": 4.3,
+    "take": 1,
+    "took": 213,
+    "files": {
+      "n8l05e": 3.09
+    }
+  },
+  {
+    "text": "單腳，每邊十下，總共四組。",
+    "heard": "但角每邊時下總共四組。",
+    "score": 1,
+    "lively": 2.5,
+    "pitch": 250,
+    "pace": 3.8,
+    "take": 1,
+    "took": 208,
+    "files": {
+      "17hvjau": 3.67
+    }
+  },
+  {
+    "text": "跪姿，每組八下，總共兩組。",
+    "heard": "桂枝 每組八下 總共兩組",
+    "score": 0.9,
+    "lively": 2.37,
+    "pitch": 255,
+    "pace": 3.5,
+    "take": 0,
+    "took": 516,
+    "files": {
+      "1wv9h4k": 4.27
+    }
+  },
+  {
+    "text": "每組四十五秒，總共四組。",
+    "heard": "每組45秒,總共4組。",
+    "score": 1,
+    "lively": 2.66,
+    "pitch": 239,
+    "pace": 4.1,
+    "take": 0,
+    "took": 174,
+    "files": {
+      "wzlyg1": 2.79
+    }
+  },
+  {
+    "text": "接著做，俯臥Y T W。",
+    "heard": "接著做腐臥YTW。",
+    "score": 1,
+    "lively": 3.34,
+    "pitch": 252,
+    "pace": 2,
+    "take": 0,
+    "took": 101,
+    "files": {
+      "m87p8r": 3
+    }
+  },
+  {
+    "text": "每邊三十秒，總共三組。",
+    "heard": "每邊30秒 總共三組。",
+    "score": 1,
+    "lively": 3.44,
+    "pitch": 270,
+    "pace": 4,
+    "take": 0,
+    "took": 79,
+    "files": {
+      "1xw9gwb": 2.7
+    }
+  },
+  {
+    "text": "持拍手的前臂多做一次。",
+    "heard": "持拍手的前臂多做一次。",
+    "score": 1,
+    "lively": 3.22,
+    "pitch": 244,
+    "pace": 4.4,
+    "take": 0,
+    "took": 75,
+    "files": {
+      "smw7mu": 2.67
+    }
+  },
+  {
+    "text": "膝微彎、骨盆保持水平。",
+    "heard": "吸圍彎,骨盆抱持水平。",
+    "score": 1,
+    "lively": 2.99,
+    "pitch": 228,
+    "pace": 3.4,
+    "take": 1,
+    "took": 191,
+    "files": {
+      "1h6h52s": 3.02
+    }
+  },
+  {
+    "text": "每邊六下，總共四組。",
+    "heard": "每邊六下,總共四組。",
+    "score": 1,
+    "lively": 2.94,
+    "pitch": 256,
+    "pace": 4,
+    "take": 0,
+    "took": 144,
+    "files": {
+      "1gyjrkx": 2.86
+    }
+  },
+  {
+    "text": "每組二十顆，做一組。",
+    "heard": "每組20顆做一組。",
+    "score": 1,
+    "lively": 2.12,
+    "pitch": 253,
+    "pace": 4.5,
+    "take": 2,
+    "took": 201,
+    "files": {
+      "1tfgamz": 2.02
+    }
+  },
+  {
+    "text": "每組三十下，做一組。",
+    "heard": "每組30下做一組。",
+    "score": 1,
+    "lively": 2.5,
+    "pitch": 271,
+    "pace": 4.2,
+    "take": 2,
+    "took": 212,
+    "files": {
+      "chs4e7": 2.12
+    }
+  },
+  {
+    "text": "接著做，關節活動。",
+    "heard": "接著做關節活動。",
+    "score": 1,
+    "lively": 2.8,
+    "pitch": 240,
+    "pace": 4,
+    "take": 0,
+    "took": 168,
+    "files": {
+      "er9k1f": 2.08
+    }
+  },
+  {
+    "text": "落地時髖部往後坐。",
+    "heard": "落地時寬步往後坐。",
+    "score": 1,
+    "lively": 2.89,
+    "pitch": 232,
+    "pace": 4.1,
+    "take": 0,
+    "took": 141,
+    "files": {
+      "1mbjxca": 2.19
+    }
+  },
+  {
+    "text": "每邊四下，做一組。",
+    "heard": "每邊四下做一組。",
+    "score": 1,
+    "lively": 2.46,
+    "pitch": 265,
+    "pace": 4.1,
+    "take": 0,
+    "took": 120,
+    "files": {
+      "ut6ib6": 1.91
+    }
+  },
+  {
+    "text": "痠的點停留幾秒。",
+    "heard": "酸的點停留幾秒。",
+    "score": 1,
+    "lively": 3.32,
+    "pitch": 232,
+    "pace": 4.5,
+    "take": 4,
+    "took": 349,
+    "files": {
+      "ili8ks": 1.73
+    }
+  },
+  {
+    "text": "接著做，提踵。",
+    "heard": "接著做 體腫",
+    "score": 1,
+    "lively": 2.14,
+    "pitch": 265,
+    "pace": 3.7,
+    "take": 0,
+    "took": 136,
+    "files": {
+      "1vdzg0y": 1.69
+    }
+  },
+  {
+    "text": "準備第九回。",
+    "heard": "準備第九回。",
+    "score": 1,
+    "lively": 3.56,
+    "pitch": 233,
+    "pace": 4.2,
+    "take": 1,
+    "took": 136,
+    "files": {
+      "18dxmbb": 1.39
+    }
+  },
+  {
+    "text": "高抬腿。",
+    "heard": "高抬腿",
+    "score": 1,
+    "lively": 3.28,
+    "pitch": 291,
+    "pace": 4,
+    "take": 3,
+    "took": 209,
+    "files": {
+      "ylnyk8": 0.94
+    }
+  },
+  {
+    "text": "前臂，掌心朝上，手臂伸直，另一手把手指往身體方向帶。",
+    "heard": "前臂,掌心朝上,手臂伸直,另一手把手指往身體方向帶。",
+    "score": 1,
+    "lively": 3.04,
+    "pitch": 229,
+    "pace": 4.1,
+    "take": 0,
+    "took": 202,
+    "files": {
+      "1kb394n": 6.55
+    }
+  },
+  {
+    "text": "動十五秒，休息十五秒，每組七回，總共兩組。",
+    "heard": "動十五秒,休息十五秒,每組七回,總共兩組。",
+    "score": 1,
+    "lively": 2.35,
+    "pitch": 242,
+    "pace": 4.1,
+    "take": 2,
+    "took": 379,
+    "files": {
+      "16xjvnt": 5.14
+    }
+  },
+  {
+    "text": "交叉步，往側邊移動，後腳一前一後交叉。",
+    "heard": "交叉部 往側邊移動後腳一前移後交叉。",
+    "score": 1,
+    "lively": 2.8,
+    "pitch": 241,
+    "pace": 4,
+    "take": 2,
+    "took": 403,
+    "files": {
+      "w8w03y": 5.33
+    }
+  },
+  {
+    "text": "對角線是比賽中最長的距離，要多練。",
+    "heard": "對腳線是比賽中最長的距離要多練。",
+    "score": 1,
+    "lively": 2.63,
+    "pitch": 218,
+    "pace": 4.6,
+    "take": 1,
+    "took": 200,
+    "files": {
+      "1wu324s": 3.46
+    }
+  },
+  {
+    "text": "第一組，手臂擺成Y，做完按下一個。",
+    "heard": "第一組,手臂擺成歪,做完按下一個。",
+    "score": 0.963,
+    "lively": 3.24,
+    "pitch": 252,
+    "pace": 3.9,
+    "take": 3,
+    "took": 607,
+    "files": {
+      "16s0w9e": 3.6
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做二十二分鐘。",
+    "heard": "下一個是輕鬆有氧做 22 分鐘。",
+    "score": 1,
+    "lively": 2.56,
+    "pitch": 252,
+    "pace": 4.2,
+    "take": 0,
+    "took": 128,
+    "files": {
+      "1vlvjni": 3.72
+    }
+  },
+  {
+    "text": "動二十秒，休息四十秒，總共七回。",
+    "heard": "動二十秒,休息四十秒,總共七回。",
+    "score": 1,
+    "lively": 2.65,
+    "pitch": 261,
+    "pace": 3.8,
+    "take": 4,
+    "took": 542,
+    "files": {
+      "wmgkne": 4.04
+    }
+  },
+  {
+    "text": "試聽帶練，大約三分鐘，先暖身。",
+    "heard": "視聽待練大約三分鐘,先暖身。",
+    "score": 1,
+    "lively": 2.7,
+    "pitch": 239,
+    "pace": 3.6,
+    "take": 1,
+    "took": 228,
+    "files": {
+      "1iax5kx": 3.74
+    }
+  },
+  {
+    "text": "暖身完成，下一個是米字步分解。",
+    "heard": "暖身完成,下一個是米字部分解。",
+    "score": 1,
+    "lively": 2.94,
+    "pitch": 235,
+    "pace": 4.1,
+    "take": 0,
+    "took": 104,
+    "files": {
+      "1bs2pjn": 3.74
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做九分鐘。",
+    "heard": "下一個是輕鬆有氧做9分鐘。",
+    "score": 1,
+    "lively": 2.98,
+    "pitch": 261,
+    "pace": 4.4,
+    "take": 1,
+    "took": 180,
+    "files": {
+      "1p6mb9o": 2.92
+    }
+  },
+  {
+    "text": "第一組，腕屈，做完按下一個。",
+    "heard": "第一組 萬區做完按下一個。",
+    "score": 1,
+    "lively": 3.57,
+    "pitch": 270,
+    "pace": 4.3,
+    "take": 0,
+    "took": 109,
+    "files": {
+      "nsyg2v": 4.17
+    }
+  },
+  {
+    "text": "第二組，腕屈，準備，開始。",
+    "heard": "第二組 晚區 準備 開始",
+    "score": 1,
+    "lively": 3.86,
+    "pitch": 262,
+    "pace": 3.7,
+    "take": 1,
+    "took": 210,
+    "files": {
+      "lvkk9d": 3.38
+    }
+  },
+  {
+    "text": "下一個是俯臥Y T W。",
+    "heard": "下一個是腐臥YTW。",
+    "score": 1,
+    "lively": 3.29,
+    "pitch": 227,
+    "pace": 2.6,
+    "take": 2,
+    "took": 261,
+    "files": {
+      "1wlemx8": 2.67
+    }
+  },
+  {
+    "text": "每邊十五下，總共三組。",
+    "heard": "每邊15下,總共3組。",
+    "score": 1,
+    "lively": 2.78,
+    "pitch": 256,
+    "pace": 4.1,
+    "take": 0,
+    "took": 159,
+    "files": {
+      "1onqy3p": 2.63
+    }
+  },
+  {
+    "text": "練習時每一球也都要做。",
+    "heard": "練習時每一球也都要做。",
+    "score": 1,
+    "lively": 3.24,
+    "pitch": 230,
+    "pace": 4.9,
+    "take": 0,
+    "took": 66,
+    "files": {
+      "wq2his": 2.23
+    }
+  },
+  {
+    "text": "每組四十秒，總共三組。",
+    "heard": "每組40秒,總共3組。",
+    "score": 1,
+    "lively": 2.93,
+    "pitch": 244,
+    "pace": 4,
+    "take": 0,
+    "took": 151,
+    "files": {
+      "842x57": 2.54
+    }
+  },
+  {
+    "text": "每組十二下，做一組。",
+    "heard": "每組十二下,做一組。",
+    "score": 1,
+    "lively": 3.45,
+    "pitch": 252,
+    "pace": 4.7,
+    "take": 1,
+    "took": 138,
+    "files": {
+      "iwo9a4": 2.33
+    }
+  },
+  {
+    "text": "每組十趟，總共三組。",
+    "heard": "每組食堂,總共三組。",
+    "score": 1,
+    "lively": 2.86,
+    "pitch": 256,
+    "pace": 3.8,
+    "take": 1,
+    "took": 140,
+    "files": {
+      "1wip8kl": 2.64
+    }
+  },
+  {
+    "text": "每組十五下，做一組。",
+    "heard": "每組15下,做一組。",
+    "score": 1,
+    "lively": 2.72,
+    "pitch": 258,
+    "pace": 4.5,
+    "take": 2,
+    "took": 185,
+    "files": {
+      "47oe44": 2.34
+    }
+  },
+  {
+    "text": "換邊，準備，開始。",
+    "heard": "換邊準備開始。",
+    "score": 1,
+    "lively": 2.54,
+    "pitch": 237,
+    "pace": 3.2,
+    "take": 0,
+    "took": 154,
+    "files": {
+      "1godhtt": 2.33
+    }
+  },
+  {
+    "text": "下一個是對牆平抽。",
+    "heard": "下一個是對強平抽。",
+    "score": 1,
+    "lively": 2.48,
+    "pitch": 235,
+    "pace": 4.3,
+    "take": 1,
+    "took": 141,
+    "files": {
+      "xclz73": 2.24
+    }
+  },
+  {
+    "text": "每組五下，做一組。",
+    "heard": "每組五下做一組。",
+    "score": 1,
+    "lively": 2.18,
+    "pitch": 258,
+    "pace": 4.6,
+    "take": 1,
+    "took": 112,
+    "files": {
+      "197oia5": 1.8
+    }
+  },
+  {
+    "text": "重量輕、動作慢。",
+    "heard": "重量輕,動作慢。",
+    "score": 1,
+    "lively": 2.1,
+    "pitch": 240,
+    "pace": 3.9,
+    "take": 0,
+    "took": 127,
+    "files": {
+      "14xyvny": 1.89
+    }
+  },
+  {
+    "text": "下一個是顛球。",
+    "heard": "下一個是 顛球。",
+    "score": 1,
+    "lively": 2.8,
+    "pitch": 262,
+    "pace": 3.3,
+    "take": 1,
+    "took": 149,
+    "files": {
+      "1cg7y0c": 2.16
+    }
+  },
+  {
+    "text": "準備第五組。",
+    "heard": "準備第五組。",
+    "score": 1,
+    "lively": 3.03,
+    "pitch": 298,
+    "pace": 4.7,
+    "take": 1,
+    "took": 120,
+    "files": {
+      "1ueca3u": 1.61
+    }
+  },
+  {
+    "text": "動作慢。",
+    "heard": "動作慢",
+    "score": 1,
+    "lively": 3.14,
+    "pitch": 266,
+    "pace": 4.5,
+    "take": 5,
+    "took": 270,
+    "files": {
+      "18ijycw": 0.86
+    }
+  },
+  {
+    "text": "動十五秒，休息十五秒，每組十二回，總共兩組。",
+    "heard": "動十五秒休息十五秒每組十二回總共兩組",
+    "score": 1,
+    "lively": 2.62,
+    "pitch": 242,
+    "pace": 4.3,
+    "take": 0,
+    "took": 144,
+    "files": {
+      "10c6cjf": 5.39
+    }
+  },
+  {
+    "text": "握拍放鬆，手掌和握把之間留一點空隙。",
+    "heard": "握拍放鬆,手掌和握把之間留一點空隙。",
+    "score": 1,
+    "lively": 2.58,
+    "pitch": 240,
+    "pace": 4.2,
+    "take": 2,
+    "took": 349,
+    "files": {
+      "e0z531": 4.79
+    }
+  },
+  {
+    "text": "動四十五秒，休息十五秒，總共九回。",
+    "heard": "動四十五秒,休息十五秒總共九回。",
+    "score": 1,
+    "lively": 3.5,
+    "pitch": 238,
+    "pace": 4.5,
+    "take": 1,
+    "took": 213,
+    "files": {
+      "scbdva": 3.84
+    }
+  },
+  {
+    "text": "第三組，手臂擺成Y，準備，開始。",
+    "heard": "第三組 手臂擺成歪 準備開始",
+    "score": 0.957,
+    "lively": 3.49,
+    "pitch": 228,
+    "pace": 3.4,
+    "take": 0,
+    "took": 584,
+    "files": {
+      "1251dl1": 3.97
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共八回。",
+    "heard": "動30秒,休息30秒,總共8回。",
+    "score": 1,
+    "lively": 2.67,
+    "pitch": 241,
+    "pace": 4.1,
+    "take": 0,
+    "took": 127,
+    "files": {
+      "2ocbbv": 3.39
+    }
+  },
+  {
+    "text": "動二十秒，休息四十秒，總共三回。",
+    "heard": "動20秒,休息40秒,總共三回。",
+    "score": 1,
+    "lively": 2.41,
+    "pitch": 225,
+    "pace": 4,
+    "take": 0,
+    "took": 92,
+    "files": {
+      "5jnh2k": 3.44
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做十八分鐘。",
+    "heard": "下一個是輕鬆有氧,左18分鐘。",
+    "score": 1,
+    "lively": 3.52,
+    "pitch": 249,
+    "pace": 4.6,
+    "take": 0,
+    "took": 110,
+    "files": {
+      "tha4b7": 3.22
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，總共五回。",
+    "heard": "動10秒,休息20秒,總共5回。",
+    "score": 1,
+    "lively": 3.39,
+    "pitch": 232,
+    "pace": 3.8,
+    "take": 0,
+    "took": 106,
+    "files": {
+      "d2vf3a": 3.74
+    }
+  },
+  {
+    "text": "單腳，每邊十五下，總共兩組。",
+    "heard": "單腳每遍十五下總共兩組。",
+    "score": 1,
+    "lively": 3.17,
+    "pitch": 244,
+    "pace": 4,
+    "take": 0,
+    "took": 100,
+    "files": {
+      "kziyfs": 3.67
+    }
+  },
+  {
+    "text": "每組二十四個點，總共四組。",
+    "heard": "每組24個點總共4組。",
+    "score": 1,
+    "lively": 3.64,
+    "pitch": 240,
+    "pace": 4.9,
+    "take": 1,
+    "took": 170,
+    "files": {
+      "5bgffi": 2.5
+    }
+  },
+  {
+    "text": "下一個是準備姿勢與啟動步。",
+    "heard": "下一個是準備姿勢與起動步。",
+    "score": 1,
+    "lively": 2.61,
+    "pitch": 235,
+    "pace": 4.6,
+    "take": 0,
+    "took": 176,
+    "files": {
+      "192a7m": 2.88
+    }
+  },
+  {
+    "text": "每一點都回到中心再出發。",
+    "heard": "每一點都回到中心再出發。",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 236,
+    "pace": 4.7,
+    "take": 0,
+    "took": 148,
+    "files": {
+      "1r3q8hs": 2.54
+    }
+  },
+  {
+    "text": "每組十二下，總共兩組。",
+    "heard": "每組是二下,總共兩組。",
+    "score": 1,
+    "lively": 2.8,
+    "pitch": 247,
+    "pace": 3.9,
+    "take": 1,
+    "took": 148,
+    "files": {
+      "1bmtgu3": 2.66
+    }
+  },
+  {
+    "text": "每組一分鐘，總共四組。",
+    "heard": "每組一分鐘,總共四組。",
+    "score": 1,
+    "lively": 2.41,
+    "pitch": 229,
+    "pace": 4.1,
+    "take": 1,
+    "took": 175,
+    "files": {
+      "xh97f9": 3.39
+    }
+  },
+  {
+    "text": "每組二十顆，總共四組。",
+    "heard": "每組20顆,總共4組。",
+    "score": 1,
+    "lively": 2.69,
+    "pitch": 250,
+    "pace": 4.3,
+    "take": 0,
+    "took": 168,
+    "files": {
+      "12htop4": 2.51
+    }
+  },
+  {
+    "text": "每組十下，總共兩組。",
+    "heard": "每組十下總共兩組。",
+    "score": 1,
+    "lively": 2.75,
+    "pitch": 232,
+    "pace": 4.3,
+    "take": 1,
+    "took": 158,
+    "files": {
+      "z3xv89": 2.06
+    }
+  },
+  {
+    "text": "跳得低、落地就出發。",
+    "heard": "跳得低,落地就出發。",
+    "score": 1,
+    "lively": 2.85,
+    "pitch": 245,
+    "pace": 3.9,
+    "take": 2,
+    "took": 235,
+    "files": {
+      "zgvw32": 2.51
+    }
+  },
+  {
+    "text": "每邊十下，總共兩組。",
+    "heard": "每邊時下總共兩組。",
+    "score": 1,
+    "lively": 2.61,
+    "pitch": 234,
+    "pace": 4,
+    "take": 1,
+    "took": 144,
+    "files": {
+      "1vj7npb": 2.18
+    }
+  },
+  {
+    "text": "每邊四下，總共三組。",
+    "heard": "每邊四下總共三組。",
+    "score": 1,
+    "lively": 3.03,
+    "pitch": 261,
+    "pace": 4.2,
+    "take": 0,
+    "took": 67,
+    "files": {
+      "lv18b5": 2.31
+    }
+  },
+  {
+    "text": "每邊八下，做一組。",
+    "heard": "每邊八下做一組。",
+    "score": 1,
+    "lively": 2.52,
+    "pitch": 292,
+    "pace": 3.8,
+    "take": 0,
+    "took": 140,
+    "files": {
+      "iiowde": 2.33
+    }
+  },
+  {
+    "text": "下一個是抗旋轉推。",
+    "heard": "下一個是抗旋轉推。",
+    "score": 1,
+    "lively": 2.98,
+    "pitch": 256,
+    "pace": 4.5,
+    "take": 1,
+    "took": 161,
+    "files": {
+      "1eubts3": 1.98
+    }
+  },
+  {
+    "text": "髖部不要往下掉。",
+    "heard": "寬佈不要往下掉。",
+    "score": 1,
+    "lively": 2.87,
+    "pitch": 252,
+    "pace": 5,
+    "take": 3,
+    "took": 246,
+    "files": {
+      "1hbac83": 1.82
+    }
+  },
+  {
+    "text": "幅度由小到大。",
+    "heard": "幅度有小到大。",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 225,
+    "pace": 4.3,
+    "take": 0,
+    "took": 105,
+    "files": {
+      "g0pu5v": 1.61
+    }
+  },
+  {
+    "text": "背保持平直。",
+    "heard": "被保持平直",
+    "score": 1,
+    "lively": 3.91,
+    "pitch": 207,
+    "pace": 4.3,
+    "take": 1,
+    "took": 102,
+    "files": {
+      "1b6ekvo": 1.35
+    }
+  },
+  {
+    "text": "脖子放鬆。",
+    "heard": "脖子放鬆。",
+    "score": 1,
+    "lively": 2.48,
+    "pitch": 259,
+    "pace": 3.7,
+    "take": 0,
+    "took": 114,
+    "files": {
+      "1ara8wr": 1.56
+    }
+  },
+  {
+    "text": "右前",
+    "heard": "右前。",
+    "score": 1,
+    "lively": 3.21,
+    "pitch": 264,
+    "pace": 4.1,
+    "take": 1,
+    "took": 70,
+    "files": {
+      "17i634t": 0.7
+    }
+  },
+  {
+    "text": "動十五秒，休息十五秒，每組十四回，總共兩組。",
+    "heard": "動15秒,休息15秒,每組14回,總共兩組。",
+    "score": 1,
+    "lively": 2.98,
+    "pitch": 239,
+    "pace": 4.2,
+    "take": 1,
+    "took": 178,
+    "files": {
+      "1lh5p78": 4.88
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，每組五回，總共兩組。",
+    "heard": "動十秒,休息二十秒,每組舞回總共兩組。",
+    "score": 1,
+    "lively": 2.46,
+    "pitch": 227,
+    "pace": 4,
+    "take": 1,
+    "took": 165,
+    "files": {
+      "qz5q6a": 5.02
+    }
+  },
+  {
+    "text": "跨步時上身保持直立，不要彎腰去搆球。",
+    "heard": "跨步時上身保持直立,不要彎腰去構求。",
+    "score": 1,
+    "lively": 2.88,
+    "pitch": 268,
+    "pace": 4.3,
+    "take": 0,
+    "took": 73,
+    "files": {
+      "iypo1o": 4.11
+    }
+  },
+  {
+    "text": "動四十五秒，休息十五秒，總共五回。",
+    "heard": "動四十五秒,休息十五秒,總共五回。",
+    "score": 1,
+    "lively": 3,
+    "pitch": 225,
+    "pace": 3.8,
+    "take": 1,
+    "took": 157,
+    "files": {
+      "phoc9h": 4.44
+    }
+  },
+  {
+    "text": "第四組，手臂擺成Y，準備，開始。",
+    "heard": "第四組 手臂百成歪準備 開始",
+    "score": 0.957,
+    "lively": 3.54,
+    "pitch": 250,
+    "pace": 3.7,
+    "take": 3,
+    "took": 373,
+    "files": {
+      "7z4twr": 3.44
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共十回。",
+    "heard": "動30秒,休息30秒,總共10回。",
+    "score": 1,
+    "lively": 3.26,
+    "pitch": 248,
+    "pace": 3.7,
+    "take": 0,
+    "took": 73,
+    "files": {
+      "1kk3095": 3.97
+    }
+  },
+  {
+    "text": "動十二秒，休息十八秒，總共六回。",
+    "heard": "動時2秒, 休息18秒, 總共6回。",
+    "score": 1,
+    "lively": 2.9,
+    "pitch": 232,
+    "pace": 4.1,
+    "take": 0,
+    "took": 76,
+    "files": {
+      "q2wt66": 4.23
+    }
+  },
+  {
+    "text": "殺球，在身體前方最高點往下揮。",
+    "heard": "沙球 在身體前方最高點往下回。",
+    "score": 1,
+    "lively": 2.86,
+    "pitch": 247,
+    "pace": 4,
+    "take": 0,
+    "took": 63,
+    "files": {
+      "1f7033a": 3.71
+    }
+  },
+  {
+    "text": "先暖身，提升體溫，做三分鐘。",
+    "heard": "先暖身,提升體溫做三分鐘。",
+    "score": 1,
+    "lively": 2.72,
+    "pitch": 250,
+    "pace": 3.7,
+    "take": 1,
+    "took": 126,
+    "files": {
+      "1ajkmd7": 3.28
+    }
+  },
+  {
+    "text": "正反交替連續五十下，做三回。",
+    "heard": "正反交替連續五十下做三回。",
+    "score": 1,
+    "lively": 2.76,
+    "pitch": 237,
+    "pace": 4.2,
+    "take": 0,
+    "took": 120,
+    "files": {
+      "1yxxs1y": 3.09
+    }
+  },
+  {
+    "text": "第一組，正手，準備，開始。",
+    "heard": "第一組 正手 準備 開始",
+    "score": 1,
+    "lively": 2.18,
+    "pitch": 317,
+    "pace": 4.6,
+    "take": 0,
+    "took": 134,
+    "files": {
+      "182su0k": 3.58
+    }
+  },
+  {
+    "text": "每組二十個點，總共三組。",
+    "heard": "每組20個點,總共3組。",
+    "score": 1,
+    "lively": 3.07,
+    "pitch": 258,
+    "pace": 4,
+    "take": 1,
+    "took": 108,
+    "files": {
+      "mid69z": 3.1
+    }
+  },
+  {
+    "text": "每組三十秒，總共兩組。",
+    "heard": "每組30秒,總共兩組。",
+    "score": 1,
+    "lively": 2.62,
+    "pitch": 229,
+    "pace": 3.8,
+    "take": 1,
+    "took": 105,
+    "files": {
+      "li39lt": 2.79
+    }
+  },
+  {
+    "text": "每邊四十秒，總共四組。",
+    "heard": "每邊40秒,總共4組。",
+    "score": 1,
+    "lively": 3.12,
+    "pitch": 249,
+    "pace": 4.2,
+    "take": 0,
+    "took": 54,
+    "files": {
+      "1bcp0gr": 2.63
+    }
+  },
+  {
+    "text": "膝蓋對準腳尖、不內夾。",
+    "heard": "膝蓋對準腳尖,不內夾。",
+    "score": 1,
+    "lively": 3.04,
+    "pitch": 227,
+    "pace": 4,
+    "take": 0,
+    "took": 55,
+    "files": {
+      "1i8051u": 2.81
+    }
+  },
+  {
+    "text": "每邊八下，總共兩組。",
+    "heard": "每邊八下,總共兩組。",
+    "score": 1,
+    "lively": 3.11,
+    "pitch": 249,
+    "pace": 4,
+    "take": 0,
+    "took": 46,
+    "files": {
+      "1iwd82p": 2.23
+    }
+  },
+  {
+    "text": "每組兩輪，總共三組。",
+    "heard": "每組兩輪總共三組。",
+    "score": 1,
+    "lively": 2.08,
+    "pitch": 255,
+    "pace": 4.3,
+    "take": 3,
+    "took": 187,
+    "files": {
+      "4x412q": 2.06
+    }
+  },
+  {
+    "text": "每組六下，總共三組。",
+    "heard": "每組六下,總共三組。",
+    "score": 1,
+    "lively": 2.35,
+    "pitch": 261,
+    "pace": 4,
+    "take": 0,
+    "took": 116,
+    "files": {
+      "xx4atx": 2.21
+    }
+  },
+  {
+    "text": "腕伸，做完按下一個。",
+    "heard": "晚身做完按下一個。",
+    "score": 1,
+    "lively": 2.79,
+    "pitch": 259,
+    "pace": 4.4,
+    "take": 2,
+    "took": 154,
+    "files": {
+      "1uxolsr": 2.65
+    }
+  },
+  {
+    "text": "每組十次，做一組。",
+    "heard": "每組十次做一組。",
+    "score": 1,
+    "lively": 2.37,
+    "pitch": 267,
+    "pace": 4.6,
+    "take": 1,
+    "took": 99,
+    "files": {
+      "a6oths": 1.91
+    }
+  },
+  {
+    "text": "每邊三下，做一組。",
+    "heard": "每邊三下,做一組。",
+    "score": 1,
+    "lively": 3.46,
+    "pitch": 276,
+    "pace": 4.2,
+    "take": 1,
+    "took": 95,
+    "files": {
+      "8bv1vc": 2.33
+    }
+  },
+  {
+    "text": "下一個是肩外旋。",
+    "heard": "下一個,世間外旋。",
+    "score": 1,
+    "lively": 3.19,
+    "pitch": 255,
+    "pace": 4.4,
+    "take": 0,
+    "took": 58,
+    "files": {
+      "rajm9e": 1.97
+    }
+  },
+  {
+    "text": "下一個是臀橋。",
+    "heard": "下一個是臀橋。",
+    "score": 1,
+    "lively": 3.66,
+    "pitch": 242,
+    "pace": 4.4,
+    "take": 0,
+    "took": 51,
+    "files": {
+      "ezcn8p": 1.57
+    }
+  },
+  {
+    "text": "大拇指朝上。",
+    "heard": "大拇指朝上,",
+    "score": 1,
+    "lively": 2.68,
+    "pitch": 253,
+    "pace": 4.7,
+    "take": 1,
+    "took": 74,
+    "files": {
+      "127zarf": 1.27
+    }
+  },
+  {
+    "text": "停穩再跳。",
+    "heard": "停吻再跳。",
+    "score": 1,
+    "lively": 2.87,
+    "pitch": 287,
+    "pace": 3.8,
+    "take": 0,
+    "took": 88,
+    "files": {
+      "7aqny4": 2.4
+    }
+  },
+  {
+    "text": "右邊",
+    "heard": "右邊",
+    "score": 1,
+    "lively": 2.28,
+    "pitch": 265,
+    "pace": 3.1,
+    "take": 5,
+    "took": 194,
+    "files": {
+      "1mzvaqg": 0.89
+    }
+  },
+  {
+    "text": "兩側：正手側用持拍腳；反手側近身球用非持拍腳。",
+    "heard": "兩側正手側用持拍腳,反手側近身球用非持拍腳。",
+    "score": 1,
+    "lively": 2.52,
+    "pitch": 240,
+    "pace": 4.2,
+    "take": 1,
+    "took": 238,
+    "files": {
+      "10nb3dk": 5.39
+    }
+  },
+  {
+    "text": "後場：先轉髖側身，再用併步或交叉步後退。",
+    "heard": "後腸 先轉寬側身再用並部或交叉部後腿。",
+    "score": 1,
+    "lively": 2.53,
+    "pitch": 242,
+    "pace": 4.2,
     "take": 0,
     "took": 94,
     "files": {
-      "fn8ey2": 1.83
+      "12ymi0m": 4.56
     }
   },
   {
-    "text": "暖身完成。第一個動作，深蹲，第一組，共兩組，每組十下。膝蓋對準腳尖、不內夾，可以超過腳尖。準備，開始。",
-    "heard": "暖身 完全第一個動作 深蹲 第一組 共兩組 每組十下膝蓋對準腳尖 不內夾 可以超過腳尖準備 開始",
-    "score": 0.975,
-    "take": 1,
-    "took": 1075,
-    "files": {
-      "7l0csa": 15.34
-    }
-  },
-  {
-    "text": "腳踝，左邊慢慢繞圈，幅度由小到大。",
-    "heard": "腳踝 左邊慢慢繞圈 幅度有小到大。",
+    "text": "小碎步，前腳掌著地，原地快速小碎步。",
+    "heard": "小碎布 前腳掌著地 原地快速小碎布",
     "score": 1,
-    "take": 0,
-    "took": 111,
-    "files": {
-      "yi6ay1": 4.45
-    }
-  },
-  {
-    "text": "今天全部完成。",
-    "heard": "今天全部完成!",
-    "score": 1,
+    "lively": 2.42,
+    "pitch": 255,
+    "pace": 4.2,
     "take": 2,
-    "took": 208,
+    "took": 300,
     "files": {
-      "sywzk6": 1.75
+      "42imqb": 4.37
+    }
+  },
+  {
+    "text": "動十五秒，休息四十五秒，總共六回。",
+    "heard": "動15秒,休息45秒,總共6回。",
+    "score": 1,
+    "lively": 2.9,
+    "pitch": 239,
+    "pace": 4.3,
+    "take": 0,
+    "took": 78,
+    "files": {
+      "rpe6fo": 3.49
+    }
+  },
+  {
+    "text": "高抬腿，手腳快速交替，膝蓋抬高。",
+    "heard": "高抬腿,手腳快速交替習蓋抬高。",
+    "score": 1,
+    "lively": 3.13,
+    "pitch": 243,
+    "pace": 4.1,
+    "take": 0,
+    "took": 91,
+    "files": {
+      "tbgvpl": 4.09
+    }
+  },
+  {
+    "text": "記下二十顆裡成功幾顆，下次比較。",
+    "heard": "計下20顆里成功幾顆下次比較好。",
+    "score": 0.966,
+    "lively": 2.51,
+    "pitch": 252,
+    "pace": 4.8,
+    "take": 4,
+    "took": 389,
+    "files": {
+      "p49e4y": 3.29
+    }
+  },
+  {
+    "text": "動二十秒，休息四十秒，總共兩回。",
+    "heard": "動二十秒,休息四十秒,總共兩回。",
+    "score": 1,
+    "lively": 2.74,
+    "pitch": 240,
+    "pace": 3.7,
+    "take": 0,
+    "took": 98,
+    "files": {
+      "1iudxxo": 4.28
+    }
+  },
+  {
+    "text": "加重量，每組十二下，總共兩組。",
+    "heard": "加重量,每組十二下,總共兩組。",
+    "score": 1,
+    "lively": 2.91,
+    "pitch": 238,
+    "pace": 4.1,
+    "take": 1,
+    "took": 155,
+    "files": {
+      "1gkybzf": 3.94
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，總共七回。",
+    "heard": "動十秒,休息二十秒,總共七回。",
+    "score": 1,
+    "lively": 2.78,
+    "pitch": 236,
+    "pace": 3.7,
+    "take": 0,
+    "took": 177,
+    "files": {
+      "p1lwuz": 3.65
+    }
+  },
+  {
+    "text": "暖身完成，下一個是原地彈跳。",
+    "heard": "暖身完成,下一個是原地彈跳。",
+    "score": 1,
+    "lively": 3.1,
+    "pitch": 240,
+    "pace": 3.9,
+    "take": 0,
+    "took": 79,
+    "files": {
+      "1gyzyv1": 3.61
+    }
+  },
+  {
+    "text": "單腳，每邊十下，總共三組。",
+    "heard": "單腳,每邊十下,總共三組。",
+    "score": 1,
+    "lively": 2.81,
+    "pitch": 274,
+    "pace": 3.5,
+    "take": 0,
+    "took": 162,
+    "files": {
+      "j58qoo": 4.37
+    }
+  },
+  {
+    "text": "品質比次數重要，累了就停。",
+    "heard": "品質比次數重要,累了就停。",
+    "score": 1,
+    "lively": 2.66,
+    "pitch": 246,
+    "pace": 4.2,
+    "take": 0,
+    "took": 140,
+    "files": {
+      "1muhewf": 3.21
+    }
+  },
+  {
+    "text": "每組四十五秒，總共三組。",
+    "heard": "每組45秒總共3組。",
+    "score": 1,
+    "lively": 2.16,
+    "pitch": 255,
+    "pace": 4,
+    "take": 1,
+    "took": 126,
+    "files": {
+      "1x886t7": 2.98
+    }
+  },
+  {
+    "text": "單腳，每邊十下，做一組。",
+    "heard": "單腳每遍十下做一組。",
+    "score": 1,
+    "lively": 3.36,
+    "pitch": 250,
+    "pace": 4.1,
+    "take": 1,
+    "took": 124,
+    "files": {
+      "10g3xi5": 2.6
+    }
+  },
+  {
+    "text": "每組十五下，總共四組。",
+    "heard": "每組15下總共4組。",
+    "score": 1,
+    "lively": 2.44,
+    "pitch": 229,
+    "pace": 4,
+    "take": 2,
+    "took": 168,
+    "files": {
+      "1hw98wp": 2.45
+    }
+  },
+  {
+    "text": "旋前旋後，準備，開始。",
+    "heard": "旋前旋後準備開始。",
+    "score": 1,
+    "lively": 2.85,
+    "pitch": 267,
+    "pace": 4,
+    "take": 2,
+    "took": 187,
+    "files": {
+      "a0ui87": 2.49
+    }
+  },
+  {
+    "text": "每組二十次，總共兩組。",
+    "heard": "每組20次,總共兩組。",
+    "score": 1,
+    "lively": 2.54,
+    "pitch": 233,
+    "pace": 4,
+    "take": 0,
+    "took": 122,
+    "files": {
+      "o4igt3": 2.63
+    }
+  },
+  {
+    "text": "每邊八下，總共四組。",
+    "heard": "每邊八下,總共四組。",
+    "score": 1,
+    "lively": 2.52,
+    "pitch": 246,
+    "pace": 3.8,
+    "take": 0,
+    "took": 104,
+    "files": {
+      "zdtyaj": 2.3
+    }
+  },
+  {
+    "text": "每組十下，總共四組。",
+    "heard": "每組十下,總共四組。",
+    "score": 1,
+    "lively": 2.91,
+    "pitch": 250,
+    "pace": 3.6,
+    "take": 0,
+    "took": 110,
+    "files": {
+      "q4qq2b": 2.65
+    }
+  },
+  {
+    "text": "想像自己成功的版本。",
+    "heard": "想像自己成功的版本。",
+    "score": 1,
+    "lively": 2.81,
+    "pitch": 228,
+    "pace": 4.5,
+    "take": 0,
+    "took": 107,
+    "files": {
+      "1984p8h": 2.26
+    }
+  },
+  {
+    "text": "下一個是背部放鬆。",
+    "heard": "下一個是背部放鬆。",
+    "score": 1,
+    "lively": 2.96,
+    "pitch": 252,
+    "pace": 5.2,
+    "take": 1,
+    "took": 136,
+    "files": {
+      "mcmvym": 2.09
+    }
+  },
+  {
+    "text": "每邊六下，做一組。",
+    "heard": "每邊六下做一組。",
+    "score": 1,
+    "lively": 2.78,
+    "pitch": 274,
+    "pace": 4.4,
+    "take": 1,
+    "took": 97,
+    "files": {
+      "1esa0m4": 1.77
+    }
+  },
+  {
+    "text": "下一個是折返衝刺。",
+    "heard": "下一個是折返衝刺",
+    "score": 1,
+    "lively": 3.63,
+    "pitch": 249,
+    "pace": 5,
+    "take": 1,
+    "took": 97,
+    "files": {
+      "quqg43": 1.79
+    }
+  },
+  {
+    "text": "好，休息兩分鐘。",
+    "heard": "好 休息兩分鐘",
+    "score": 1,
+    "lively": 2.66,
+    "pitch": 249,
+    "pace": 2.5,
+    "take": 1,
+    "took": 138,
+    "files": {
+      "40h29x": 3.67
+    }
+  },
+  {
+    "text": "準備第十二回。",
+    "heard": "準備第十二回。",
+    "score": 1,
+    "lively": 2.42,
+    "pitch": 232,
+    "pace": 4.6,
+    "take": 1,
+    "took": 93,
+    "files": {
+      "6cl8g5": 1.57
+    }
+  },
+  {
+    "text": "準備第八回。",
+    "heard": "準備第八回。",
+    "score": 1,
+    "lively": 2.08,
+    "pitch": 241,
+    "pace": 3.8,
+    "take": 0,
+    "took": 92,
+    "files": {
+      "1iok31t": 1.51
+    }
+  },
+  {
+    "text": "交叉步。",
+    "heard": "交叉布",
+    "score": 1,
+    "lively": 2.09,
+    "pitch": 312,
+    "pace": 4.2,
+    "take": 0,
+    "took": 68,
+    "files": {
+      "1i7jbwp": 1.53
+    }
+  },
+  {
+    "text": "動十二秒，休息十八秒，每組六回，總共兩組。",
+    "heard": "動十二秒,休息十八秒,每組六回,總共兩組。",
+    "score": 1,
+    "lively": 2.66,
+    "pitch": 240,
+    "pace": 3.7,
+    "take": 0,
+    "took": 148,
+    "files": {
+      "qatgji": 5.75
+    }
+  },
+  {
+    "text": "抱膝走，每走一步，雙手把膝蓋抱向胸口。",
+    "heard": "抱膝走 每走一步 雙手把膝蓋抱向胸口",
+    "score": 1,
+    "lively": 2.2,
+    "pitch": 256,
+    "pace": 4.4,
+    "take": 1,
+    "took": 251,
+    "files": {
+      "1t3vnio": 4.72
+    }
+  },
+  {
+    "text": "大腿後側，一腳往前伸直，身體前傾。",
+    "heard": "大腿後側一腳往前伸直,身體前傾。",
+    "score": 1,
+    "lively": 3.93,
+    "pitch": 233,
+    "pace": 3.6,
+    "take": 0,
+    "took": 127,
+    "files": {
+      "13a0bd1": 4.49
+    }
+  },
+  {
+    "text": "動十五秒，休息十五秒，總共十四回。",
+    "heard": "動十五秒,休息十五秒,總共十四回。",
+    "score": 1,
+    "lively": 2.84,
+    "pitch": 261,
+    "pace": 4,
+    "take": 0,
+    "took": 120,
+    "files": {
+      "dfg0ge": 4.64
+    }
+  },
+  {
+    "text": "動一分鐘，休息三十秒，總共六回。",
+    "heard": "動一分鐘,休息30秒,總共6回。",
+    "score": 1,
+    "lively": 2.6,
+    "pitch": 255,
+    "pace": 4,
+    "take": 0,
+    "took": 118,
+    "files": {
+      "1fjussn": 3.77
+    }
+  },
+  {
+    "text": "動二十秒，休息四十秒，總共六回。",
+    "heard": "動二十秒,休息四十秒,總共六回。",
+    "score": 1,
+    "lively": 3.13,
+    "pitch": 241,
+    "pace": 3.7,
+    "take": 0,
+    "took": 127,
+    "files": {
+      "mn8it4": 4.51
+    }
+  },
+  {
+    "text": "臀部，坐在滾筒上，重心偏向一側。",
+    "heard": "臀部坐在滾筒上重心偏向一側。",
+    "score": 1,
+    "lively": 2.83,
+    "pitch": 231,
+    "pace": 4.4,
+    "take": 0,
+    "took": 87,
+    "files": {
+      "hbl21t": 3.14
+    }
+  },
+  {
+    "text": "正手、反手各二十下，總共兩組。",
+    "heard": "正手,反手各二十下,總共兩組。",
+    "score": 1,
+    "lively": 2.63,
+    "pitch": 222,
+    "pace": 4.1,
+    "take": 1,
+    "took": 202,
+    "files": {
+      "ewewzd": 3.61
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做六分鐘。",
+    "heard": "下一個是輕鬆有氧做六分鐘。",
+    "score": 1,
+    "lively": 3,
+    "pitch": 244,
+    "pace": 4.2,
+    "take": 2,
+    "took": 301,
+    "files": {
+      "okbyzg": 3.37
+    }
+  },
+  {
+    "text": "每一組都全力，組間休息要夠。",
+    "heard": "每一組都全力組建休息要夠。",
+    "score": 1,
+    "lively": 2.22,
+    "pitch": 242,
+    "pace": 4.5,
+    "take": 1,
+    "took": 174,
+    "files": {
+      "fs7b4u": 3.29
+    }
+  },
+  {
+    "text": "第一組，腕屈，準備，開始。",
+    "heard": "第一組 晚區 準備 開始",
+    "score": 1,
+    "lively": 2.85,
+    "pitch": 281,
+    "pace": 3.4,
+    "take": 0,
+    "took": 183,
+    "files": {
+      "18ow31x": 3.85
+    }
+  },
+  {
+    "text": "暖身完成，下一個是深蹲。",
+    "heard": "暖身完成 下一個是深蹲",
+    "score": 1,
+    "lively": 2.99,
+    "pitch": 256,
+    "pace": 4.1,
+    "take": 0,
+    "took": 179,
+    "files": {
+      "2jlf3e": 2.98
+    }
+  },
+  {
+    "text": "每個動作十二下，做一組。",
+    "heard": "每個動作十二下做一組。",
+    "score": 1,
+    "lively": 2.25,
+    "pitch": 255,
+    "pace": 5.1,
+    "take": 1,
+    "took": 133,
+    "files": {
+      "cylvok": 2.14
+    }
+  },
+  {
+    "text": "每組三十秒，總共三組。",
+    "heard": "每組30秒 總共3組。",
+    "score": 1,
+    "lively": 2.91,
+    "pitch": 239,
+    "pace": 3.8,
+    "take": 1,
+    "took": 153,
+    "files": {
+      "1qjl03l": 2.58
+    }
+  },
+  {
+    "text": "每一點都從啟動步開始。",
+    "heard": "每一點都從起動部開始。",
+    "score": 1,
+    "lively": 2.36,
+    "pitch": 246,
+    "pace": 4.6,
+    "take": 0,
+    "took": 143,
+    "files": {
+      "74hqle": 2.44
+    }
+  },
+  {
+    "text": "每組四十秒，總共兩組。",
+    "heard": "每組40秒總共兩組。",
+    "score": 1,
+    "lively": 2.98,
+    "pitch": 229,
+    "pace": 4.2,
+    "take": 0,
+    "took": 158,
+    "files": {
+      "1js41d7": 2.35
+    }
+  },
+  {
+    "text": "每邊五下，總共三組。",
+    "heard": "每邊無下,總共三組。",
+    "score": 1,
+    "lively": 2.37,
+    "pitch": 244,
+    "pace": 4,
+    "take": 1,
+    "took": 157,
+    "files": {
+      "1759xjq": 2.49
+    }
+  },
+  {
+    "text": "每組十次，總共三組。",
+    "heard": "每組十次,總共三組。",
+    "score": 1,
+    "lively": 2.15,
+    "pitch": 242,
+    "pace": 4,
+    "take": 0,
+    "took": 145,
+    "files": {
+      "19q9vnz": 2.3
+    }
+  },
+  {
+    "text": "每組八下，總共兩組。",
+    "heard": "每組八下總共兩組。",
+    "score": 1,
+    "lively": 2.42,
+    "pitch": 231,
+    "pace": 4.4,
+    "take": 0,
+    "took": 144,
+    "files": {
+      "1mdvig7": 2.01
+    }
+  },
+  {
+    "text": "好，休息四十五秒。",
+    "heard": "好,休息45秒。",
+    "score": 1,
+    "lively": 2.67,
+    "pitch": 243,
+    "pace": 3.7,
+    "take": 1,
+    "took": 158,
+    "files": {
+      "zbpuxc": 2.35
+    }
+  },
+  {
+    "text": "反手，準備，開始。",
+    "heard": "反手 準備 開始",
+    "score": 1,
+    "lively": 3.24,
+    "pitch": 229,
+    "pace": 3.6,
+    "take": 0,
+    "took": 72,
+    "files": {
+      "wophoa": 2.51
+    }
+  },
+  {
+    "text": "每組六下，做一組。",
+    "heard": "每組六下做一組。",
+    "score": 1,
+    "lively": 2.19,
+    "pitch": 252,
+    "pace": 4.7,
+    "take": 0,
+    "took": 132,
+    "files": {
+      "1tccyeu": 1.68
+    }
+  },
+  {
+    "text": "發力後立刻放鬆。",
+    "heard": "發力後立刻放鬆。",
+    "score": 1,
+    "lively": 2.77,
+    "pitch": 233,
+    "pace": 4,
+    "take": 0,
+    "took": 134,
+    "files": {
+      "ex72lo": 1.92
+    }
+  },
+  {
+    "text": "剩最後一分鐘。",
+    "heard": "剩最後一分鐘。",
+    "score": 1,
+    "lively": 2.65,
+    "pitch": 292,
+    "pace": 4.7,
+    "take": 3,
+    "took": 222,
+    "files": {
+      "1tom5p0": 1.49
+    }
+  },
+  {
+    "text": "準備第四回。",
+    "heard": "準備第四回。",
+    "score": 1,
+    "lively": 3.16,
+    "pitch": 268,
+    "pace": 4.2,
+    "take": 0,
+    "took": 69,
+    "files": {
+      "1xncgap": 1.37
+    }
+  },
+  {
+    "text": "下肢伸展。",
+    "heard": "下肢伸展",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 270,
+    "pace": 3.8,
+    "take": 1,
+    "took": 99,
+    "files": {
+      "1p5jkc7": 1.27
+    }
+  },
+  {
+    "text": "弓箭步轉體，弓箭步往前，上身轉向前腳那側。",
+    "heard": "攻箭步轉體 攻箭步往前 上身轉向前腳那側",
+    "score": 1,
+    "lively": 3.49,
+    "pitch": 264,
+    "pace": 3.8,
+    "take": 0,
+    "took": 161,
+    "files": {
+      "ysvne1": 5.14
     }
   },
   {
     "text": "一，二，三，四，五，六，七，八，九，十。",
     "heard": "1 2 3 4 5 6 7 8 9 10",
     "score": 1,
+    "lively": 2.84,
+    "pitch": 317,
+    "pace": 3.2,
+    "take": 4,
+    "took": 747,
+    "files": {
+      "1hqqsf": 0.4,
+      "12482qz": 0.44,
+      "3fnyn8": 0.6,
+      "q67h2y": 0.54,
+      "14c4war": 0.39,
+      "1sgquew": 0.52,
+      "1rqche": 0.34,
+      "1u4ogkq": 0.79,
+      "1o1cojs": 0.49,
+      "1ih9kng": 0.35
+    }
+  },
+  {
+    "text": "腳踝繞圈，腳尖點地，腳踝慢慢繞圈。",
+    "heard": "腳踝繞圈、腳尖點地、腳踝慢慢繞圈。",
+    "score": 1,
+    "lively": 2.96,
+    "pitch": 246,
+    "pace": 4.2,
+    "take": 0,
+    "took": 149,
+    "files": {
+      "k3h9se": 4.04
+    }
+  },
+  {
+    "text": "動十二秒，休息十八秒，總共十二回。",
+    "heard": "動是二秒,休息十八秒,總共是二回。",
+    "score": 1,
+    "lively": 2.77,
+    "pitch": 231,
+    "pace": 3.7,
+    "take": 0,
+    "took": 123,
+    "files": {
+      "p1zgw2": 4.25
+    }
+  },
+  {
+    "text": "動一分鐘，休息三十秒，總共四回。",
+    "heard": "動一分鐘,休息30秒總共四回。",
+    "score": 1,
+    "lively": 3.58,
+    "pitch": 278,
+    "pace": 4,
+    "take": 0,
+    "took": 109,
+    "files": {
+      "1nrrach": 3.58
+    }
+  },
+  {
+    "text": "左右輪流，每組二十下，總共三組。",
+    "heard": "左右輪流 每組20下總共3組。",
+    "score": 1,
+    "lively": 2.2,
+    "pitch": 229,
+    "pace": 4.6,
+    "take": 0,
+    "took": 99,
+    "files": {
+      "15hper9": 3.46
+    }
+  },
+  {
+    "text": "小腿，滾筒放小腿下，前後慢慢滾。",
+    "heard": "小腿 滾筒放小腿下 前後慢慢滾。",
+    "score": 1,
+    "lively": 2.84,
+    "pitch": 236,
+    "pace": 3.7,
+    "take": 0,
+    "took": 135,
+    "files": {
+      "1pytctl": 4.73
+    }
+  },
+  {
+    "text": "主課完成，接著收操，上肢伸展。",
+    "heard": "主課完成。接著收操上肢伸展。",
+    "score": 1,
+    "lively": 3.71,
+    "pitch": 257,
+    "pace": 3.7,
+    "take": 3,
+    "took": 500,
+    "files": {
+      "1pir1f6": 4.39
+    }
+  },
+  {
+    "text": "單腳，每邊十二下，總共四組。",
+    "heard": "單腳每邊12下 總共4組。",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 236,
+    "pace": 4,
+    "take": 1,
+    "took": 221,
+    "files": {
+      "8ojm5a": 3.14
+    }
+  },
+  {
+    "text": "下一個是提升體溫，做兩分鐘。",
+    "heard": "下一個是提升體溫做兩分鐘。",
+    "score": 1,
+    "lively": 3.09,
+    "pitch": 247,
+    "pace": 4.4,
+    "take": 0,
+    "took": 114,
+    "files": {
+      "frqtm7": 3.92
+    }
+  },
+  {
+    "text": "第三組，正手，準備，開始。",
+    "heard": "第三組 正手準備開始",
+    "score": 1,
+    "lively": 2.69,
+    "pitch": 273,
+    "pace": 3.8,
+    "take": 1,
+    "took": 188,
+    "files": {
+      "1yi905": 2.92
+    }
+  },
+  {
+    "text": "全腳掌踩地，腳跟不離地。",
+    "heard": "全腳掌材地,腳跟不離地。",
+    "score": 1,
+    "lively": 2.71,
+    "pitch": 229,
+    "pace": 4.5,
+    "take": 1,
+    "took": 203,
+    "files": {
+      "kcxrl0": 2.51
+    }
+  },
+  {
+    "text": "每組二十個點，總共四組。",
+    "heard": "每組20個點,總共4組。",
+    "score": 1,
+    "lively": 3.28,
+    "pitch": 267,
+    "pace": 5,
+    "take": 1,
+    "took": 177,
+    "files": {
+      "1vxtcgd": 2.54
+    }
+  },
+  {
+    "text": "下背一離地就縮小幅度。",
+    "heard": "下背一離地就縮小幅度。",
+    "score": 1,
+    "lively": 3.01,
+    "pitch": 245,
+    "pace": 4.5,
+    "take": 1,
+    "took": 156,
+    "files": {
+      "tf0kdj": 2.4
+    }
+  },
+  {
+    "text": "每邊四十秒，總共兩組。",
+    "heard": "每邊40秒,總共兩組。",
+    "score": 1,
+    "lively": 2.69,
+    "pitch": 235,
+    "pace": 4.6,
+    "take": 1,
+    "took": 164,
+    "files": {
+      "1yhkvkx": 2.48
+    }
+  },
+  {
+    "text": "手肘與身體約四十五度。",
+    "heard": "手肘與身體約45度。",
+    "score": 1,
+    "lively": 2.58,
+    "pitch": 233,
+    "pace": 4.4,
     "take": 0,
     "took": 172,
     "files": {
-      "1hqqsf": 0.56,
-      "12482qz": 0.49,
-      "3fnyn8": 0.57,
-      "q67h2y": 0.58,
-      "14c4war": 0.5,
-      "1sgquew": 0.59,
-      "1rqche": 0.73,
-      "1u4ogkq": 0.55,
-      "1o1cojs": 0.53,
-      "1ih9kng": 0.58
+      "1bh6xl0": 2.47
+    }
+  },
+  {
+    "text": "每組十下，總共三組。",
+    "heard": "每組十下,總共三組。",
+    "score": 1,
+    "lively": 3.16,
+    "pitch": 248,
+    "pace": 4.1,
+    "take": 0,
+    "took": 72,
+    "files": {
+      "2ql06x": 2.13
+    }
+  },
+  {
+    "text": "到點做完整揮拍動作。",
+    "heard": "到點做完整揮拍動作。",
+    "score": 1,
+    "lively": 2.42,
+    "pitch": 242,
+    "pace": 4.6,
+    "take": 2,
+    "took": 239,
+    "files": {
+      "1yw910v": 2.13
+    }
+  },
+  {
+    "text": "每組二十下，做一組。",
+    "heard": "每組20下做一組。",
+    "score": 1,
+    "lively": 2.67,
+    "pitch": 258,
+    "pace": 4.2,
+    "take": 1,
+    "took": 158,
+    "files": {
+      "1obx9w2": 2.14
+    }
+  },
+  {
+    "text": "下一個是關節活動。",
+    "heard": "下一個是關節活動。",
+    "score": 1,
+    "lively": 3.07,
+    "pitch": 242,
+    "pace": 3.9,
+    "take": 1,
+    "took": 163,
+    "files": {
+      "m9p2d2": 2.91
+    }
+  },
+  {
+    "text": "先暖身，關節活動。",
+    "heard": "先暖身,關節活動。",
+    "score": 1,
+    "lively": 3.21,
+    "pitch": 261,
+    "pace": 3.3,
+    "take": 0,
+    "took": 98,
+    "files": {
+      "10etsx6": 3.26
+    }
+  },
+  {
+    "text": "下一個是邊線折返。",
+    "heard": "下一個是邊線折返。",
+    "score": 1,
+    "lively": 3.24,
+    "pitch": 259,
+    "pace": 4.4,
+    "take": 0,
+    "took": 71,
+    "files": {
+      "ehw5v2": 2.04
+    }
+  },
+  {
+    "text": "支撐腳膝蓋微彎。",
+    "heard": "支撐腳膝蓋圍彎。",
+    "score": 1,
+    "lively": 3.29,
+    "pitch": 240,
+    "pace": 4.3,
+    "take": 1,
+    "took": 143,
+    "files": {
+      "1vkfxgj": 1.95
+    }
+  },
+  {
+    "text": "動作配合呼吸。",
+    "heard": "動作配合呼吸",
+    "score": 1,
+    "lively": 3.05,
+    "pitch": 253,
+    "pace": 3.8,
+    "take": 1,
+    "took": 158,
+    "files": {
+      "se8p39": 3.14
+    }
+  },
+  {
+    "text": "準備第四組。",
+    "heard": "準備第四組。",
+    "score": 1,
+    "lively": 2.93,
+    "pitch": 291,
+    "pace": 4.6,
+    "take": 1,
+    "took": 114,
+    "files": {
+      "yogqj": 1.28
+    }
+  },
+  {
+    "text": "落地安靜。",
+    "heard": "落地安靜",
+    "score": 1,
+    "lively": 3.16,
+    "pitch": 292,
+    "pace": 3.5,
+    "take": 1,
+    "took": 125,
+    "files": {
+      "o4ei31": 1.37
+    }
+  },
+  {
+    "text": "右後",
+    "heard": "又後",
+    "score": 1,
+    "lively": 2.16,
+    "pitch": 287,
+    "pace": 3.9,
+    "take": 4,
+    "took": 264,
+    "files": {
+      "1oyoayy": 0.7
+    }
+  },
+  {
+    "text": "動十二秒，休息十八秒，每組十一回，總共兩組。",
+    "heard": "動12秒,休息18秒,每組11會,總共兩組。",
+    "score": 1,
+    "lively": 2.81,
+    "pitch": 239,
+    "pace": 4,
+    "take": 0,
+    "took": 143,
+    "files": {
+      "jdctfk": 5.3
+    }
+  },
+  {
+    "text": "上臂後側，手肘舉過頭，另一手輕輕往下壓。",
+    "heard": "上臂後側,手肘舉過頭,另一手輕輕往下壓。",
+    "score": 1,
+    "lively": 3.66,
+    "pitch": 256,
+    "pace": 3.8,
+    "take": 0,
+    "took": 137,
+    "files": {
+      "1ate1y7": 5.16
+    }
+  },
+  {
+    "text": "暖身完成，下一個是準備姿勢與啟動步。",
+    "heard": "暖身完成,下一個是準備姿勢與起動步。",
+    "score": 1,
+    "lively": 2.76,
+    "pitch": 243,
+    "pace": 4.2,
+    "take": 0,
+    "took": 119,
+    "files": {
+      "i01yiv": 4.35
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共十二回。",
+    "heard": "動30秒,休息30秒,總共是二回。",
+    "score": 1,
+    "lively": 2.63,
+    "pitch": 252,
+    "pace": 3.8,
+    "take": 1,
+    "took": 232,
+    "files": {
+      "ev4taf": 4.3
+    }
+  },
+  {
+    "text": "第二組，手臂擺成Y，準備，開始。",
+    "heard": "第二組,手臂白成歪,準備開始!",
+    "score": 0.957,
+    "lively": 3.24,
+    "pitch": 240,
+    "pace": 3.4,
+    "take": 2,
+    "took": 603,
+    "files": {
+      "f92kqi": 4.47
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共六回。",
+    "heard": "動30秒,休息30秒,總共6回。",
+    "score": 1,
+    "lively": 3.81,
+    "pitch": 271,
+    "pace": 3.2,
+    "take": 0,
+    "took": 134,
+    "files": {
+      "rhzmgt": 5.16
+    }
+  },
+  {
+    "text": "動四十秒，休息二十秒，總共十回。",
+    "heard": "動四十秒,休息二十秒,總共十回。",
+    "score": 1,
+    "lively": 3.44,
+    "pitch": 238,
+    "pace": 4.2,
+    "take": 0,
+    "took": 107,
+    "files": {
+      "1amazx4": 4.06
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做十五分鐘。",
+    "heard": "下一個是輕鬆有氧做15分鐘。",
+    "score": 1,
+    "lively": 2.86,
+    "pitch": 242,
+    "pace": 4.3,
+    "take": 0,
+    "took": 118,
+    "files": {
+      "ao39po": 4.47
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，總共九回。",
+    "heard": "動十秒,休息二十秒,總共九回。",
+    "score": 1,
+    "lively": 3.14,
+    "pitch": 231,
+    "pace": 4,
+    "take": 0,
+    "took": 108,
+    "files": {
+      "nj3l8l": 4.08
+    }
+  },
+  {
+    "text": "單腳，每邊十五下，總共三組。",
+    "heard": "單腳,每邊十五下,總共三組。",
+    "score": 1,
+    "lively": 3.21,
+    "pitch": 256,
+    "pace": 4,
+    "take": 1,
+    "took": 192,
+    "files": {
+      "ks4po8": 3.53
+    }
+  },
+  {
+    "text": "下一個是隨機點位影子步法。",
+    "heard": "下一個是隨機點位影子步伐。",
+    "score": 1,
+    "lively": 3.5,
+    "pitch": 236,
+    "pace": 4.7,
+    "take": 1,
+    "took": 180,
+    "files": {
+      "1aonvsf": 2.81
+    }
+  },
+  {
+    "text": "單腳，每邊十二下，做一組。",
+    "heard": "單腳每邊十二下做一組。",
+    "score": 1,
+    "lively": 2.86,
+    "pitch": 261,
+    "pace": 4.3,
+    "take": 1,
+    "took": 185,
+    "files": {
+      "uimfxh": 2.93
+    }
+  },
+  {
+    "text": "每個動作八下，總共四組。",
+    "heard": "每個動作八下總共四組。",
+    "score": 1,
+    "lively": 2.65,
+    "pitch": 268,
+    "pace": 4.6,
+    "take": 0,
+    "took": 173,
+    "files": {
+      "wrwt45": 2.37
+    }
+  },
+  {
+    "text": "每組一分鐘，總共三組。",
+    "heard": "每組一分鐘,總共三組。",
+    "score": 1,
+    "lively": 2.05,
+    "pitch": 235,
+    "pace": 3.8,
+    "take": 2,
+    "took": 221,
+    "files": {
+      "oanthr": 2.65
+    }
+  },
+  {
+    "text": "每組二十顆，總共三組。",
+    "heard": "每組20顆,總共3組。",
+    "score": 1,
+    "lively": 2.49,
+    "pitch": 243,
+    "pace": 4.3,
+    "take": 0,
+    "took": 154,
+    "files": {
+      "2r2rq": 2.43
+    }
+  },
+  {
+    "text": "第一組，準備，開始。",
+    "heard": "第一組 準備開始",
+    "score": 1,
+    "lively": 3.59,
+    "pitch": 279,
+    "pace": 4.4,
+    "take": 0,
+    "took": 90,
+    "files": {
+      "12vl4mc": 2.72
+    }
+  },
+  {
+    "text": "每邊三十秒，做一組。",
+    "heard": "每邊30秒做一組。",
+    "score": 1,
+    "lively": 3.23,
+    "pitch": 252,
+    "pace": 4.2,
+    "take": 0,
+    "took": 66,
+    "files": {
+      "b24agc": 2.08
+    }
+  },
+  {
+    "text": "每邊三下，總共兩組。",
+    "heard": "每邊三下,總共兩組。",
+    "score": 1,
+    "lively": 2.45,
+    "pitch": 260,
+    "pace": 4.1,
+    "take": 1,
+    "took": 150,
+    "files": {
+      "fnsu6v": 2.63
+    }
+  },
+  {
+    "text": "每邊四十秒，做一組。",
+    "heard": "每遍40秒做一組。",
+    "score": 1,
+    "lively": 2.71,
+    "pitch": 250,
+    "pace": 4.5,
+    "take": 1,
+    "took": 123,
+    "files": {
+      "knh4ma": 2.07
+    }
+  },
+  {
+    "text": "每組十下，做一組。",
+    "heard": "每組十下,做一組。",
+    "score": 1,
+    "lively": 2.55,
+    "pitch": 238,
+    "pace": 3.8,
+    "take": 1,
+    "took": 136,
+    "files": {
+      "7rmqnu": 2.44
+    }
+  },
+  {
+    "text": "下一個是伏地挺身。",
+    "heard": "下一個是伏地挺身。",
+    "score": 1,
+    "lively": 3.23,
+    "pitch": 248,
+    "pace": 4.4,
+    "take": 0,
+    "took": 79,
+    "files": {
+      "cck9mq": 2.83
+    }
+  },
+  {
+    "text": "好，休息三十秒。",
+    "heard": "好休息30秒。",
+    "score": 1,
+    "lively": 2.82,
+    "pitch": 247,
+    "pace": 4.5,
+    "take": 1,
+    "took": 116,
+    "files": {
+      "10xxt22": 1.54
+    }
+  },
+  {
+    "text": "好，休息九十秒。",
+    "heard": "好休息90秒。",
+    "score": 1,
+    "lively": 3.83,
+    "pitch": 225,
+    "pace": 3.8,
+    "take": 2,
+    "took": 262,
+    "files": {
+      "1fherhq": 2.55
+    }
+  },
+  {
+    "text": "觸地時間短。",
+    "heard": "觸地時尖段。",
+    "score": 1,
+    "lively": 2.14,
+    "pitch": 246,
+    "pace": 4.1,
+    "take": 0,
+    "took": 105,
+    "files": {
+      "rq3s1p": 1.42
+    }
+  },
+  {
+    "text": "短距離加速。",
+    "heard": "短距離加速",
+    "score": 1,
+    "lively": 2.03,
+    "pitch": 231,
+    "pace": 4.3,
+    "take": 2,
+    "took": 162,
+    "files": {
+      "11cbaro": 1.36
+    }
+  },
+  {
+    "text": "休息。",
+    "heard": "休息",
+    "score": 1,
+    "lively": 3.06,
+    "pitch": 288,
+    "pace": 2.8,
+    "take": 0,
+    "took": 61,
+    "files": {
+      "gmqugh": 0.91
+    }
+  },
+  {
+    "text": "下一個是影子步法間歇，做的時候全力，步法品質不能掉。",
+    "heard": "下一個是影子步法見些,做的時候全力步法品質不能掉。",
+    "score": 1,
+    "lively": 3.03,
+    "pitch": 236,
+    "pace": 5,
+    "take": 1,
+    "took": 282,
+    "files": {
+      "rtluob": 5.34
+    }
+  },
+  {
+    "text": "小腿，膝蓋伸直，後腳膝蓋伸直，腳跟踩地。",
+    "heard": "消退,膝蓋伸直後腳膝蓋伸直,腳跟踩地。",
+    "score": 1,
+    "lively": 2.96,
+    "pitch": 294,
+    "pace": 3.7,
+    "take": 0,
+    "took": 162,
+    "files": {
+      "ok1j1d": 5.07
+    }
+  },
+  {
+    "text": "嬰兒式，臀部坐向腳跟，手往前伸，放鬆。",
+    "heard": "嬰兒士臀部坐向腳跟手往前伸,放鬆。",
+    "score": 1,
+    "lively": 2.91,
+    "pitch": 219,
+    "pace": 4.1,
+    "take": 0,
+    "took": 110,
+    "files": {
+      "dmfgif": 4.25
+    }
+  },
+  {
+    "text": "力量來自握緊的那一下，不是甩手腕。",
+    "heard": "力量來自握緊的那一下不是甩手腕。",
+    "score": 1,
+    "lively": 2.78,
+    "pitch": 235,
+    "pace": 4.8,
+    "take": 0,
+    "took": 95,
+    "files": {
+      "406623": 3.56
+    }
+  },
+  {
+    "text": "第三組，手臂擺成Y，做完按下一個。",
+    "heard": "第三組 手臂擺成歪 做完按下一個。",
+    "score": 0.963,
+    "lively": 2.79,
+    "pitch": 233,
+    "pace": 3.7,
+    "take": 0,
+    "took": 557,
+    "files": {
+      "1gnihbr": 4.02
+    }
+  },
+  {
+    "text": "高遠球，轉身側對，在最高點揮拍。",
+    "heard": "高遠球轉身測對,再最高點揮拍。",
+    "score": 1,
+    "lively": 2.84,
+    "pitch": 274,
+    "pace": 4.2,
+    "take": 0,
+    "took": 99,
+    "files": {
+      "1sod5ha": 3.49
+    }
+  },
+  {
+    "text": "動二十秒，休息四十秒，總共八回。",
+    "heard": "動二十秒,休息四十秒,總共八回。",
+    "score": 1,
+    "lively": 3.01,
+    "pitch": 212,
+    "pace": 4.3,
+    "take": 0,
+    "took": 101,
+    "files": {
+      "1vzd0w2": 3.35
+    }
+  },
+  {
+    "text": "髖屈肌，單膝跪地，骨盆往前推。",
+    "heard": "寬去機,單溪跪地,骨盆往前推。",
+    "score": 1,
+    "lively": 3.06,
+    "pitch": 267,
+    "pace": 3.9,
+    "take": 1,
+    "took": 201,
+    "files": {
+      "3b7sb": 3.79
+    }
+  },
+  {
+    "text": "左右輪流，每組十下，總共兩組。",
+    "heard": "左右輪流,每組十下,總共兩組。",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 231,
+    "pace": 3.6,
+    "take": 1,
+    "took": 218,
+    "files": {
+      "ep4g7h": 4.01
+    }
+  },
+  {
+    "text": "暖身完成，下一個是握拍轉換。",
+    "heard": "暖身完成下一個是臥拍轉換",
+    "score": 1,
+    "lively": 3.3,
+    "pitch": 231,
+    "pace": 4.1,
+    "take": 0,
+    "took": 109,
+    "files": {
+      "1kghe6p": 4.15
+    }
+  },
+  {
+    "text": "第三組，腕屈，做完按下一個。",
+    "heard": "第三組 晚區 做完按下一個",
+    "score": 1,
+    "lively": 3.82,
+    "pitch": 259,
+    "pace": 4.3,
+    "take": 0,
+    "took": 109,
+    "files": {
+      "gcum0w": 3.95
+    }
+  },
+  {
+    "text": "每個動作十二下，總共三組。",
+    "heard": "每個動作十二下總共三組。",
+    "score": 1,
+    "lively": 3.36,
+    "pitch": 267,
+    "pace": 4.8,
+    "take": 0,
+    "took": 71,
+    "files": {
+      "se7pf": 2.47
+    }
+  },
+  {
+    "text": "邊走邊顛兩分鐘，做兩回。",
+    "heard": "邊走邊顛兩分鐘做兩回。",
+    "score": 1,
+    "lively": 3.08,
+    "pitch": 259,
+    "pace": 3.5,
+    "take": 1,
+    "took": 191,
+    "files": {
+      "nrwkm2": 3.57
+    }
+  },
+  {
+    "text": "每個動作八下，做一組。",
+    "heard": "每個動作八下,做一組。",
+    "score": 1,
+    "lively": 2.7,
+    "pitch": 243,
+    "pace": 4.5,
+    "take": 0,
+    "took": 136,
+    "files": {
+      "1ykmp1c": 2.27
+    }
+  },
+  {
+    "text": "每組十六個點，做一組。",
+    "heard": "每組16個點,做一組。",
+    "score": 1,
+    "lively": 2.36,
+    "pitch": 238,
+    "pace": 4.4,
+    "take": 1,
+    "took": 162,
+    "files": {
+      "w8f3tj": 2.67
+    }
+  },
+  {
+    "text": "每組五十秒，總共四組。",
+    "heard": "每組50秒,總共4組。",
+    "score": 1,
+    "lively": 2.84,
+    "pitch": 243,
+    "pace": 4.4,
+    "take": 1,
+    "took": 150,
+    "files": {
+      "fqx23o": 2.49
+    }
+  },
+  {
+    "text": "每邊二十秒，做一組。",
+    "heard": "每邊20秒做一組。",
+    "score": 1,
+    "lively": 2.78,
+    "pitch": 239,
+    "pace": 4.4,
+    "take": 1,
+    "took": 120,
+    "files": {
+      "6ugot5": 2.02
+    }
+  },
+  {
+    "text": "每組兩輪，總共兩組。",
+    "heard": "每組兩輪總共兩組。",
+    "score": 1,
+    "lively": 2.79,
+    "pitch": 212,
+    "pace": 4.2,
+    "take": 1,
+    "took": 136,
+    "files": {
+      "13o8e6q": 2.27
+    }
+  },
+  {
+    "text": "每組五下，總共兩組。",
+    "heard": "每組五下總共兩組。",
+    "score": 1,
+    "lively": 3,
+    "pitch": 252,
+    "pace": 4.3,
+    "take": 3,
+    "took": 283,
+    "files": {
+      "cemoyw": 2.07
+    }
+  },
+  {
+    "text": "下一個是單腳硬舉。",
+    "heard": "下一個是單腳硬舉。",
+    "score": 1,
+    "lively": 2.38,
+    "pitch": 245,
+    "pace": 5.2,
+    "take": 0,
+    "took": 137,
+    "files": {
+      "f330yq": 1.75
+    }
+  },
+  {
+    "text": "下一個是發球準度。",
+    "heard": "下一個是發球準度。",
+    "score": 1,
+    "lively": 3.18,
+    "pitch": 260,
+    "pace": 4.1,
+    "take": 0,
+    "took": 87,
+    "files": {
+      "1hbd49p": 2.88
+    }
+  },
+  {
+    "text": "下一個是滾筒放鬆。",
+    "heard": "下一個是滾筒放鬆。",
+    "score": 1,
+    "lively": 2.56,
+    "pitch": 228,
+    "pace": 4.3,
+    "take": 1,
+    "took": 164,
+    "files": {
+      "17si87u": 2.05
+    }
+  },
+  {
+    "text": "接著做，空揮拍。",
+    "heard": "接著做空回拍。",
+    "score": 1,
+    "lively": 2.02,
+    "pitch": 270,
+    "pace": 4.1,
+    "take": 2,
+    "took": 191,
+    "files": {
+      "8nxrxo": 1.66
+    }
+  },
+  {
+    "text": "下一個是蹲跳。",
+    "heard": "下一個是蹲跳。",
+    "score": 1,
+    "lively": 2.56,
+    "pitch": 257,
+    "pace": 3.9,
+    "take": 1,
+    "took": 149,
+    "files": {
+      "ibjzaf": 1.86
+    }
+  },
+  {
+    "text": "準備第六回。",
+    "heard": "準備第六回。",
+    "score": 1,
+    "lively": 3.59,
+    "pitch": 274,
+    "pace": 4.4,
+    "take": 1,
+    "took": 109,
+    "files": {
+      "lvw99j": 1.32
+    }
+  },
+  {
+    "text": "不聳肩。",
+    "heard": "不聳肩",
+    "score": 1,
+    "lively": 3.14,
+    "pitch": 225,
+    "pace": 3.2,
+    "take": 1,
+    "took": 101,
+    "files": {
+      "sktlry": 1.14
+    }
+  },
+  {
+    "text": "手肘和手腕繞圈，手肘彎著，前臂和手腕一起繞圈。",
+    "heard": "手肘和手腕繞圈,手肘彎著前臂和手腕一起繞圈。",
+    "score": 1,
+    "lively": 2.61,
+    "pitch": 233,
+    "pace": 3.9,
+    "take": 0,
+    "took": 112,
+    "files": {
+      "1tadwoo": 5.81
+    }
+  },
+  {
+    "text": "時機：對手擊球前一瞬間起跳，擊球時落地。",
+    "heard": "時機對手擊球前一瞬間起跳,擊球時落地。",
+    "score": 1,
+    "lively": 2.09,
+    "pitch": 253,
+    "pace": 4.4,
+    "take": 1,
+    "took": 150,
+    "files": {
+      "574pb7": 4.76
+    }
+  },
+  {
+    "text": "膝蓋對準腳尖、不內夾，可以超過腳尖。",
+    "heard": "膝蓋對準腳尖,部內夾可以超過腳尖。",
+    "score": 1,
+    "lively": 3.24,
+    "pitch": 227,
+    "pace": 4.3,
+    "take": 0,
+    "took": 80,
+    "files": {
+      "1h7i4tc": 4.11
+    }
+  },
+  {
+    "text": "動十五秒，休息四十五秒，總共兩回。",
+    "heard": "動十五秒,休息四十五秒,總共兩回。",
+    "score": 1,
+    "lively": 3.18,
+    "pitch": 236,
+    "pace": 4.3,
+    "take": 0,
+    "took": 61,
+    "files": {
+      "hefhvk": 3.7
+    }
+  },
+  {
+    "text": "腿前後擺，站穩，一腳放鬆前後擺。",
+    "heard": "腿前後擺站穩,一腳放鬆前後擺。",
+    "score": 1,
+    "lively": 2.35,
+    "pitch": 247,
+    "pace": 4.2,
+    "take": 0,
+    "took": 65,
+    "files": {
+      "1mrf8ap": 3.42
+    }
+  },
+  {
+    "text": "動三十秒，休息三十秒，總共四回。",
+    "heard": "動30秒,休息30秒,總共4會。",
+    "score": 1,
+    "lively": 3.11,
+    "pitch": 252,
+    "pace": 3.9,
+    "take": 1,
+    "took": 137,
+    "files": {
+      "1mql5ij": 4.17
+    }
+  },
+  {
+    "text": "動二十秒，休息四十秒，總共五回。",
+    "heard": "懂二十秒,休息四十秒總共五回。",
+    "score": 1,
+    "lively": 2.8,
+    "pitch": 244,
+    "pace": 4.1,
+    "take": 0,
+    "took": 69,
+    "files": {
+      "aikd6f": 3.51
+    }
+  },
+  {
+    "text": "加重量，每組十二下，總共四組。",
+    "heard": "加重量 每組12下總共4組。",
+    "score": 1,
+    "lively": 2.36,
+    "pitch": 247,
+    "pace": 4.1,
+    "take": 1,
+    "took": 131,
+    "files": {
+      "1odoedt": 3.36
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，總共六回。",
+    "heard": "動十秒,休息二十秒,總共六回。",
+    "score": 1,
+    "lively": 3.31,
+    "pitch": 242,
+    "pace": 3.4,
+    "take": 0,
+    "took": 79,
+    "files": {
+      "1liu1it": 4.21
+    }
+  },
+  {
+    "text": "一高一低交替一百下，做兩回。",
+    "heard": "一高一低交替100下,做兩回。",
+    "score": 1,
+    "lively": 3.18,
+    "pitch": 254,
+    "pace": 4.6,
+    "take": 0,
+    "took": 63,
+    "files": {
+      "1ub02ye": 3.23
+    }
+  },
+  {
+    "text": "跨出的那隻腳，腳跟先著地。",
+    "heard": "跨出的那隻腳,腳跟先著地。",
+    "score": 1,
+    "lively": 3.45,
+    "pitch": 253,
+    "pace": 4.3,
+    "take": 3,
+    "took": 236,
+    "files": {
+      "1gufhox": 2.77
+    }
+  },
+  {
+    "text": "第四組，腕屈，準備，開始。",
+    "heard": "第四組 晚區 準備開始",
+    "score": 1,
+    "lively": 2.7,
+    "pitch": 265,
+    "pace": 3.3,
+    "take": 0,
+    "took": 135,
+    "files": {
+      "4v4wqe": 3.39
+    }
+  },
+  {
+    "text": "每個動作八下，總共三組。",
+    "heard": "每個動作八下總共三組。",
+    "score": 1,
+    "lively": 2.6,
+    "pitch": 264,
+    "pace": 4.3,
+    "take": 0,
+    "took": 115,
+    "files": {
+      "1wq48fz": 2.56
+    }
+  },
+  {
+    "text": "折返時壓低重心、手觸線。",
+    "heard": "折返時壓低重心手出現。",
+    "score": 1,
+    "lively": 2.19,
+    "pitch": 244,
+    "pace": 3.9,
+    "take": 1,
+    "took": 127,
+    "files": {
+      "1wmflr4": 2.74
+    }
+  },
+  {
+    "text": "每組十二下，總共四組。",
+    "heard": "每組十二下,總共四組。",
+    "score": 1,
+    "lively": 3.72,
+    "pitch": 238,
+    "pace": 4,
+    "take": 1,
+    "took": 107,
+    "files": {
+      "p9h5dt": 2.93
+    }
+  },
+  {
+    "text": "每組二十顆，總共兩組。",
+    "heard": "每組20顆總共兩組。",
+    "score": 1,
+    "lively": 2.79,
+    "pitch": 225,
+    "pace": 4.4,
+    "take": 1,
+    "took": 107,
+    "files": {
+      "jelqau": 2.3
+    }
+  },
+  {
+    "text": "輕鬆有氧，做二十分鐘。",
+    "heard": "輕鬆有氧,做20分鐘。",
+    "score": 1,
+    "lively": 3.09,
+    "pitch": 243,
+    "pace": 4.2,
+    "take": 0,
+    "took": 57,
+    "files": {
+      "v882y9": 2.91
+    }
+  },
+  {
+    "text": "第四組，準備，開始。",
+    "heard": "第四組 準備開始",
+    "score": 1,
+    "lively": 3.21,
+    "pitch": 267,
+    "pace": 4,
+    "take": 2,
+    "took": 156,
+    "files": {
+      "js07nx": 2.12
+    }
+  },
+  {
+    "text": "每組十趟，總共五組。",
+    "heard": "每組食堂總共5組。",
+    "score": 1,
+    "lively": 1.95,
+    "pitch": 255,
+    "pace": 4.6,
+    "take": 1,
+    "took": 262,
+    "files": {
+      "1i9bkyu": 1.92
+    }
+  },
+  {
+    "text": "每組一分鐘，做一組。",
+    "heard": "每組一分鐘,做一組。",
+    "score": 1,
+    "lively": 2.22,
+    "pitch": 261,
+    "pace": 4.3,
+    "take": 3,
+    "took": 203,
+    "files": {
+      "kbcvrk": 2.47
+    }
+  },
+  {
+    "text": "手肘全程貼著身體。",
+    "heard": "手肘全程貼著身體。",
+    "score": 1,
+    "lively": 1.8,
+    "pitch": 233,
+    "pace": 3.8,
+    "take": 0,
+    "took": 260,
+    "files": {
+      "7qd8p5": 2.34
+    }
+  },
+  {
+    "text": "每組兩輪，做一組。",
+    "heard": "每足兩輪,做一足。",
+    "score": 1,
+    "lively": 3.35,
+    "pitch": 244,
+    "pace": 3.8,
+    "take": 1,
+    "took": 96,
+    "files": {
+      "1i46p2f": 2.72
+    }
+  },
+  {
+    "text": "下一個是下肢伸展。",
+    "heard": "下一個是下肢伸展。",
+    "score": 1,
+    "lively": 2.91,
+    "pitch": 279,
+    "pace": 4.4,
+    "take": 0,
+    "took": 106,
+    "files": {
+      "fnz5q8": 3.14
+    }
+  },
+  {
+    "text": "膝微彎、重心低。",
+    "heard": "吸尾完重心滴。",
+    "score": 1,
+    "lively": 2.4,
+    "pitch": 225,
+    "pace": 3.5,
+    "take": 0,
+    "took": 107,
+    "files": {
+      "1v8vqr7": 2.91
+    }
+  },
+  {
+    "text": "準備第十一回。",
+    "heard": "準備第十一回。",
+    "score": 1,
+    "lively": 2.12,
+    "pitch": 229,
+    "pace": 4.5,
+    "take": 0,
+    "took": 82,
+    "files": {
+      "m2lq2p": 1.51
+    }
+  },
+  {
+    "text": "準備第七回。",
+    "heard": "準備第七回。",
+    "score": 1,
+    "lively": 2.37,
+    "pitch": 251,
+    "pace": 3.9,
+    "take": 1,
+    "took": 104,
+    "files": {
+      "1epbxyh": 1.82
+    }
+  },
+  {
+    "text": "側併步。",
+    "heard": "測病補",
+    "score": 1,
+    "lively": 2.52,
+    "pitch": 247,
+    "pace": 4,
+    "take": 1,
+    "took": 78,
+    "files": {
+      "1s9xcat": 0.94
+    }
+  },
+  {
+    "text": "前臂，掌心朝下，手臂伸直，另一手把手背往身體方向帶。",
+    "heard": "前臂、掌心朝下、手臂伸直、另一手把手,被往身體方向帶。",
+    "score": 1,
+    "lively": 3.17,
+    "pitch": 233,
+    "pace": 4.1,
+    "take": 2,
+    "took": 395,
+    "files": {
+      "8t22uh": 6.65
+    }
+  },
+  {
+    "text": "下一個是原地彈跳，做二十下，跟著嗶聲做。",
+    "heard": "下一個是原地彈跳做二十下跟著鼻聲左。",
+    "score": 1,
+    "lively": 2.36,
+    "pitch": 239,
+    "pace": 4.3,
+    "take": 0,
+    "took": 106,
+    "files": {
+      "iqkdgy": 4.16
+    }
+  },
+  {
+    "text": "短距離加速，從準備姿勢往前加速跑幾步。",
+    "heard": "短距離家宿,從準備姿勢往前家宿跑幾步。",
+    "score": 1,
+    "lively": 3.04,
+    "pitch": 238,
+    "pace": 4.2,
+    "take": 0,
+    "took": 100,
+    "files": {
+      "6io1f6": 4.67
+    }
+  },
+  {
+    "text": "平抽，拍子舉在胸前，短而快往前揮。",
+    "heard": "平抽,拍子舉在胸前,短而快往前揮。",
+    "score": 1,
+    "lively": 2.68,
+    "pitch": 261,
+    "pace": 3.7,
+    "take": 0,
+    "took": 96,
+    "files": {
+      "12o57lx": 4.32
+    }
+  },
+  {
+    "text": "第二組，手臂擺成Y，做完按下一個。",
+    "heard": "第二組,手臂擺成歪,做完按下一個。",
+    "score": 0.963,
+    "lively": 3.53,
+    "pitch": 228,
+    "pace": 3.9,
+    "take": 0,
+    "took": 516,
+    "files": {
+      "yo8v8u": 3.79
+    }
+  },
+  {
+    "text": "下一個是輕鬆有氧，做二十四分鐘。",
+    "heard": "下一個是輕鬆有氧做24分鐘。",
+    "score": 1,
+    "lively": 3.02,
+    "pitch": 249,
+    "pace": 4.8,
+    "take": 2,
+    "took": 234,
+    "files": {
+      "za3y5t": 3.36
+    }
+  },
+  {
+    "text": "動二十秒，休息四十秒，總共四回。",
+    "heard": "動二十秒,休息四十秒,總共四回。",
+    "score": 1,
+    "lively": 3.12,
+    "pitch": 236,
+    "pace": 3.8,
+    "take": 0,
+    "took": 86,
+    "files": {
+      "1y49wsy": 3.88
+    }
+  },
+  {
+    "text": "主課完成，接著收操，下肢伸展。",
+    "heard": "主課完成,接著手操,下肢伸展。",
+    "score": 1,
+    "lively": 3.28,
+    "pitch": 222,
+    "pace": 3.9,
+    "take": 4,
+    "took": 452,
+    "files": {
+      "a7hthh": 3.7
+    }
+  },
+  {
+    "text": "左右輪流，每組六下，總共兩組。",
+    "heard": "左右輪流 每組六下 總共兩組。",
+    "score": 1,
+    "lively": 2.56,
+    "pitch": 223,
+    "pace": 3.8,
+    "take": 0,
+    "took": 165,
+    "files": {
+      "qto1xd": 4.51
+    }
+  },
+  {
+    "text": "挑球，跨步，拍子由下往上揮。",
+    "heard": "挑球跨步 拍子由下往上揮",
+    "score": 1,
+    "lively": 3.25,
+    "pitch": 251,
+    "pace": 3.5,
+    "take": 1,
+    "took": 173,
+    "files": {
+      "1iip177": 4.14
+    }
+  },
+  {
+    "text": "第二組，腕屈，做完按下一個。",
+    "heard": "第二組 彎曲做完按下一歌",
+    "score": 1,
+    "lively": 3.3,
+    "pitch": 244,
+    "pace": 4.5,
+    "take": 0,
+    "took": 74,
+    "files": {
+      "ecr9fn": 3.63
+    }
+  },
+  {
+    "text": "第四組，正手，準備，開始。",
+    "heard": "第四組 正手準備 開始!",
+    "score": 1,
+    "lively": 3.35,
+    "pitch": 239,
+    "pace": 3.7,
+    "take": 0,
+    "took": 65,
+    "files": {
+      "7tmxy3": 2.84
+    }
+  },
+  {
+    "text": "每個動作八下，總共兩組。",
+    "heard": "每個動作拔下,總共兩組。",
+    "score": 1,
+    "lively": 3.04,
+    "pitch": 240,
+    "pace": 4.2,
+    "take": 1,
+    "took": 151,
+    "files": {
+      "7jp7hb": 2.88
+    }
+  },
+  {
+    "text": "下一個是後腳抬高分腿蹲。",
+    "heard": "下一個是後腳抬高分腿蹲。",
+    "score": 1,
+    "lively": 2.72,
+    "pitch": 249,
+    "pace": 4.5,
+    "take": 0,
+    "took": 142,
+    "files": {
+      "1qn67je": 2.7
+    }
+  },
+  {
+    "text": "每邊二十秒，總共三組。",
+    "heard": "每遍20秒總共3組。",
+    "score": 1,
+    "lively": 2.44,
+    "pitch": 235,
+    "pace": 4.6,
+    "take": 1,
+    "took": 110,
+    "files": {
+      "apu83o": 2.37
+    }
+  },
+  {
+    "text": "第四組，做完按下一個。",
+    "heard": "第四組 做完按下一個",
+    "score": 1,
+    "lively": 5.27,
+    "pitch": 224,
+    "pace": 4.6,
+    "take": 0,
+    "took": 74,
+    "files": {
+      "1gp6man": 3.53
+    }
+  },
+  {
+    "text": "每組五十秒，總共三組。",
+    "heard": "每組50秒,總共3組。",
+    "score": 1,
+    "lively": 2.59,
+    "pitch": 254,
+    "pace": 4.4,
+    "take": 0,
+    "took": 123,
+    "files": {
+      "1ypv8ia": 2.35
+    }
+  },
+  {
+    "text": "每組三十秒，做一組。",
+    "heard": "每組30秒,做一組。",
+    "score": 1,
+    "lively": 2.59,
+    "pitch": 247,
+    "pace": 4,
+    "take": 2,
+    "took": 165,
+    "files": {
+      "e45s0y": 2.7
+    }
+  },
+  {
+    "text": "每組兩輪，總共四組。",
+    "heard": "每組兩輪,總共四組。",
+    "score": 1,
+    "lively": 2.66,
+    "pitch": 227,
+    "pace": 3.7,
+    "take": 0,
+    "took": 110,
+    "files": {
+      "tzrmv8": 2.49
+    }
+  },
+  {
+    "text": "每組四十秒，做一組。",
+    "heard": "每組40秒,做一組。",
+    "score": 1,
+    "lively": 3.09,
+    "pitch": 252,
+    "pace": 4.6,
+    "take": 0,
+    "took": 49,
+    "files": {
+      "1war2i4": 2.07
+    }
+  },
+  {
+    "text": "蹬回要快、要有力。",
+    "heard": "凳回要快要有力。",
+    "score": 1,
+    "lively": 3.21,
+    "pitch": 230,
+    "pace": 4.4,
+    "take": 4,
+    "took": 272,
+    "files": {
+      "1tqacy5": 1.78
+    }
+  },
+  {
+    "text": "下一個是揮拍練習。",
+    "heard": "下一個是會拍練習。",
+    "score": 1,
+    "lively": 2.58,
+    "pitch": 265,
+    "pace": 4.2,
+    "take": 0,
+    "took": 119,
+    "files": {
+      "g2bt03": 3.02
+    }
+  },
+  {
+    "text": "下一個是上肢伸展。",
+    "heard": "下一個是上職伸展。",
+    "score": 1,
+    "lively": 2.53,
+    "pitch": 247,
+    "pace": 4.9,
+    "take": 3,
+    "took": 223,
+    "files": {
+      "n4du4z": 1.84
+    }
+  },
+  {
+    "text": "手肘會痛就先停。",
+    "heard": "手肘會痛就先停。",
+    "score": 1,
+    "lively": 2.89,
+    "pitch": 261,
+    "pace": 3.7,
+    "take": 2,
+    "took": 150,
+    "files": {
+      "reibub": 2.09
+    }
+  },
+  {
+    "text": "下一個是深蹲。",
+    "heard": "下一個是深蹲。",
+    "score": 1,
+    "lively": 2.86,
+    "pitch": 287,
+    "pace": 3.8,
+    "take": 1,
+    "took": 113,
+    "files": {
+      "14yvjyr": 1.89
+    }
+  },
+  {
+    "text": "準備第五回。",
+    "heard": "準備第五回。",
+    "score": 1,
+    "lively": 3.07,
+    "pitch": 242,
+    "pace": 4.8,
+    "take": 1,
+    "took": 95,
+    "files": {
+      "15btix4": 1.23
+    }
+  },
+  {
+    "text": "不塌腰。",
+    "heard": "不踏腰",
+    "score": 1,
+    "lively": 1.6,
+    "pitch": 268,
+    "pace": 4.3,
+    "take": 0,
+    "took": 237,
+    "files": {
+      "1uvsas2": 0.89
+    }
+  },
+  {
+    "text": "暖身完成，第一個動作是深蹲，每組十下，總共兩組。",
+    "heard": "暖身完成第一個動作是深蹲,每組十下,總共兩組。",
+    "score": 1,
+    "lively": 2.54,
+    "pitch": 243,
+    "pace": 4.2,
+    "take": 0,
+    "took": 119,
+    "files": {
+      "1b2hlq8": 5.36
+    }
+  },
+  {
+    "text": "小腿，膝蓋微彎，後腳膝蓋微彎，腳跟踩地。",
+    "heard": "小腿膝蓋圍彎,後腳膝蓋圍彎,腳跟彩地。",
+    "score": 1,
+    "lively": 2.59,
+    "pitch": 243,
+    "pace": 3.6,
+    "take": 0,
+    "took": 136,
+    "files": {
+      "ahhp65": 6.33
+    }
+  },
+  {
+    "text": "聽揮拍聲：最響的位置應該在頭的前上方。",
+    "heard": "聽灰拍聲最響的位置應該在頭的前上方。",
+    "score": 1,
+    "lively": 2.93,
+    "pitch": 246,
+    "pace": 4.2,
+    "take": 0,
+    "took": 83,
+    "files": {
+      "17i5bjt": 4.67
+    }
+  },
+  {
+    "text": "動十五秒，休息四十五秒，總共四回。",
+    "heard": "動十五秒,休息四十五秒,總共四回。",
+    "score": 1,
+    "lively": 2.28,
+    "pitch": 249,
+    "pace": 4.2,
+    "take": 0,
+    "took": 85,
+    "files": {
+      "1792b9i": 3.72
+    }
+  },
+  {
+    "text": "第四組，手臂擺成Y，做完按下一個。",
+    "heard": "第四組 手臂白成歪 做完按下一個",
+    "score": 0.963,
+    "lively": 2.71,
+    "pitch": 249,
+    "pace": 4,
+    "take": 0,
+    "took": 403,
+    "files": {
+      "zlhnjt": 3.68
+    }
+  },
+  {
+    "text": "放網，跨步，拍面朝上輕輕往前托。",
+    "heard": "放網 跨步 拍面朝上輕輕往前脫。",
+    "score": 1,
+    "lively": 2.5,
+    "pitch": 256,
+    "pace": 3.6,
+    "take": 0,
+    "took": 86,
+    "files": {
+      "7fvpc7": 4.51
+    }
+  },
+  {
+    "text": "動二十秒，休息四十秒，總共九回。",
+    "heard": "動二十秒,休息四十秒,總共九回。",
+    "score": 1,
+    "lively": 3.15,
+    "pitch": 229,
+    "pace": 3.4,
+    "take": 2,
+    "took": 227,
+    "files": {
+      "1nzitfs": 4.3
+    }
+  },
+  {
+    "text": "左右輪流，每組十六下，做一組。",
+    "heard": "左右輪流,每組十六下做一組。",
+    "score": 1,
+    "lively": 2.02,
+    "pitch": 238,
+    "pace": 4,
+    "take": 2,
+    "took": 197,
+    "files": {
+      "1g7y0cn": 3.67
+    }
+  },
+  {
+    "text": "左右輪流，每組十下，總共三組。",
+    "heard": "左右輪流,每組十下,總共三組。",
+    "score": 1,
+    "lively": 2.69,
+    "pitch": 231,
+    "pace": 3.5,
+    "take": 0,
+    "took": 141,
+    "files": {
+      "1xjm50t": 4.18
+    }
+  },
+  {
+    "text": "用手指控制拍面，不是揮手臂。",
+    "heard": "用手指控制拍面,不是揮手臂。",
+    "score": 1,
+    "lively": 2.85,
+    "pitch": 249,
+    "pace": 4.1,
+    "take": 0,
+    "took": 130,
+    "files": {
+      "gq7636": 3.44
+    }
+  },
+  {
+    "text": "第四組，腕屈，做完按下一個。",
+    "heard": "第四組 晚區 做完按下一個",
+    "score": 1,
+    "lively": 3.07,
+    "pitch": 261,
+    "pace": 4.3,
+    "take": 0,
+    "took": 62,
+    "files": {
+      "k2dt7e": 3.26
+    }
+  },
+  {
+    "text": "第三組，腕屈，準備，開始。",
+    "heard": "第三組 晚區 準備 開始",
+    "score": 1,
+    "lively": 3.71,
+    "pitch": 284,
+    "pace": 3.8,
+    "take": 0,
+    "took": 70,
+    "files": {
+      "16p4y00": 3.28
+    }
+  },
+  {
+    "text": "手臂擺成W，準備，開始。",
+    "heard": "手臂擺成W準備開始。",
+    "score": 1,
+    "lively": 2.62,
+    "pitch": 243,
+    "pace": 2.9,
+    "take": 1,
+    "took": 134,
+    "files": {
+      "1x3n4uc": 3.16
+    }
+  },
+  {
+    "text": "暖身完成，下一個是蹲跳。",
+    "heard": "暖身完成,下一個是蹲跳。",
+    "score": 1,
+    "lively": 2.65,
+    "pitch": 244,
+    "pace": 4.6,
+    "take": 0,
+    "took": 137,
+    "files": {
+      "126vbx2": 2.67
+    }
+  },
+  {
+    "text": "每組十五下，總共三組。",
+    "heard": "每組15下總共3組。",
+    "score": 1,
+    "lively": 2.16,
+    "pitch": 236,
+    "pace": 4.5,
+    "take": 3,
+    "took": 212,
+    "files": {
+      "195s3o3": 2.23
+    }
+  },
+  {
+    "text": "第五組，做完按下一個。",
+    "heard": "第五組 做完按下一個",
+    "score": 1,
+    "lively": 3.06,
+    "pitch": 264,
+    "pace": 5.1,
+    "take": 0,
+    "took": 47,
+    "files": {
+      "1ot22vk": 2.35
+    }
+  },
+  {
+    "text": "每組五十秒，總共兩組。",
+    "heard": "每組50秒,總共兩組。",
+    "score": 1,
+    "lively": 2.33,
+    "pitch": 228,
+    "pace": 4.3,
+    "take": 0,
+    "took": 110,
+    "files": {
+      "zyqvea": 2.37
+    }
+  },
+  {
+    "text": "每邊十五下，做一組。",
+    "heard": "每邊15下做一組。",
+    "score": 1,
+    "lively": 2.26,
+    "pitch": 244,
+    "pace": 4.7,
+    "take": 2,
+    "took": 135,
+    "files": {
+      "1r4rq12": 1.95
+    }
+  },
+  {
+    "text": "每組十趟，總共四組。",
+    "heard": "每組10趟總共4組。",
+    "score": 1,
+    "lively": 2.23,
+    "pitch": 228,
+    "pace": 3.8,
+    "take": 2,
+    "took": 150,
+    "files": {
+      "u3b1bz": 2.28
+    }
+  },
+  {
+    "text": "每組五下，總共三組。",
+    "heard": "每組五下總共三組。",
+    "score": 1,
+    "lively": 1.89,
+    "pitch": 258,
+    "pace": 4.7,
+    "take": 4,
+    "took": 239,
+    "files": {
+      "1qyxwp4": 1.89
+    }
+  },
+  {
+    "text": "骨盆不要向外翻開。",
+    "heard": "骨盆不要向外翻開。",
+    "score": 1,
+    "lively": 2.59,
+    "pitch": 273,
+    "pace": 4.7,
+    "take": 2,
+    "took": 123,
+    "files": {
+      "4ao2uu": 1.89
+    }
+  },
+  {
+    "text": "下一個是前臂訓練。",
+    "heard": "下一個是前臂訓練。",
+    "score": 1,
+    "lively": 2.48,
+    "pitch": 249,
+    "pace": 4.1,
+    "take": 2,
+    "took": 162,
+    "files": {
+      "13n75ly": 2.79
+    }
+  },
+  {
+    "text": "接著做，下肢伸展。",
+    "heard": "接著做下肢伸展。",
+    "score": 1,
+    "lively": 2.9,
+    "pitch": 250,
+    "pace": 4,
+    "take": 1,
+    "took": 99,
+    "files": {
+      "kt90lx": 2
+    }
+  },
+  {
+    "text": "下一個是側向跳。",
+    "heard": "下一個是側向跳。",
+    "score": 1,
+    "lively": 2.6,
+    "pitch": 263,
+    "pace": 4.4,
+    "take": 1,
+    "took": 92,
+    "files": {
+      "jtevgq": 2.05
+    }
+  },
+  {
+    "text": "下一個是划船。",
+    "heard": "下一個是划船。",
+    "score": 1,
+    "lively": 3.4,
+    "pitch": 236,
+    "pace": 4.6,
+    "take": 1,
+    "took": 108,
+    "files": {
+      "prq3l9": 1.5
+    }
+  },
+  {
+    "text": "肩外旋。",
+    "heard": "見外旋",
+    "score": 1,
+    "lively": 2.85,
+    "pitch": 289,
+    "pace": 4,
+    "take": 4,
+    "took": 148,
+    "files": {
+      "1ihz0vz": 0.97
+    }
+  },
+  {
+    "text": "前腳掌著地、落地要輕。",
+    "heard": "前膠掌,著地落地要輕。",
+    "score": 1,
+    "lively": 1.83,
+    "pitch": 249,
+    "pace": 3.3,
+    "take": 8,
+    "took": 994,
+    "files": {
+      "wezcum": 3.49
+    }
+  },
+  {
+    "text": "跟著嗶聲做。",
+    "heard": "跟著鼻身做。",
+    "score": 0.8,
+    "lively": 2.7,
+    "pitch": 240,
+    "pace": 4.3,
+    "take": 3,
+    "took": 573,
+    "files": {
+      "1hg163r": 1.55
+    }
+  },
+  {
+    "text": "動十秒，休息二十秒，每組九回，總共兩組。",
+    "heard": "動十秒,休息二十秒,每組九回,總共兩組。",
+    "score": 1,
+    "lively": 2.9,
+    "pitch": 233,
+    "pace": 3.6,
+    "take": 2,
+    "took": 297,
+    "files": {
+      "magepn": 5.32
+    }
+  },
+  {
+    "text": "毛毛蟲走，彎腰手撐地，手往前走到平板，再把腳走回來。",
+    "heard": "毛毛衝走,彎腰手撐地,手往前走到平板,再把腳走回來。",
+    "score": 1,
+    "lively": 3.49,
+    "pitch": 239,
+    "pace": 4.2,
+    "take": 6,
+    "took": 888,
+    "files": {
+      "xzf768": 6.88
+    }
+  },
+  {
+    "text": "下一個是死蟲式。",
+    "heard": "下一個是死從事。",
+    "score": 0.857,
+    "lively": 3.8,
+    "pitch": 239,
+    "pace": 4.1,
+    "take": 5,
+    "took": 494,
+    "files": {
+      "wfn9ps": 1.92
+    }
+  },
+  {
+    "text": "動四十五秒，休息十五秒，總共十回。",
+    "heard": "動四十五秒,休息十五秒,總共十回。",
+    "score": 1,
+    "lively": 2.39,
+    "pitch": 258,
+    "pace": 3.7,
+    "take": 0,
+    "took": 161,
+    "files": {
+      "1g42j82": 5.23
+    }
+  },
+  {
+    "text": "每組十趟，做一組。",
+    "heard": "每組食燙做一組。",
+    "score": 1,
+    "lively": 1.86,
+    "pitch": 258,
+    "pace": 4.4,
+    "take": 9,
+    "took": 673,
+    "files": {
+      "8yv66e": 1.77
+    }
+  },
+  {
+    "text": "十一，十二，十三，十四，十五，十六，十七，十八，十九，二十。",
+    "heard": "11 12 13 14 15 16 17 18 19 20",
+    "score": 0,
+    "lively": 3.02,
+    "pitch": 262,
+    "pace": 3.3,
+    "take": 5,
+    "took": 2250,
+    "files": {}
+  },
+  {
+    "text": "手臂擺成T，準備，開始。",
+    "heard": "手臂擺成踢,準備,開始!",
+    "score": 0.941,
+    "lively": 3.76,
+    "pitch": 233,
+    "pace": 3.1,
+    "take": 0,
+    "took": 848,
+    "files": {
+      "1q4s4mv": 3.14
+    }
+  },
+  {
+    "text": "前腳掌著地、膝微彎。",
+    "heard": "前腳長著地,膝圍彎。",
+    "score": 1,
+    "lively": 2.77,
+    "pitch": 225,
+    "pace": 3.5,
+    "take": 6,
+    "took": 427,
+    "files": {
+      "1x9jy18": 2.88
+    }
+  },
+  {
+    "text": "手臂擺成T，做完按下一個。",
+    "heard": "手臂擺成踢,做完按下一個。",
+    "score": 0.952,
+    "lively": 3.03,
+    "pitch": 243,
+    "pace": 4,
+    "take": 1,
+    "took": 1039,
+    "files": {
+      "m42g11": 3.07
+    }
+  },
+  {
+    "text": "跪姿，每組八下，做一組。",
+    "heard": "櫃子 每組八下 做一組。",
+    "score": 1,
+    "lively": 3.09,
+    "pitch": 240,
+    "pace": 3.7,
+    "take": 6,
+    "took": 580,
+    "files": {
+      "13va4o9": 3.65
+    }
+  },
+  {
+    "text": "十六，十七，十八，十九，二十。",
+    "heard": "16、17、18、19、20",
+    "score": 1,
+    "lively": 2.19,
+    "pitch": 248,
+    "pace": 2.7,
+    "take": 2,
+    "took": 354,
+    "files": {
+      "1fhfer7": 1.06,
+      "1s9uaql": 1.06,
+      "1h5d0x1": 1.01,
+      "1b2ixqb": 0.88,
+      "1tuwuce": 0.83
+    }
+  },
+  {
+    "text": "十一，十二，十三，十四，十五。",
+    "heard": "11 12 13 14 15",
+    "score": 1,
+    "lively": 2.1,
+    "pitch": 231,
+    "pace": 3.1,
+    "take": 0,
+    "took": 307,
+    "files": {
+      "1rfvhno": 0.92,
+      "olf4jk": 0.79,
+      "1phy9sv": 0.81,
+      "d7dq9h": 0.78,
+      "v95l6w": 0.72
+    }
+  },
+  {
+    "text": "左前，右前，左邊，右邊，左後，右後。",
+    "heard": "左前、右前、左邊、右邊、左後、右後。",
+    "score": 1,
+    "lively": 3.21,
+    "pitch": 265,
+    "pace": 3.5,
+    "take": 0,
+    "took": 121,
+    "files": {
+      "15dlirg": 0.79,
+      "17i634t": 0.94,
+      "1n6tgtl": 0.52,
+      "1mzvaqg": 0.43,
+      "1nf2bnz": 0.69,
+      "1oyoayy": 1.01
     }
   }
 ]

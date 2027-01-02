@@ -1,5 +1,5 @@
 /* ============================================================
-   語音帶練的畫面。現在只有試聽版：先確認手機上的聲音、螢幕、暫停都正常，再接上全部課表
+   語音帶練的畫面：試聽版在這裡，整堂課的在 app-coach.js，兩邊共用同一個播放畫面
    ============================================================ */
 let GD = null;
 const GD_Q = [
@@ -7,8 +7,10 @@ const GD_Q = [
   { k: 'tone', q: '開靜音時，聽得到嗶聲嗎', o: ['聽得到', '沒有', '沒注意'] },
   { k: 'clear', q: '語音聽得懂嗎', o: ['清楚', '有幾句怪怪的', '聽不懂'] }
 ];
+/* 一串步驟會說到的話，連數字和點位一起 */
+const stepSays = steps => steps.reduce((a, s) => a.concat(s.say || [], s.at ? s.at.say : []), []).concat(guideTexts(steps));
 function openGuideTrial() {
-  clipLoad(guideTexts(guideTrial()));
+  clipLoad(stepSays(guideTrial()));
   const st = { run: null, h: null, ans: {}, squat: 4, step: -1 };
   GD = st;
   st.d = openSheet({
@@ -26,25 +28,32 @@ function gdIntroHTML() {
 }
 function gdStart() {
   const st = GD; if (!st) return;
-  clearInterval(st.h); st.ans = {}; st.step = -1; st.squat = 4; st.lit = null; st.skips = 0;
+  st.ans = {}; st.squat = 4; gdPlay(st, guideTrial());
+}
+/* 開始走一串步驟。一定要在使用者按下去的當下呼叫，手機才會允許出聲 */
+function gdPlay(st, steps) {
+  clearInterval(st.h); st.step = -1; st.key = ''; st.lit = null; st.skips = 0;
   audioCtx(); wakeOn(); speakReset();
-  if (S.set.voice && canSpeak() && !hasVoice() && !clipId(guideTrial()[0].say)) toast('這台裝置沒有中文語音，改用提示音和大字');
+  if (S.set.voice && canSpeak() && !hasVoice() && !stepSays(steps.slice(0, 1)).some(clipId)) toast('這台裝置沒有中文語音，改用提示音和大字');
   setSheetBody(st.d, '<div class="tm run gd"><div class="stage" id="gdStage" data-ph="prep"><div class="stage-ph" id="gdN"></div><div class="stage-t" id="gdT"></div><div class="stage-s" id="gdS"></div><div class="gd-cue" id="gdC"></div>' +
     '<div class="stage-bar"><i id="gdBar"></i></div></div><p class="sr" id="gdSay" role="status" aria-live="polite"></p>' +
     '<div class="ctl"><button class="btn quiet" type="button" data-act="gdPause" id="gdPauseBtn">暫停</button><button class="btn" type="button" data-act="gdNext" id="gdNextBtn">做完了</button></div>' +
-    '<div class="ctl" id="gdMoreRow"></div><div id="gdHow"></div></div>');
-  st.run = GuideRun(guideTrial(), {
+    '<div class="ctl" id="gdMoreRow"></div><div id="gdAsk"></div><div id="gdHow"></div></div>');
+  const sb = $('.sheet-b', st.d); if (sb) sb.scrollTop = 0;            // 小螢幕：開始前捲到下面按開始，開始後要看得到大字
+  st.run = GuideRun(steps, {
+    leave: s => { if (st.leave) st.leave(s); },
     now: () => performance.now() / 1000,
     say: (t, cb) => speak(t, cb, cb),
     hush: speakStop,
     beep: k => { if (k === 'go') { beep(1175, 420, 0.6); buzz(180); } else beep(880, 110, 0.4); },
     count: (n, s) => {
+      if (s.words) { if (!speak(s.words[n - 1], () => beep(880, 140, 0.5))) beep(880, 140, 0.5); return; }
       if (n === s.reps && s.beep) { beep(1175, 420, 0.6); return; }
       const b = () => beep(n === s.reps ? 1175 : 880, 90, 0.5);
       if (s.beep || !speak(gdNum(n), b)) b();
     },
     ui: gdUI,
-    done: () => gdEnd(st)
+    done: () => (st.end ? st.end() : gdEnd(st))
   });
   st.t0 = Date.now();
   st.run.start();
@@ -56,24 +65,26 @@ function gdUI(r) {
   if (!stage) return;
   stage.setAttribute('data-ph', r.paused ? 'pause' : r.ph === 'say' ? 'prep' : s.rest ? 'rest' : 'work');
   set('#gdN', s.n);
-  const big = r.paused ? '暫停' : r.ph === 'say' ? (s.k === 'count' ? s.reps + ' 下' : s.k === 'time' ? fmtClock(s.dur) : '') : s.k === 'count' ? String(r.idx) : fmtClock(r.left());
-  set('#gdT', big); $('#gdT', st.d).classList.toggle('long', big.length >= 3);
+  const big = r.paused ? '暫停' : s.k === 'wait' ? (r.ph === 'say' ? '開始' : fmtClock(r.el)) : s.words && r.ph === 'go' ? s.words[Math.max(0, r.idx - 1)] : r.ph === 'say' ? (s.k === 'count' ? s.reps + (s.words ? ' 點' : ' 下') : s.k === 'time' ? fmtClock(s.dur) : '') : s.k === 'count' ? String(r.idx) : fmtClock(r.left());
+  set('#gdT', big); $('#gdT', st.d).classList.toggle('long', big.length >= 3); $('#gdT', st.d).classList.toggle('word', /[\u4e00-\u9fff]/.test(big));
   set('#gdS', r.paused && r.why ? '你離開了畫面，先停在這裡。按「繼續」接著做' : s.sub || '');
-  set('#gdC', s.cue || '');
-  const pct = r.ph === 'say' ? 0 : s.k === 'count' ? r.idx / s.reps : 1 - r.left() / r.dur;
+  set('#gdC', (st.warn ? st.warn(s) : '') + (s.cue || ''));
+  const pct = r.ph === 'say' || s.k === 'wait' ? 0 : s.k === 'count' ? r.idx / s.reps : 1 - r.left() / r.dur;
   $('#gdBar', st.d).style.width = Math.min(100, pct * 100).toFixed(1) + '%';
   set('#gdPauseBtn', r.paused ? '繼續' : '暫停');
-  set('#gdNextBtn', s.rest ? '休息結束' : '做完了');
+  set('#gdNextBtn', s.ready ? '準備好了' : s.rest ? '休息結束' : s.k === 'wait' ? '做完了，下一個' : '做完了');
+  if (st.ui) st.ui(r, s);
   if (s.x === 'st_squat') st.squat = r.per;
   const key = r.i + (s.k === 'count' ? ':' + r.per : '');
   if (st.key === key && st.step === r.i) return;
   st.key = key;
   $('#gdMoreRow', st.d).innerHTML = s.k === 'time' ? '<button class="btn sm ghost" type="button" data-act="gdMore">多 15 秒</button>' :
-    s.k === 'count' && !s.beep ? '<button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="0.5">數慢一點</button><span class="gd-per">每下 ' + r.per + ' 秒</span><button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="-0.5">數快一點</button>' : '';
+    s.k === 'count' && !s.beep && !s.words ? '<button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="0.5">數慢一點</button><span class="gd-per">每下 ' + r.per + ' 秒</span><button class="btn sm ghost" type="button" data-act="gdSpeed" data-d="-0.5">數快一點</button>' : '';
+  if (st.row) $('#gdMoreRow', st.d).insertAdjacentHTML('beforeend', st.row(s));
   if (st.step !== r.i) {
-    const x = s.x || '', how = $('#gdHow', st.d);
-    if (how.getAttribute('data-x') !== x) { how.setAttribute('data-x', x); how.innerHTML = x ? motionHTML(x, { small: 1 }) : ''; }
-    if (!S.set.voice || !(hasVoice() || clipId(s.say || ''))) set('#gdSay', s.n + (s.sub ? '，' + s.sub : ''));         // 沒有語音時才交給螢幕報讀，不然兩個聲音會疊在一起
+    const x = s.g || s.x || '', how = $('#gdHow', st.d);
+    if (how.getAttribute('data-x') !== x) { how.setAttribute('data-x', x); how.innerHTML = x ? motionHTML(x, { small: 1, name: s.g ? s.n.split('，第一邊')[0] : '' }) : ''; }
+    if (!S.set.voice || !(hasVoice() || clipId(s.say || '') || gdSents(s.say || '').some(clipId))) set('#gdSay', s.n + (s.sub ? '，' + s.sub : ''));         // 沒有語音時才交給螢幕報讀，不然兩個聲音會疊在一起
     st.step = r.i;
   }
 }
@@ -116,7 +127,7 @@ const GD_ACT = {
   gdPause: () => { const r = GD && GD.run; if (!r) return; if (r.paused) { audioCtx(); r.resume(); } else r.pause(''); },
   gdNext: () => { const r = GD && GD.run; if (r) { GD.skips++; r.next(); } },
   gdMore: () => { const r = GD && GD.run; if (r) r.more(15); },
-  gdSpeed: el => { const r = GD && GD.run; if (r) r.speed(+el.getAttribute('data-d')); },
+  gdSpeed: el => { const r = GD && GD.run; if (!r) return; r.speed(+el.getAttribute('data-d')); if (GD.speed) GD.speed(r); },
   gdAns: el => { const st = GD; if (!st) return; st.ans[el.getAttribute('data-k')] = +el.getAttribute('data-v'); gdAskRender(st); },
   gdCopy: () => gdCopyFrom(GD && $('#gd-out', GD.d))
 };

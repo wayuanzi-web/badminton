@@ -24,6 +24,6 @@ w = boot('2026-12-16', st); d = w.document;
 assert.ok(/重訓/.test(d.querySelector('.legend').textContent)); assert.equal(d.querySelectorAll('.wk[data-kind="lift"]').length, 2);
 assert.ok(/下一次重訓是週四/.test(d.querySelector('.note-box.hy').textContent));
 d.querySelector('#setBtn').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
-assert.ok(/版本 2026-12-/.test(d.querySelector('dialog').textContent));
+assert.ok(/版本 20\d\d-\d\d-/.test(d.querySelector('dialog').textContent));
 console.log('promo ok', errors);
 if (errors.length) process.exit(1);
