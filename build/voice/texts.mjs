@@ -7,4 +7,6 @@ const all = JSON.parse(vm.runInContext('JSON.stringify(voiceTexts().map(t => ({ 
 if (new Set(all.map(x => x.id)).size !== all.length) { console.error('句子編號重複'); process.exit(1); }
 const num = JSON.parse(vm.runInContext('JSON.stringify(Array.from({ length: 99 }, (_, i) => gdNum(i + 1)))', ctx));
 const todo = all.filter(x => !fs.existsSync(path.join(root, 'voice', ver, x.id + '.mp3')));
-console.log(JSON.stringify({ lines: todo.filter(x => num.indexOf(x.text) < 0), nums: todo.filter(x => num.indexOf(x.text) >= 0).map(x => ({ id: x.id, text: x.text, n: num.indexOf(x.text) + 1 })) }));
+/* 步法點位只有兩個字，分開錄唸不清楚，跟數字一樣連著唸再切開 */
+const pts = JSON.parse(vm.runInContext('JSON.stringify(Object.keys(CALL_PTS).map(k => CALL_PTS[k]))', ctx)), isPt = x => pts.indexOf(x.text) >= 0;
+console.log(JSON.stringify({ lines: todo.filter(x => num.indexOf(x.text) < 0 && !isPt(x)), pts: todo.filter(isPt), nums: todo.filter(x => num.indexOf(x.text) >= 0).map(x => ({ id: x.id, text: x.text, n: num.indexOf(x.text) + 1 })) }));
