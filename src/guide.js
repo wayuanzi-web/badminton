@@ -99,17 +99,17 @@ function GuideRun(steps, io) {
 function guideTrial() {
   const sq = EX.st_squat, pg = EX.pw_pogo;
   return [
-    { k: 'say', n: '準備', sub: '手機放在看得到的地方', say: '試聽帶練，大約三分鐘。先暖身。' },
+    { k: 'say', n: '準備', sub: '手機放在看得到的地方', say: '試聽帶練，大約三分鐘，先暖身。' },
     { k: 'time', n: '腳踝繞圈，左邊', sub: '關節活動', cue: '幅度由小到大', dur: 15, say: '腳踝，左邊慢慢繞圈，幅度由小到大。' },
     { k: 'time', n: '腳踝繞圈，右邊', sub: '關節活動', cue: '幅度由小到大', dur: 15, say: '換邊。' },
-    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 1 組，共 2 組', cue: sq.cues[0], reps: 10, per: 4, say: '暖身完成。第一個動作，深蹲，第一組，共兩組，每組十下。' + sq.cues[0] + '。準備，開始。' },
-    { k: 'time', rest: 1, over: 1, n: '休息', sub: '下一組：深蹲，第 2 組', cue: sq.cues[1], dur: 30, say: '休息三十秒。' + sq.cues[1] + '。', at: { left: 10, say: '準備第二組。' } },
-    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 2 組，共 2 組', cue: sq.cues[1], reps: 10, per: 4, say: '深蹲，第二組。準備，開始。' },
-    { k: 'count', x: 'pw_pogo', n: pg.n, sub: '1 組，用嗶聲數', cue: pg.cues[0], reps: 20, per: 0.5, beep: 1, say: '下一個，原地彈跳，二十下，跟著嗶聲。' + pg.cues[0] + '。準備，開始。' },
-    { k: 'say', n: '完成', sub: '', say: '今天全部完成。' }
+    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 1 組，共 2 組', cue: sq.cues[0], reps: 10, per: 4, say: '暖身完成，第一個動作是深蹲，每組十下，總共兩組。' + sq.cues[0] + '。第一組，準備，開始。' },
+    { k: 'time', rest: 1, over: 1, n: '休息', sub: '下一組：深蹲，第 2 組', cue: sq.cues[1], dur: 30, say: '好，休息三十秒。' + sq.cues[1] + '。', at: { left: 10, say: '準備第二組。' } },
+    { k: 'count', x: 'st_squat', n: sq.n, sub: '第 2 組，共 2 組', cue: sq.cues[1], reps: 10, per: 4, say: '第二組，準備，開始。' },
+    { k: 'count', x: 'pw_pogo', n: pg.n, sub: '1 組，用嗶聲數', cue: pg.cues[0], reps: 20, per: 0.5, beep: 1, say: '下一個是原地彈跳，做二十下，跟著嗶聲做。' + pg.cues[0] + '。準備，開始。' },
+    { k: 'say', n: '完成', sub: '', say: '今天的訓練全部完成，辛苦了，記得喝水。' }
   ];
 }
-/* 一段話拆成一句一句錄：名稱、第幾組、要點這些句子到處重複，分開錄就不用每種組合都錄一次 */
+/* 一段話照句號拆開錄：每一句本身要是講得完整的一段（短的用逗號連起來），不然分開錄會一截一截的，聽起來像機器 */
 function guideTexts(steps) {
   const o = {}, add = t => gdSents(t).forEach(q => { o[q] = 1; });
   steps.forEach(s => {
@@ -119,8 +119,8 @@ function guideTexts(steps) {
   return Object.keys(o);
 }
 const VOICE_TEST = '試聽，聽得到嗎';
-/* 全部要錄的句子：試聽版的整段話（已經錄好的那 20 句）、在家的課、暖身和收操 */
+/* 全部要錄的句子：試聽版、在家的課、暖身和收操 */
 function voiceTexts() {
-  const tr = guideTrial(), whole = []; tr.forEach(s => { if (s.say) whole.push(s.say); if (s.at) whole.push(s.at.say); });
+  const tr = guideTrial(), whole = []; tr.forEach(s => [s.say, s.at && s.at.say].forEach(t => { if (t) whole.push.apply(whole, gdSents(t)); }));
   return Array.from(new Set([VOICE_TEST].concat(whole, Array.from({ length: 10 }, (_, i) => gdNum(i + 1)), guideAllTexts(s => s.kind !== 'court'))));
 }

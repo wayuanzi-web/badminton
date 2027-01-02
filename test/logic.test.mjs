@@ -691,6 +691,6 @@ t('語音帶練：38 份課表、三種程度、四種負荷都排得出來，�
   day['2026-12-25'] = { m_home_str: { ck: { '1-2': 1 } } }; assert.equal(A.lastPain(day, 'st_rdl', '2026-12-30'), '', '後來順利做完就不再提醒');
   assert.deepEqual(J(A.cleanGd({ tap: true, full: 'x', per: { st_squat: 5, nope: 3, st_rdl: 99 } })), { tap: true, full: false, per: { st_squat: 5 } }); assert.deepEqual(J(A.cleanGd(null)), { tap: false, full: false, per: {} });
   /* 做過的不排，接著做時第一句不一樣 */
-  const rest = A.guideSteps(all.m_home_str, 1, 1, { skip: { '0-0': 1, '0-1': 1, '0-2': 1, '0-3': 1, '1-0': 1 } }); assert.equal(rest[0].x, 'st_lunge'); assert.ok(/^接著做。/.test(rest[0].say));
+  const rest = A.guideSteps(all.m_home_str, 1, 1, { skip: { '0-0': 1, '0-1': 1, '0-2': 1, '0-3': 1, '1-0': 1 } }); assert.equal(rest[0].x, 'st_lunge'); assert.ok(/^接著做，/.test(rest[0].say));
 });
 console.log('\n' + n + ' 組測試通過');

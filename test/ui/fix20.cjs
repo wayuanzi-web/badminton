@@ -44,14 +44,14 @@ click(w, '[data-act="gdSpeed"][data-d="0.5"]'); assert.equal(st(w).set.gd.per.st
 /* 跳過第一項：不打勾，記成跳過，直接到下一項 */
 click(w, '[data-act="gdSkip"]'); assert.ok(/第 2 \/ 5 項/.test(txt(w, '.gd-top')), txt(w, '.gd-top')); assert.deepEqual(day(w).m_arm, { ck: {}, sk: { '0-0': 1 } });
 /* 第二項做完會自己打勾 */
-await until(() => (day(w).m_arm.ck || {})['0-1'], 20000, '第二項打勾'); assert.ok(said.some(x => /下一個，俯臥/.test(x)));
+await until(() => (day(w).m_arm.ck || {})['0-1'], 20000, '第二項打勾'); assert.ok(said.some(x => /下一個是俯臥/.test(x)));
 /* 第三項會痛：先問，確定了才停掉 */
 await until(() => /第 3 \/ 5 項/.test(txt(w, '.gd-top') || ''), 5000, '第三項'); click(w, '[data-act="gdPain"]'); assert.equal(txt(w, '#gdT'), '暫停'); assert.ok(/划船/.test(txt(w, '#gdAsk'))); click(w, '[data-act="gdPainOff"]'); assert.equal(txt(w, '#gdAsk'), ''); assert.notEqual(txt(w, '#gdT'), '暫停');
 click(w, '[data-act="gdPain"]'); click(w, '[data-act="gdPainOk"]'); assert.ok(/第 4 \/ 5 項/.test(txt(w, '.gd-top'))); assert.deepEqual(day(w).m_arm.pn, { st_row: 1 });
 /* 中途關掉：打勾還在，再打開從沒做的那一項接著 */
 clearInterval(t); click(w, 'dialog:last-of-type [data-act="close"]'); assert.ok(!q(w, 'dialog[open]')); assert.ok(q(w, '#ck-0-1').checked && !q(w, '#ck-0-0').checked); assert.equal(txt(w, '[data-act="gdOpen"]'), '接著做');
 click(w, '[data-act="gdOpen"]'); assert.ok(/從「前臂訓練」接著做/.test(txt(w, 'dialog .gd'))); click(w, '[data-act="gdRun"]'); t = drive(w);
-await until(() => q(w, '[data-act="gdLog"]'), 40000, '做到最後'); clearInterval(t); assert.ok(said.includes('今天全部完成。')); assert.deepEqual(Object.keys(day(w).m_arm.ck).sort(), ['0-1', '0-3', '0-4']);
+await until(() => q(w, '[data-act="gdLog"]'), 40000, '做到最後'); clearInterval(t); assert.ok(said.includes('今天的訓練全部完成，辛苦了，記得喝水。')); assert.deepEqual(Object.keys(day(w).m_arm.ck).sort(), ['0-1', '0-3', '0-4']);
 click(w, '[data-act="gdLog"]'); assert.ok(q(w, '#f-min'), '接到完成訓練'); assert.ok(Math.abs(+q(w, '#f-min').value - label) <= 2, '接著做的用整堂的估計時間（數慢了一點，會多一兩分鐘）：' + q(w, '#f-min').value); click(w, '[data-act="finishSave"]'); assert.equal(st(w).logs.length, 1); assert.equal(st(w).logs[0].title, '肩肘保養'); assert.ok(!q(w, '[data-act="gdOpen"]'), '寫入紀錄後不再顯示');
 /* 只剩跳過的：補做；下一次練會提醒上次會痛 */
 const kept = st(w); w = boot(DS, Object.assign({}, kept, { logs: [], day: { [DS]: { m_arm: { ck: { '0-0': 1, '0-1': 1, '0-3': 1, '0-4': 1 }, sk: { '0-2': 1 } } } } }), fast); click(w, '[data-act="gdOpen"]'); assert.ok(/補做跳過的項目/.test(txt(w, 'dialog .gd')));

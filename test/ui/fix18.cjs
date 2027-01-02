@@ -23,7 +23,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 /* 預錄語音：模擬 iPhone 開靜音。手機的語音和音訊環境都沒有聲音，只有 <audio> 聽得到 */
 const X = 10, until = async (f, ms, m) => { const e = Date.now() + ms; while (!f()) { if (Date.now() > e) throw new Error('等不到：' + m); await wait(10); } };
 const vid = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
-const LINES = ['試聽帶練，大約三分鐘。先暖身。', '換邊。', '休息三十秒。全腳掌踩地，腳跟不離地。', '準備第二組。', '深蹲，第二組。準備，開始。', '一', '二', '三', '四'];
+const LINES = ['試聽帶練，大約三分鐘，先暖身。', '換邊。', '好，休息三十秒。全腳掌踩地，腳跟不離地。', '準備第二組。', '第二組，準備，開始。', '一', '二', '三', '四'];
 const names = {}; LINES.forEach(t => { names[vid(t)] = t; });
 const page = html.replace(/const VOICE = \{ ver: '[^']*', ids: '[^']*' \};/, "const VOICE = { ver: 't1', ids: '" + Object.keys(names).join(',') + "' };"); assert.notEqual(page.indexOf("ver: 't1'"), -1, '找不到語音清單');
 const run = async o => {
@@ -62,8 +62,8 @@ const run = async o => {
 };
 let r = await run({ link: '?check=voice' });
 assert.ok(r.got.length >= LINES.length && r.got.every(u => /^voice\/t1\/\w+\.mp3$/.test(u)), '開始前先下載：' + r.got.join('|'));
-['試聽帶練，大約三分鐘。先暖身。', '換邊。', '一', '二', '三', '準備第二組。'].forEach(t => assert.ok(r.played.includes(t), t + ' 要用錄好的：' + r.played.join('|')));
-assert.ok(!r.tts.includes('換邊。') && r.tts.some(t => /第一個動作，深蹲/.test(t)), '沒錄的句子才用手機的語音：' + r.tts.join('|'));
+['試聽帶練，大約三分鐘，先暖身。', '換邊。', '一', '二', '三', '準備第二組。'].forEach(t => assert.ok(r.played.includes(t), t + ' 要用錄好的：' + r.played.join('|')));
+assert.ok(!r.tts.includes('換邊。') && r.tts.some(t => /第一個動作是深蹲/.test(t)), '沒錄的句子才用手機的語音：' + r.tts.join('|'));
 assert.ok(r.tones >= 5, '提示音也走 <audio>'); assert.equal(r.osc, 0, '靜音時不用音訊環境的提示音');
 r = await run({ lose: '換邊。' }); assert.ok(!r.played.includes('換邊。') && r.tts.includes('換邊。') && r.played.includes('二'), '有一個檔案壞掉：那一句換手機的語音，其他照播');
 console.log('fix18 ok, errors:', errors.length ? errors : 'none'); process.exit(errors.length ? 1 : 0);

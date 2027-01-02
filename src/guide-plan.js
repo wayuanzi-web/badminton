@@ -36,7 +36,7 @@ function gpSay(t) {
 }
 const gpDot = t => (/[。！？]$/.test(t) ? t : t + '。');
 const gpLen = s => (s % 60 === 0 ? gpSay(s / 60 + ' 分鐘') : gpSay(s + ' 秒'));
-const gpAll = (n, u) => '共' + gpSay(n + ' ' + u) + '。';
+const gpAll = (n, u) => (n > 1 ? '總共' : '做') + gpSay(n + ' ' + u) + '。';
 const gpNth = (n, u) => '第' + gdNum(n) + u;
 
 /* 一堂課的全部步驟。o.only：只排這幾段；o.skip：這些 key 已經做完，不排；o.rnd：步法點位的亂數 */
@@ -55,15 +55,15 @@ function guideSteps(sess, lv, f, o) {
     /* 換段落時多說一句：先暖身、暖身完成、接著收操 */
     const warm = b => /暖身/.test(b.t), cool = b => /收操|伸展放鬆/.test(b.t);
     let pre = '';
-    if (!prev) pre = cont ? '接著做。' : warm(a.b) ? '先暖身。' : '';
-    else if (prev !== a.b) pre = warm(prev) ? '暖身完成。' : cool(a.b) ? '主課完成，接著收操。' : '';
-    const nm = gpSay(EX[a.i.x].n) + '。', s0 = st[0];
-    s0.say = pre + (prev ? '下一個，' : '') + nm + (s0.say || '');
+    if (!prev) pre = cont ? '接著做，' : warm(a.b) ? '先暖身，' : '';
+    else if (prev !== a.b) pre = warm(prev) ? '暖身完成，' : cool(a.b) ? '主課完成，接著收操，' : '';
+    const nm = gpSay(EX[a.i.x].n), s0 = st[0], t0 = s0.say || '';
+    s0.say = pre + (prev && !/收操/.test(pre) ? '下一個是' : '') + nm + (/^做/.test(t0) ? '，' : '。') + t0;      // 短句用逗號連起來，錄的時候一口氣講完，語調才不會斷
     if (s0.ready) s0.dur = Math.max(GP_MOVE, Math.ceil(s0.say.length * 0.27 + gdSents(s0.say).length * 0.2) + 2);
     prev = a.b; no++;
     st.forEach((s, k) => { s.key = a.key; s.b = a.b.t; s.no = no; s.of = todo.length; s.x = a.i.x; s.item = EX[a.i.x].n; if (a.i.note) s.note = a.i.note; s.last = k === st.length - 1; out.push(s); });
   });
-  if (out.length) out.push({ k: 'say', n: '完成', sub: '', say: '今天全部完成。' });
+  if (out.length) out.push({ k: 'say', n: '完成', sub: '', say: '今天的訓練全部完成，辛苦了，記得喝水。' });
   return out;
 }
 
@@ -71,7 +71,7 @@ function guideSteps(sess, lv, f, o) {
 function gpItem(sess, i, lv, f, bump, short, rnd) {
   const x = i.x, e = EX[x], rx = i.rx, st = [], cue = k => e.cues[k % e.cues.length], per = GP_SET.per[x] || GP_SEC[x] || 4;
   const T = (n, sub, dur, say, more) => st.push(Object.assign({ k: 'time', n, sub, dur, say, cue: cue(0) }, more));
-  const rest = (sec, sub, k, next) => T('休息', sub, sec, '休息' + gpLen(sec) + '。' + gpDot(gpSay(cue(k))), { rest: 1, over: 1, cue: cue(k), at: next && sec >= 20 ? { left: 10, say: next } : undefined });
+  const rest = (sec, sub, k, next) => T('休息', sub, sec, '好，休息' + gpLen(sec) + '。' + gpDot(gpSay(cue(k))), { rest: 1, over: 1, cue: cue(k), at: next && sec >= 20 ? { left: 10, say: next } : undefined });
   const move = say => T('準備', '接下來：' + e.n, GP_MOVE, say, { rest: 1, over: 1, ready: 1 });
   const wait = (n, sub, say, est, more) => st.push(Object.assign({ k: 'wait', n, sub, say: say + GP_PRESS, est: est || 0, cue: cue(0) }, more));
   const c0 = gpDot(gpSay(cue(0)));
@@ -80,19 +80,19 @@ function gpItem(sess, i, lv, f, bump, short, rnd) {
 
   if (rx.k === 'min') {
     const sec = scaleN(rx.v[lv], f) * 60, swap = /過半交換|交換角色/.test(i.note || '');
-    T(e.n, i.note || '', sec, '做' + gpLen(sec) + '。' + c0, { at: swap ? { left: sec / 2, say: '時間過半，交換角色。' } : sec >= 300 ? { left: 60, say: '剩一分鐘。' } : undefined });
+    T(e.n, i.note || '', sec, '做' + gpLen(sec) + '。' + c0, { at: swap ? { left: sec / 2, say: '時間過半，交換角色。' } : sec >= 300 ? { left: 60, say: '剩最後一分鐘。' } : undefined });
   } else if (rx.k === 'hold') {
     const n = setsFor(rx.s[lv], f, bump), sec = rx.sec[lv], two = GP_BOTH.indexOf(x) >= 0 || /左右/.test(i.note || '');
-    move(c0 + (two ? '每邊' : '每組') + gpLen(sec) + '。' + gpAll(n, '組'));
+    move(c0 + (two ? '每邊' : '每組') + gpLen(sec) + '，' + gpAll(n, '組'));
     for (let k = 1; k <= n; k++) {
       const s = '第 ' + k + ' 組，共 ' + n + ' 組';
-      T(e.n + (two ? '，第一邊' : ''), s, sec, gpNth(k, '組') + '。' + GP_GO, { cue: cue(k - 1) });
-      if (two) T(e.n + '，另一邊', s, sec, '換邊。' + GP_GO, { cue: cue(k - 1) });
+      T(e.n + (two ? '，第一邊' : ''), s, sec, gpNth(k, '組') + '，' + GP_GO, { cue: cue(k - 1) });
+      if (two) T(e.n + '，另一邊', s, sec, '換邊，' + GP_GO, { cue: cue(k - 1) });
       if (k < n) rest(30, '下一組：第 ' + (k + 1) + ' 組', k, '準備' + gpNth(k + 1, '組') + '。');
     }
   } else if (rx.k === 'int') {
     const n = Math.max(2, Math.round(rx.n[lv] * f)), g = rx.g[lv], w = rx.w[lv], r = rx.r[lv];
-    move(c0 + '動' + gpLen(w) + '，休息' + gpLen(r) + '。' + (g > 1 ? '每組' + gpSay(n + ' 回') + '。' + gpAll(g, '組') : gpAll(n, '回')));
+    move(c0 + '動' + gpLen(w) + '，休息' + gpLen(r) + '，' + (g > 1 ? '每組' + gpSay(n + ' 回') + '，' + gpAll(g, '組') : gpAll(n, '回')));
     for (let s = 1; s <= g; s++) {
       for (let k = 1; k <= n; k++) {
         T(e.n, '第 ' + k + ' 回，共 ' + n + ' 回' + (g > 1 ? '，第 ' + s + ' 組' : ''), w, k === 1 ? GP_GO : '', { cue: cue(k - 1) });
@@ -102,10 +102,10 @@ function gpItem(sess, i, lv, f, bump, short, rnd) {
     }
   } else if (rx.k === 'call') {
     const n = setsFor(rx.s[lv], f, bump), pts = rx.n[lv], gap = rx.gap[lv];
-    move(c0 + '每組' + gpSay(pts + ' 個點') + '。' + gpAll(n, '組'));
+    move(c0 + '每組' + gpSay(pts + ' 個點') + '，' + gpAll(n, '組'));
     for (let k = 1; k <= n; k++) {
       const w = []; let p = 0; for (let q = 0; q < pts; q++) { p = nextCall([1, 2, 3, 4, 5, 6], p, rnd); w.push(CALL_PTS[p]); }
-      st.push({ k: 'count', lead: 1, words: w, n: e.n, sub: '第 ' + k + ' 組，共 ' + n + ' 組', cue: cue(k - 1), reps: pts, per: gap, say: gpNth(k, '組') + '。' + GP_GO });
+      st.push({ k: 'count', lead: 1, words: w, n: e.n, sub: '第 ' + k + ' 組，共 ' + n + ' 組', cue: cue(k - 1), reps: pts, per: gap, say: gpNth(k, '組') + '，' + GP_GO });
       if (k < n) rest(60, '下一組：第 ' + (k + 1) + ' 組', k, '準備' + gpNth(k + 1, '組') + '。');
     }
   } else if (rx.k === 'sets') {
@@ -140,15 +140,15 @@ function gpSets(i, n, r, h) {
   if (!count) {
     /* 發球、多球、折返跑：語音沒辦法替你數，做完自己按 */
     for (let k = 1; k <= n; k++) {
-      wait(e.n + '，' + r, setsub(k), k === 1 ? c0 + amt + '。' + gpAll(n, '組') : gpNth(k, '組') + '。', cnt * vars.length * (GP_SEC[x] || 5) * (/每條路線/.test(r) ? 3 : 1), { cue: cue(k - 1) });
+      wait(e.n + '，' + r, setsub(k), k === 1 ? c0 + amt + '，' + gpAll(n, '組') : gpNth(k, '組') + '，', cnt * vars.length * (GP_SEC[x] || 5) * (/每條路線/.test(r) ? 3 : 1), { cue: cue(k - 1) });
       if (k < n) rest(gap, '下一組：第 ' + (k + 1) + ' 組', k, '準備' + gpNth(k + 1, '組') + '。');
     }
     return;
   }
-  move(c0 + amt + '。' + gpAll(n, '組') + (beep ? '跟著嗶聲。' : ''));
+  move(c0 + amt + '，' + gpAll(n, '組') + (beep ? '跟著嗶聲做。' : ''));
   for (let k = 1; k <= n; k++) {
     vars.forEach((v, vi) => {
-      const say = (vi === 0 ? gpNth(k, '組') + '。' + (v && !two ? gpSay(v) + '。' : '') : two ? '換邊。' : gpSay(v) + '。');
+      const say = (vi === 0 ? gpNth(k, '組') + '，' + (v && !two ? gpSay(v) + '，' : '') : two ? '換邊，' : gpSay(v) + '，');
       const s = { n: e.n + (v ? '，' + v : ''), sub: setsub(k) + (load ? '，加重量' : '') + (pre ? '，' + pre : ''), cue: cue(k - 1) };
       if (GP_SET.tap && !beep) st.push(Object.assign(s, { k: 'wait', n: s.n + '，' + reps + ' ' + u, say: say + GP_PRESS, est: reps * per }));
       else st.push(Object.assign(s, { k: 'count', reps, per, say: say + GP_GO }, beep ? { beep: 1 } : {}));
@@ -163,7 +163,7 @@ function gpParts(x, short, st) {
   for (let r = 1; r <= rounds; r++) {
     ps.forEach((p, k) => {
       const sub = e.n + ' ' + (k + 1) + ' / ' + ps.length + (rounds > 1 ? '，第 ' + r + ' 輪' : ''), g = p.id;
-      const say = (k || r > 1 ? '' : gpDot(gpSay(e.cues[0]))) + gpDot(gpSay(p.n)) + (r > 1 ? '' : gpDot(gpSay(p.d)));
+      const say = (k || r > 1 ? '' : gpDot(gpSay(e.cues[0]))) + (r > 1 ? gpDot(gpSay(p.n)) : gpSay(p.n) + '，' + gpDot(gpSay(p.d)));
       if (x === 'wu_shadow' || g === 'mv_catcow') {
         const reps = x === 'wu_shadow' ? d : 10, per = GP_SET.per[g] || GP_SEC[x === 'wu_shadow' ? x : g];
         st.push({ k: 'count', g, pk: x === 'wu_shadow' ? '' : g, n: p.n, sub, cue: p.d, reps, per, say: say + GP_GO }); return;

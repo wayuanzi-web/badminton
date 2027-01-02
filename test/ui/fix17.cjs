@@ -41,8 +41,8 @@ const trial = async o => {
   await until(() => txt(w, '#gdN') === '深蹲', 15000, '深蹲'); click(w, '[data-act="gdNext"]'); await wait(100); click(w, '[data-act="gdNext"]');
   await until(() => +txt(w, '#gdT') >= 3 && txt(w, '#gdN') === '深蹲', 15000, '第二組數到 3'); clearInterval(tick); const r = { said: said.slice(), beeps: beeps.length }; click(w, 'dialog:last-of-type [data-act="close"]'); return r;
 };
-let r = await trial({ drop: 1 }); assert.ok(r.said.some(t => /休息三十秒/.test(t)) && r.said.includes('深蹲，第二組。準備，開始。') && r.said.includes('二'), '按「做完了」之後那句也要說得出來：' + r.said.join('|'));
-r = await trial({ voice: 1 }); assert.ok(r.said.includes('試聽帶練，大約三分鐘。先暖身。') && r.said.includes('二'), '指定的聲音說不出來就換手機預設的：' + r.said.join('|'));
+let r = await trial({ drop: 1 }); assert.ok(r.said.some(t => /休息三十秒/.test(t)) && r.said.includes('第二組，準備，開始。') && r.said.includes('二'), '按「做完了」之後那句也要說得出來：' + r.said.join('|'));
+r = await trial({ voice: 1 }); assert.ok(r.said.includes('試聽帶練，大約三分鐘，先暖身。') && r.said.includes('二'), '指定的聲音說不出來就換手機預設的：' + r.said.join('|'));
 r = await trial({ dead: 1 }); assert.equal(r.said.length, 0); assert.ok(r.beeps >= 5, '完全說不出來：改用提示音，流程照走');
 /* 聲音檢查：網址直接打開；沒聽到就再關靜音播一次；結果分兩輪 */
 const said = [], beeps = []; const dom = phone({}, said, beeps);

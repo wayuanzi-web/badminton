@@ -36,8 +36,11 @@ from pypinyin import lazy_pinyin
 import single_inference as bv
 
 SR = 22050
-REF = 'data/example.wav'      # BreezyVoice 官方 repo 附的示範人聲（Apache-2.0）
-REF_TEXT = '在密碼學中，加密是將明文資訊改變為難以讀取的密文內容，使之不可讀的方法。只有擁有解密方法的對象，經由解密過程，才能將密文還原為正常可讀的內容。'
+REF = os.environ['REF_WAV']   # 使用者選的「聲音 2」，由 ref.py 從 Common Voice 台灣（CC0）重新組出來
+REF_TEXT = json.load(open(REF[:-4] + '.json', encoding='utf-8'))['text']
+# 台灣的讀音跟大陸不同的字，直接標注音
+TWR = {'息': 'ㄒㄧ2', '擊': 'ㄐㄧ2', '質': 'ㄓ2', '微': 'ㄨㄟ2', '夾': 'ㄐㄧㄚ2', '股': 'ㄍㄨ3', '期': 'ㄑㄧ2', '突': 'ㄊㄨ2'}
+def mark(t): return ''.join(c + ('[:%s]' % TWR[c] if c in TWR else '') for c in t)
 CN = '零一二三四五六七八九'
 
 def num(m):
@@ -61,22 +64,29 @@ print('載入 %.0f 秒' % (time.time() - t0), flush=True)
 def say(text, seed):
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     with torch.inference_mode():
-        w = tts.inference_zero_shot_no_normalize(bv.get_bopomofo_rare(text, g2p), ref_text, ref16)['tts_speech']
+        w = tts.inference_zero_shot_no_normalize(bv.get_bopomofo_rare(mark(text), g2p), ref_text, ref16)['tts_speech']
     return w.squeeze(0).numpy().astype(np.float32)
 def hear(w):
     a = librosa.resample(np.pad(w, SR // 2), orig_sr=SR, target_sr=16000)
     return asr.transcribe(a, language='zh', fp16=False, initial_prompt='以下是健身教練的口令。')['text'].strip()
 def level(w):
     loud = np.sqrt(np.mean(np.concatenate([w[a:b] for a, b in librosa.effects.split(w, top_db=30)]) ** 2))
-    g = min(10 ** (-17 / 20) / max(loud, 1e-5), 0.89 / max(np.abs(w).max(), 1e-5))
-    return w * g
-def save(w, name, trim=True):
+    return w * (10 ** (-17 / 20) / max(loud, 1e-5))      # 太尖的地方由 save() 的限幅器壓下來，每一句聽起來才會一樣大聲
+def lively(w):
+    """語調起伏：音高離中位數多少個半音（標準差）。太平就像機器"""
+    a = librosa.resample(w, orig_sr=SR, target_sr=16000); f, v, _ = librosa.pyin(a, fmin=90, fmax=480, sr=16000, frame_length=1024, hop_length=320); f = f[v & ~np.isnan(f)]
+    if len(f) < 12: return 0.0, 0
+    d = 12 * np.log2(f / np.median(f)); return round(float(np.std(d[np.abs(d) < 11])), 2), round(float(np.median(f)))
+def pace(w, n):
+    """一秒幾個字（停頓不算）"""
+    return n / max(0.1, sum(b - a for a, b in librosa.effects.split(w, top_db=32)) / SR)
+def save(w, name, trim=True, slow=1.0):
     w, _ = librosa.effects.trim(w, top_db=45 if trim else 60)
     n = int(SR * 0.01); w[:n] *= np.linspace(0, 1, n); w[-n:] *= np.linspace(1, 0, n)
-    w = np.concatenate([np.zeros(int(SR * 0.03), np.float32), w, np.zeros(int(SR * 0.08), np.float32)])
-    wav = os.path.join(out, name + '.wav'); soundfile.write(wav, w, SR)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '40k', '-map_metadata', '-1', os.path.join(out, name + '.mp3')], check=True)
-    os.remove(wav); return round(len(w) / SR, 2)
+    w = np.concatenate([np.zeros(int(SR * 0.03), np.float32), w, np.zeros(int(SR * (0.16 if trim else 0.08)), np.float32)])
+    wav = os.path.join(out, name + '.wav'); soundfile.write(wav, w, SR, subtype='FLOAT')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', ('atempo=%.3f,' % slow if slow < 0.99 else '') + 'alimiter=limit=0.87:attack=3:release=60:level=false', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '40k', '-map_metadata', '-1', os.path.join(out, name + '.mp3')], check=True)
+    os.remove(wav); return round(len(w) / SR / slow, 2)
 def cut(w, n):
     """把連著唸的數字切成 n 段：試幾種靜音門檻，剛好切出 n 段才算"""
     for db in (30, 34, 27, 38, 24, 42):
@@ -96,22 +106,25 @@ def cut(w, n):
 report = []
 for u in units:
     again = u['text'] in old
-    best, t1, tries = None, time.time(), 10 if again else 6 if 'nums' in u else 4 if len(u['text']) < 8 else 3
+    n, group = max(1, len(sound(u['text']))), 'nums' in u
+    best, t1, tries = None, time.time(), 10 if again else 6 if group or n < 7 else 5
     for k in range(tries):
         w = say(u['text'], (4001 if again else 1986) + k * 7)
-        parts = cut(level(w), len(u['ids'])) if 'nums' in u else [level(w)]
+        parts = cut(level(w), len(u['ids'])) if group else [level(w)]
         # 數字：切開、調好音量之後再接起來聽寫，才是使用者真的會聽到的
         gap = np.zeros(int(SR * 0.45), np.float32)
-        h = hear(np.concatenate([x for p in parts for x in (p, gap)]) if 'nums' in u and parts else w); s = alike(u['text'], h) - (0 if parts else 1)
-        rate = len(w) / SR / max(1, len(sound(u['text'])))
-        if rate > 0.75 and 'nums' not in u: s -= 0.2      # 拖太長，多半是多唸了東西
-        print('%s｜%d｜%.2f｜%.1f 秒｜%s' % (u['text'], k, s, len(w) / SR, h), flush=True)
-        if best is None or s > best[0]: best = (s, parts, h, k)
-        if s >= 0.99: break
-    s, parts, h, k = best
-    row = {'text': u['text'], 'heard': h, 'score': s, 'take': k, 'took': round(time.time() - t1), 'files': {}}
+        h = hear(np.concatenate([x for p in parts for x in (p, gap)]) if group and parts else w); a = alike(u['text'], h) - (0 if parts else 1)
+        li, hz = lively(w); sp = pace(w, n); sec = len(w) / SR
+        # 唸對最重要；其次語調不能平、不能拖太長（多半多唸了東西）、音高不能跑掉（換了一個人似的）
+        s = min(a, .99) - (.2 if sec / n > .75 and not group and n > 3 else 0) - (.1 if hz and not 195 < hz < 320 else 0) - max(0, sp - 6) * .05 + min(li, 3.5) * .02
+        print('%s｜%d｜%.2f｜像 %.2f｜起伏 %.1f｜音高 %d｜一秒 %.1f 字｜%.1f 秒｜%s' % (u['text'], k, s, a, li, hz, sp, sec, h), flush=True)
+        if best is None or s > best[0]: best = (s, parts, h, k, a, li, hz, sp)
+        if best[4] >= .98 and best[0] >= 1.03 and (k >= 1 or n > 12 or li >= 3): break      # 唸對而且語調夠活才停
+    s, parts, h, k, a, li, hz, sp = best
+    slow = 1.0 if group else max(.88, min(1.0, 5.2 / sp))      # 講太快的放慢一點，音高不變
+    row = {'text': u['text'], 'heard': h, 'score': round(a, 3), 'lively': li, 'pitch': hz, 'pace': round(sp * slow, 1), 'take': k, 'took': round(time.time() - t1), 'files': {}}
     if parts:
-        for i, p in zip(u['ids'], parts): row['files'][i] = save(p, i, 'nums' not in u)
+        for i, p in zip(u['ids'], parts): row['files'][i] = save(p, i, not group, slow)
     report.append(row)
     json.dump(report, open(os.path.join(out, 'report-%d.json' % shard), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('共 %.0f 秒' % (time.time() - t0))
