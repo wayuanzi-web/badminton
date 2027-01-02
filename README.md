@@ -128,6 +128,6 @@ NODE_PATH=... node test/pwa.cjs [網址]        # 可安裝性、離線、訊號
 
 - 3D 人體、肌肉圖與動作示範：BodyParts3D, © The Database Center for Life Science（DBCLS），[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本專案加上骨架、姿勢、上色並算繪成圖片與影片，是改作的版本。
 - 數字字型：Barlow Condensed，SIL Open Font License 1.1（`build/fonts/OFL.txt`）。
-- 帶練語音（`voice/`）：電腦合成的聲音，用 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice)（MediaTek Research，Apache License 2.0，部分源自 CosyVoice）和它附的示範人聲產生，不是真人錄音。
+- 帶練語音（`voice/`）：電腦合成的聲音，用 [BreezyVoice](https://github.com/mtkresearch/BreezyVoice)（MediaTek Research，Apache License 2.0，部分源自 CosyVoice）產生，不是真人錄音。聲音的範本是 [Common Voice](https://commonvoice.mozilla.org/zh-TW) 台灣志工捐出的錄音（CC0），由 `build/voice/ref.py` 從公開資料集組出來，不放在 repo 裡。
 - YouTube 示範影片只放連結，影片屬於各頻道作者。
 - App 內的「設定 → 授權與來源」列出同樣的內容。
