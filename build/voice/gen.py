@@ -77,6 +77,18 @@ def hear(w):
 def level(w):
     loud = np.sqrt(np.mean(np.concatenate([w[a:b] for a, b in librosa.effects.split(w, top_db=30)]) ** 2))
     return w * (10 ** (-17 / 20) / max(loud, 1e-5))      # 太尖的地方由 save() 的限幅器壓下來，每一句聽起來才會一樣大聲
+def tighten(w, sr, top=0.55, keep=0.38):
+    """句子中間停太久，聽起來像斷掉：超過 top 秒的停頓縮成 keep 秒，前後的空白也剪掉"""
+    h = sr // 100; e = np.array([np.sqrt(np.mean(w[i:i + h] ** 2)) for i in range(0, len(w) - h, h)]); q = e < 10 ** (-38 / 20); o, a, i = [], 0, 0
+    while i < len(q):
+        j = i
+        while j < len(q) and q[j]: j += 1
+        if j - i > top * 50 and i <= 12: a = max(0, j - 12) * h                       # 開口之前的空白（常有一點換氣聲）
+        elif j - i > top * 50 and j >= len(q) - 12: w = w[:(i + 18) * h]; break       # 講完之後的空白
+        elif j - i > top * 100:
+            m = int(keep * 50); o.append(w[a:(i + m) * h]); a = (j - m) * h
+        i = max(j, i + 1)
+    return np.concatenate(o + [w[a:]])
 def lively(w):
     """語調起伏：音高離中位數多少個半音（標準差）。太平就像機器"""
     a = librosa.resample(w, orig_sr=SR, target_sr=16000); f, v, _ = librosa.pyin(a, fmin=90, fmax=480, sr=16000, frame_length=1024, hop_length=320); f = f[v & ~np.isnan(f)]
@@ -87,6 +99,7 @@ def pace(w, n):
     return n / max(0.1, sum(b - a for a, b in librosa.effects.split(w, top_db=32)) / SR)
 def save(w, name, trim=True, slow=1.0):
     w, _ = librosa.effects.trim(w, top_db=45 if trim else 60)
+    if trim: w = tighten(w, SR)
     n = int(SR * 0.01); w[:n] *= np.linspace(0, 1, n); w[-n:] *= np.linspace(1, 0, n)
     w = np.concatenate([np.zeros(int(SR * 0.03), np.float32), w, np.zeros(int(SR * (0.16 if trim else 0.08)), np.float32)])
     wav = os.path.join(out, name + '.wav'); soundfile.write(wav, w, SR, subtype='FLOAT')
