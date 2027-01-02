@@ -294,7 +294,7 @@ function creditsHTML() {
   return '<details class="field credits"><summary class="lbl">授權與來源</summary><ul class="small">' +
     '<li>3D 人體、肌肉圖與動作示範：BodyParts3D, © The Database Center for Life Science（DBCLS），' + a(CC_BY, 'CC BY 4.0') + ' 授權（' + a('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', '原始授權說明') + '）。本 App 加上骨架、姿勢、上色並算繪成圖片與影片，是改作的版本，與 DBCLS 無關。</li>' +
     '<li>數字字型：Barlow Condensed，SIL Open Font License 1.1。</li>' +
-    '<li>帶練語音：電腦合成的聲音，用 ' + a('https://github.com/mtkresearch/BreezyVoice', 'BreezyVoice') + '（聯發科技 MediaTek Research，Apache License 2.0）和它附的示範人聲產生，不是真人教練的錄音。</li>' +
+    '<li>帶練語音：電腦合成的聲音，用 ' + a('https://github.com/mtkresearch/BreezyVoice', 'BreezyVoice') + '（聯發科技 MediaTek Research，Apache License 2.0）產生，不是真人教練的錄音。聲音的範本是 ' + a('https://commonvoice.mozilla.org/zh-TW', 'Common Voice') + ' 台灣志工捐出的公開錄音（CC0）。</li>' +
     '<li>動作說明裡的「示範影片」連到 YouTube，影片屬於各頻道作者，本 App 沒有收錄或轉載。</li>' +
     '<li>訓練與安全建議的研究出處，列在「知識」的「安全訓練的依據」。</li>' +
     '<li>健康自評的題目由本 App 撰寫，不是醫療診斷，也不是任何正式量表。</li>' +
