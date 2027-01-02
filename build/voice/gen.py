@@ -93,14 +93,19 @@ def save(w, name, trim=True, slow=1.0):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-af', ('atempo=%.3f,' % slow if slow < 0.99 else '') + 'alimiter=limit=0.87:attack=3:release=60:level=false', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '40k', '-map_metadata', '-1', os.path.join(out, name + '.mp3')], check=True)
     os.remove(wav); return round(len(w) / SR / slow, 2)
 def cut(w, n):
-    """把連著唸的數字切成 n 段：試幾種靜音門檻，剛好切出 n 段才算"""
+    """把連著唸的字切成 n 段。一個詞裡面也會有很短的空隙（「十三」的 s），所以看哪 n - 1 個空隙最長，而且要明顯比其他的長"""
     for db in (30, 34, 27, 38, 24, 42):
-        seg = []
-        for a, b in librosa.effects.split(w, top_db=db, frame_length=1024, hop_length=128):
-            if seg and a - seg[-1][1] < SR * 0.07: seg[-1][1] = b
-            else: seg.append([a, b])
-        seg = [s for s in seg if s[1] - s[0] > SR * 0.08]
-        if len(seg) != n: continue
+        raw = [list(x) for x in librosa.effects.split(w, top_db=db, frame_length=1024, hop_length=128)]
+        if len(raw) < n: continue
+        gap = [raw[k + 1][0] - raw[k][1] for k in range(len(raw) - 1)]
+        big = sorted(range(len(gap)), key=lambda k: -gap[k])[:n - 1]; rest = [gap[k] for k in range(len(gap)) if k not in big]
+        if big and (min(gap[k] for k in big) < SR * 0.05 or (rest and min(gap[k] for k in big) < max(rest) * 1.25)): continue
+        seg, a = [], raw[0][0]
+        for k in range(len(raw)):
+            if k == len(raw) - 1 or k in big:
+                seg.append([a, raw[k][1]]); a = raw[k + 1][0] if k < len(raw) - 1 else 0
+        size = [b - a for a, b in seg]
+        if min(size) < SR * 0.08 or max(size) > 3.2 * float(np.median(size)): continue
         # 「三」「四」開頭的氣音很輕，會被當成靜音切掉，所以往前多留一點，但不碰到前一個字；每個數字再各自調到一樣大聲
         o, end = [], 0
         for a, b in seg:
