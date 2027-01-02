@@ -61,9 +61,15 @@ click(w, 'dialog [data-act="gdOpt"][data-k="tap"][data-v="1"]'); click(w, 'dialo
 assert.equal(txt(w, '#gdNextBtn'), '做完了，下一個'); click(w, 'dialog:last-of-type [data-act="close"]'); assert.ok(/每個部位 30 秒/.test(view(w)), '完整版的份量文字');
 /* 練前檢查建議休息：不開 */
 w = boot(DS, on({ chk: { [DS]: { ill: true, pain: 0, sleep: 0, tired: 0, res: 'rest' } } }), fast); assert.ok(!q(w, '[data-act="gdOpen"]'));
-/* 菜單預覽可以直接開始；場上的課還沒有 */
+/* 菜單預覽可以直接開始 */
 w = boot(DS, on(), fast); click(w, '[data-tab="menu"]'); click(w, '[data-act="preview"][data-sid="m_recover"]'); click(w, '[data-act="gdDo"]'); assert.ok(q(w, '[data-act="gdRun"]')); assert.equal(st(w).over[DS], 'm_recover'); click(w, 'dialog:last-of-type [data-act="close"]');
-click(w, '[data-tab="menu"]'); click(w, '[data-act="preview"][data-sid="m_warm"]'); assert.ok(!q(w, '[data-act="gdDo"]'));
+click(w, '[data-tab="menu"]'); click(w, '[data-act="preview"][data-sid="m_warm"]'); assert.ok(q(w, '[data-act="gdDo"]')); click(w, 'dialog:last-of-type [data-act="close"]');
+/* 場上的課：自己按才開始，暖身一定是完整版；走到比賽可以開計分板，關掉還在原來那一步 */
+w = boot(DS, on({ over: { [DS]: 'p1cA' } }), fast); assert.ok(/要語音帶你做/.test(view(w))); assert.ok(!q(w, 'dialog[open]')); click(w, '[data-act="gdOpen"]');
+assert.ok(/練習約 \d+ 分鐘，加上比賽/.test(txt(w, 'dialog .gd')), txt(w, 'dialog .gd')); assert.ok(!q(w, 'dialog [data-k="full"]')); click(w, '[data-act="gdRun"]');
+for (let k = 0; k < 30 && txt(w, '#gdN') !== '比賽'; k++) { click(w, '[data-act="gdSkip"]'); await wait(5); }
+assert.equal(txt(w, '#gdN'), '比賽'); click(w, '#gdMoreRow [data-act="score"]'); assert.ok(/計分制/.test(txt(w, 'dialog:last-of-type'))); click(w, 'dialog:last-of-type [data-act="close"]');
+assert.equal(txt(w, '#gdN'), '比賽'); click(w, '[data-act="gdNext"]'); await until(() => txt(w, '#gdN') !== '比賽', 5000, '打完到下一項'); click(w, 'dialog:last-of-type [data-act="close"]');
 /* 增肌課的暖身：帶完接到第一個動作，暖身打勾 */
 w = boot(DS, on({ over: { [DS]: 'm_hyper' } }), fast); click(w, '[data-act="woStart"]'); click(w, '[data-act="gdWarm"]'); assert.ok(!/增肌\s/.test(txt(w, 'dialog:last-of-type .wo-list'))); click(w, '[data-act="gdRun"]'); t = drive(w);
 await until(() => q(w, '[data-act="woSet"]') && !q(w, '#gdStage'), 30000, '暖身帶完'); clearInterval(t); assert.deepEqual(Object.keys(day(w).m_hyper.ck).sort(), ['0-0', '0-1', '0-2', '0-3']);

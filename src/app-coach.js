@@ -6,12 +6,15 @@ const gdBusy = () => !!(GD && GD.run && !GD.run.done);
 /* 使用者的帶練設定放進排步驟的程式裡。每次畫面重畫前都同步一次 */
 function gdSync() { const g = S.set.gd || cleanGd(null); GP_SET.short = !g.full; GP_SET.tap = !!g.tap; GP_SET.per = g.per; }
 
-/* 今日頁的卡片（在家的課才有；場上的課之後再接） */
+/* 今日頁的卡片。場上的課要配合球友，寫清楚是自己按才開始 */
 function gdCardHTML(ti) {
   const res = ti.chk ? ti.chk.res : null; if (res === 'recover' || res === 'rest') return '';
-  const pg = progOf(ti.sess, S.set.level, dayRec(ti.ds, ti.sid));
+  const pg = progOf(ti.sess, S.set.level, dayRec(ti.ds, ti.sid)), court = ti.sess.kind === 'court';
+  const go = pg.done && pg.done < pg.total ? '接著做' : '開始帶練';
+  /* 場上的課：一行就好，課表要儘快看得到 */
+  if (court) return '<p class="small muted">要語音帶你做？<button class="link" type="button" data-act="gdOpen">' + go + '</button>，對練和比賽打完自己按下一個。</p>';
   return '<div class="note-box hy"><div><b>語音帶練</b><span>從暖身帶到收操：說下一個動作、數次數、算休息。做完的項目自動打勾。</span>' +
-    '<div class="btn-row"><button class="btn sm" type="button" data-act="gdOpen">' + (pg.done && pg.done < pg.total ? '接著做' : '開始帶練') + '</button></div></div></div>';
+    '<div class="btn-row"><button class="btn sm" type="button" data-act="gdOpen">' + go + '</button></div></div></div>';
 }
 function gdSetHTML() {
   const g = S.set.gd, n = Object.keys(g.per).length;
@@ -33,7 +36,7 @@ function openCoach(sid, ds, f, o) {
   st.leave = s => { if (s.last && s.key) gdTick(st, s); };
   st.end = () => gdFinish(st);
   st.ui = r => gdCoachUI(st, r);
-  st.row = s => (s.key ? '<button class="btn sm quiet" type="button" data-act="gdSkip">跳過這一項</button><button class="btn sm quiet" type="button" data-act="gdPain">會痛</button>' : '');
+  st.row = s => (s.key ? (/^gm_(match|cond)$|^tc_(half|drive_game)$/.test(s.x) && s.k === 'wait' ? '<button class="btn sm ghost" type="button" data-act="score">開計分板</button>' : '') + '<button class="btn sm quiet" type="button" data-act="gdSkip">跳過這一項</button><button class="btn sm quiet" type="button" data-act="gdPain">會痛</button>' : '');
   st.speed = r => { const s = r.steps[r.i], x = s.pk || (s.g ? '' : s.x); if (x) { S.set.gd.per[x] = r.per; save(); } };
   st.warn = s => (s.ready && lastPain(S.day, s.x, ds) ? '上次這個動作會痛，今天放輕，不行就跳過。' : '');
   st.d = openSheet({
@@ -60,15 +63,15 @@ function gdIntro(st) {
   gdSync();
   const p = gdPlan(st), steps = p.steps, part = {}; let at = '';
   clipLoad(stepSays(steps));
-  steps.forEach(s => { if (!s.key) return; if (!part[s.b]) part[s.b] = { sec: 0, items: [] }; const q = part[s.b]; q.sec += gdTotal([s]); if (q.items.indexOf(s.item) < 0) q.items.push(s.item); });
+  steps.forEach(s => { if (!s.key) return; if (!part[s.b]) part[s.b] = { sec: 0, items: [] }; const q = part[s.b]; q.sec += gdTotal([s]); if (s.open) q.open = 1; if (q.items.indexOf(s.item) < 0) q.items.push(s.item); });
   if (p.n && steps.length) at = steps[0].item;
   const pains = Array.from(new Set(steps.filter(s => s.x && lastPain(S.day, s.x, st.ds)).map(s => s.item)));
   const hasPart = steps.some(s => s.g), hasCount = steps.some(s => s.k === 'count' && !s.beep && !s.words && !s.g) || S.set.gd.tap;
   setSheetBody(st.d, '<div class="stack gd">' +
     (at ? '<div class="note-box"><div><b>' + (p.redo ? '補做跳過的項目' : '從「' + esc(at) + '」接著做') + '</b><span>前面做完的已經打勾。</span><div class="btn-row"><button class="btn sm ghost" type="button" data-act="gdFresh">從頭開始</button></div></div></div>' : '') +
     (pains.length ? '<div class="note-box warn"><div><b>上次會痛：' + esc(pains.join('、')) + '</b><span>今天放輕、次數減半，還是會痛就按「會痛」跳過。</span></div></div>' : '') +
-    '<h3 class="h-sub">大約 ' + Math.max(1, Math.round(gdTotal(steps) / 60)) + ' 分鐘</h3><ul class="wo-list">' + Object.keys(part).map(k => '<li><b>' + esc(k) + '　' + Math.max(1, Math.round(part[k].sec / 60)) + ' 分</b><span>' + esc(part[k].items.join('、')) + '</span></li>').join('') + '</ul>' +
-    (hasCount || hasPart ? '<div class="field">' + (hasCount ? gdOptHTML(hasPart) : gdOptHTML(true)) + '</div>' : '') +
+    '<h3 class="h-sub">' + (steps.some(s => s.open) ? '練習約 ' : '大約 ') + Math.max(1, Math.round(gdTotal(steps) / 60)) + ' 分鐘' + (steps.some(s => s.open) ? '，加上比賽' : '') + '</h3><ul class="wo-list">' + Object.keys(part).map(k => '<li><b>' + esc(k) + '　' + (part[k].open && part[k].sec < 60 ? '打完為止' : Math.max(1, Math.round(part[k].sec / 60)) + ' 分' + (part[k].open ? '，加上比賽' : '')) + '</b><span>' + esc(part[k].items.join('、')) + '</span></li>').join('') + '</ul>' +
+    (hasCount || hasPart ? '<div class="field">' + (hasCount ? gdOptHTML(hasPart && st.sess.kind !== 'court') : st.sess.kind === 'court' ? gdOptHTML(false) : gdOptHTML(true)) + '</div>' : '') +
     (isIOS() || navigator.audioSession ? '<label class="toggle" for="gd-loud"><span>手機開靜音時也要響（正在放的音樂可能會停）</span><input type="checkbox" id="gd-loud" data-chg="loud"' + (S.set.loud ? ' checked' : '') + '></label>' : '') +
     '<button class="btn block" type="button" data-act="gdRun">開始</button>' +
     '<p class="small muted">把手機放在看得到的地方。語音照固定的節奏數，不會知道你做了幾下，跟不上就按暫停或「數慢一點」。切到別的 App 或鎖上螢幕會自動暫停。</p></div>');

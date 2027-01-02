@@ -659,7 +659,7 @@ t('語音帶練：38 份課表、三種程度、四種負荷都排得出來，�
         if (s.g) assert.ok(A.MO3D[s.g], s.g);
         assert.ok(!/[0-9×–（）]/.test((s.say || '') + (s.at ? s.at.say : '')), tag + ' 有唸不出來的符號：' + s.say);
       });
-      if (sess.kind === 'off') A.guideTexts(steps).forEach(t => assert.ok(rec.has(t), tag + ' 沒有排進錄音：' + t));
+      if (sess.kind !== 'lift') A.guideTexts(steps).forEach(t => assert.ok(rec.has(t), tag + ' 沒有排進錄音：' + t));
       if (sess.kind !== 'off' || f === 1.1 || (tap && lv)) continue;
       /* 加速的時鐘：話照字數說，自己按的項目在預估時間按下一個 */
       let now = 0, cb = null; const done = [];
