@@ -8,8 +8,8 @@ os.makedirs(out, exist_ok=True)
 
 units = [{'text': x['text'], 'ids': [x['id']]} for x in todo['lines']]
 nums = sorted(todo['nums'], key=lambda x: x['n'])
-for i in range(0, len(nums), 10):
-    g = nums[i:i + 10]; units.append({'text': '，'.join(x['text'] for x in g) + '。', 'ids': [x['id'] for x in g], 'nums': [x['text'] for x in g]})
+for g in ([nums[i:i + 5] for i in range(0, len(nums), 5)] if nums and nums[0]['n'] > 10 else [nums[i:i + 10] for i in range(0, len(nums), 10)]):
+    units.append({'text': '，'.join(x['text'] for x in g) + '。', 'ids': [x['id'] for x in g], 'nums': [x['text'] for x in g]})
 if todo.get('pts'): units.append({'text': '，'.join(x['text'] for x in todo['pts']) + '。', 'ids': [x['id'] for x in todo['pts']], 'nums': [x['text'] for x in todo['pts']]})
 # 每一份各自排一次順序，所以順序一定要固定
 # 重錄的句子（聽寫報告裡已經有）：換一批亂數、多試幾次，也跟上次的比，沒有更像就說出來
