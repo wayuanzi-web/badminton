@@ -7511,7 +7511,7 @@ function gdSync() { const g = S.set.gd || cleanGd(null); GP_SET.short = !g.full;
 function gdCardHTML(ti) {
   const res = ti.chk ? ti.chk.res : null; if (res === 'recover' || res === 'rest') return '';
   const pg = progOf(ti.sess, S.set.level, dayRec(ti.ds, ti.sid)), court = ti.sess.kind === 'court';
-  return '<div class="note-box hy"><div><b>語音帶練</b><span>' + (court ? '要用再按。一個人暖身、練步法時帶你做；對練和比賽只報項目和重點，打完自己按下一個。' : '從暖身帶到收操：說下一個動作、數次數、算休息。做完的項目自動打勾。') + '</span>' +
+  return '<div class="note-box' + (court ? '' : ' hy') + '"><div><b>語音帶練</b><span>' + (court ? '要用再按。一個人暖身、練步法時帶你做；對練和比賽只報項目和重點，打完自己按下一個。' : '從暖身帶到收操：說下一個動作、數次數、算休息。做完的項目自動打勾。') + '</span>' +
     '<div class="btn-row"><button class="btn sm" type="button" data-act="gdOpen">' + (pg.done && pg.done < pg.total ? '接著做' : '開始帶練') + '</button></div></div></div>';
 }
 function gdSetHTML() {
