@@ -109,7 +109,7 @@ function openPreview(sid, w, date) {
     '<span class="pill">' + LEVELS[lv].n + '</span></div>' + rowsHTML(sess, lv, f, { live: false, hy });
   const foot = isToday
     ? '<button class="btn" type="button" data-act="goToday">到「今日」開始練</button>'
-    : '<button class="btn' + (sess.kind === 'off' ? ' ghost' : '') + '" type="button" data-act="do" data-sid="' + sid + '">今天做這份</button>' + (sess.kind === 'off' ? '<button class="btn" type="button" data-act="gdDo" data-sid="' + sid + '">語音帶我做</button>' : '');
+    : '<button class="btn' + (sess.kind === 'off' ? ' ghost' : '') + '" type="button" data-act="do" data-sid="' + sid + '">今天做這份</button>' + (sess.kind === 'off' || sess.kind === 'court' ? '<button class="btn' + (sess.kind === 'off' ? '' : ' ghost') + '" type="button" data-act="gdDo" data-sid="' + sid + '">語音帶我做</button>' : '');
   openSheet({ title: sess.n, body, foot });
 }
 

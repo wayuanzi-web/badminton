@@ -30,8 +30,10 @@ function rxText(sess, i, lv, f, bump) { return gpIsPart(i) && gpShort(sess) && G
 
 /* 要說出口的文字：數字換成中文，符號換成唸得出來的說法 */
 function gpSay(t) {
-  return String(t).replace(/（[^）]*）/g, '').replace(/(\d+)\s*(?:–|-)\s*(\d+)/g, '$1到$2').replace(/\s*×\s*/g, '，做')
-    .replace(/(^|[^\d])2(?=\s*(下|組|輪|趟|回|分鐘|局|次|顆))/g, '$1兩').replace(/\d+/g, n => gdNum(+n)).replace(/Y-T-W/g, 'Y T W')
+  return String(t).replace(/（[^）]*）/g, '').replace(/三局兩勝 /g, '三局兩勝，打 ').replace(/剩餘時間(打比賽)?/, '剩下的時間打比賽').replace(/^(\d+(?:–\d+)? [局場])/, '打 $1')
+    .replace(/(\d+):(\d+)/g, '$1比$2').replace(/(\d+)\s*(?:–|-)\s*(\d+)/g, '$1到$2').replace(/(\d)\.(\d)/g, '$1點$2').replace(/\s*×\s*(?=\d+ 局)/g, '，打').replace(/\s*×\s*/g, '，做')
+    .replace(/(^|[^\d點])2(?=到)/g, '$1兩')
+    .replace(/(^|[^\d])2(?=\s*(下|組|輪|趟|回|分鐘|局|次|顆|場))/g, '$1兩').replace(/\d+/g, n => gdNum(+n)).replace(/Y-T-W/g, 'Y T W')
     .replace(/([\u4e00-\u9fff，、。])\s+(?=[\u4e00-\u9fff])/g, '$1').replace(/([\u4e00-\u9fff])\s+(?=[A-Z])/g, '$1').trim();
 }
 const gpDot = t => (/[。！？]$/.test(t) ? t : t + '。');
@@ -79,8 +81,8 @@ function gpItem(sess, i, lv, f, bump, short, rnd) {
   if (gpIsPart(i)) { gpParts(x, short, st); return st; }
 
   if (rx.k === 'min') {
-    const sec = scaleN(rx.v[lv], f) * 60, swap = /過半交換|交換角色/.test(i.note || '');
-    T(e.n, i.note || '', sec, '做' + gpLen(sec) + '。' + c0, { at: swap ? { left: sec / 2, say: '時間過半，交換角色。' } : sec >= 300 ? { left: 60, say: '剩最後一分鐘。' } : undefined });
+    const sec = scaleN(rx.v[lv], f) * 60, swap = /過半交換|交換角色/.test(i.note || '') ? '時間過半，交換角色。' : /後半段換對角/.test(i.note || '') ? '時間過半，改打對角。' : '', court = sess.kind === 'court';
+    T(e.n, i.note || '', sec, (court ? '這一項做' : '做') + gpLen(sec) + '。' + c0, { at: swap ? { left: sec / 2, say: swap } : sec >= 300 ? { left: 60, say: '剩最後一分鐘。' } : undefined });
   } else if (rx.k === 'hold') {
     const n = setsFor(rx.s[lv], f, bump), sec = rx.sec[lv], two = GP_BOTH.indexOf(x) >= 0 || /左右/.test(i.note || '');
     move(c0 + (two ? '每邊' : '每組') + gpLen(sec) + '，' + gpAll(n, '組'));
@@ -186,7 +188,7 @@ function guideMinutes(sess, lv, f) {
   if (id) gpMin[k] = m;
   return m;
 }
-/* 全部可能說到的句子（在家的課、暖身和收操；短版和完整版都要） */
+/* 全部可能說到的句子（短版和完整版都要） */
 function guideAllTexts(want) {
   const o = {}, keep = { short: GP_SET.short, tap: GP_SET.tap };
   const add = ss => guideTexts(ss).forEach(t => { o[t] = 1; });

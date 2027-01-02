@@ -119,8 +119,8 @@ function guideTexts(steps) {
   return Object.keys(o);
 }
 const VOICE_TEST = '試聽，聽得到嗎';
-/* 全部要錄的句子：試聽版、在家的課、暖身和收操 */
+/* 全部要錄的句子：試聽版和 38 份課表 */
 function voiceTexts() {
   const tr = guideTrial(), whole = []; tr.forEach(s => [s.say, s.at && s.at.say].forEach(t => { if (t) whole.push.apply(whole, gdSents(t)); }));
-  return Array.from(new Set([VOICE_TEST].concat(whole, Array.from({ length: 10 }, (_, i) => gdNum(i + 1)), guideAllTexts(s => s.kind !== 'court'))));
+  return Array.from(new Set([VOICE_TEST].concat(whole, Array.from({ length: 10 }, (_, i) => gdNum(i + 1)), guideAllTexts(() => true))));
 }

@@ -165,7 +165,7 @@ function viewToday() {
     }
     /* 今天的課表要儘快看得到：只有跟「今天能不能練」有關的提醒放在前面，其他放到課表後面 */
     html += alertsHTML(ti) + hint + sys15HTML() + hyMissHTML(ti) + hyTodayHTML(ti) + vitHTML(ti) + readyHTML(ti);
-    if (ti.sess.kind === 'off' && !lg) html += gdCardHTML(ti);
+    if ((ti.sess.kind === 'off' || ti.sess.kind === 'court') && !lg) html += gdCardHTML(ti);
     html += rowsHTML(ti.sess, lv, ti.f, { live: true, ck: rec.ck, h: 2, hy: ti.sid === HY_SID ? hyRows(ti) : null });
     if (lg) {
       const nxd = nextPlanned(t);
