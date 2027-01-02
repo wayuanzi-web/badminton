@@ -1,0 +1,89 @@
+# 挑聲音：同一個語音模型（BreezyVoice），換台灣人的參考錄音（Common Voice，CC0），每種聲音錄同樣幾句
+name: 挑聲音
+on: workflow_dispatch      # 已經錄完；要再挑一次才手動跑
+permissions:
+  contents: read
+concurrency: { group: voice-pick, cancel-in-progress: true }
+env:
+  BV_COMMIT: d592c9d3e8927a0f53f68616387060dcd32a05ea
+  HF_REVISION: e33b502e0ac21c16b0ee0d00df66ac3fa737393d
+  PYTHONUTF8: '1'
+jobs:
+  choose:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: app, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { path: old, ref: home-coach, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: mtkresearch/BreezyVoice, ref: '${{ env.BV_COMMIT }}', path: bv, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.10' }
+      - name: 安裝
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg libsndfile1
+          pip install -q "setuptools<70" wheel
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.3.1+cpu torchaudio==2.3.1+cpu "numpy==1.26.4" "setuptools<70"
+          pip install -q --no-deps -r app/build/voice/requirements.txt
+          pip install -q --no-deps --no-build-isolation openai-whisper==20231117
+      - name: 挑人
+        run: python app/build/pick/choose.py refs old/voice/bz1
+      - uses: actions/upload-artifact@v4
+        with: { name: refs, path: refs, retention-days: 7 }
+  say:
+    needs: choose
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: { i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], part: [0, 1] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: app, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { path: old, ref: home-coach, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: mtkresearch/BreezyVoice, ref: '${{ env.BV_COMMIT }}', path: bv, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.10' }
+      - name: 安裝
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg libsndfile1
+          pip install -q "setuptools<70" wheel
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.3.1+cpu torchaudio==2.3.1+cpu "numpy==1.26.4" "setuptools<70"
+          pip install -q --no-deps -r app/build/voice/requirements.txt
+          pip install -q --no-deps --no-build-isolation openai-whisper==20231117
+      - uses: actions/download-artifact@v4
+        with: { name: refs, path: refs }
+      - name: 下載模型
+        run: |
+          python - <<'P'
+          import os
+          from huggingface_hub import snapshot_download
+          p = snapshot_download('MediaTek-Research/BreezyVoice', revision=os.environ['HF_REVISION'], allow_patterns=['*.yaml', '*.pt', 'campplus.onnx', 'speech_tokenizer_v1.onnx'])
+          open(os.environ['GITHUB_ENV'], 'a').write('BV_MODEL=' + p + '\n')
+          P
+      - name: 錄
+        run: cd bv && python ../app/build/pick/say.py ../refs ../out ${{ matrix.i }} ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'say-${{ matrix.i }}-${{ matrix.part }}', path: out, if-no-files-found: ignore }
+  commit:
+    needs: say
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-22.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'say-*', path: got }
+      - name: 只收 mp3 和報告（對照組 x1、x2 不收）
+        run: |
+          mkdir -p listen
+          find got -type f -regex '.*/\(f[0-9]\|m[0-9]\|old\)-[0-9]\.mp3' -size -400k -exec cp {} listen/ \;
+          jq -s "map(del(.born))" $(find got -name '*.json') > build/pick/report.json
+          rm -rf got
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add listen build/pick/report.json && git commit -m '錄好的候選聲音' && git push
